@@ -74,6 +74,9 @@ nav button .bd{position:absolute;top:4px;left:56%;background:var(--olive);color:
 .stage{position:relative;height:270px;margin:6px 0 0;touch-action:none}
 .stage canvas{display:block;width:100%!important;height:100%!important}
 .stage .hint{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:11px;color:var(--muted);pointer-events:none}
+.stage .lbl.empty{border-color:var(--gold);color:#8a6a1a;background:#fff8e6;animation:blink 1.4s ease-in-out infinite}
+.stage .lbl.empty:after{content:' · ยังไม่ได้เลือก'}
+@keyframes blink{50%{opacity:.45}}
 .stage .lbl{position:absolute;top:8px;font-size:11px;background:rgba(255,255,255,.85);border:1px dashed #c9b98f;border-radius:10px;padding:2px 8px;color:#6b6858;pointer-events:none}
 .stage .fly{transition:transform .7s cubic-bezier(.5,-.3,.6,1),opacity .7s}
 .nut{margin:0 14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 14px;display:flex;align-items:center;gap:12px}
@@ -176,7 +179,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbx7XQ7WNpq4Kvut78Vqkeuq
 // ===== ข้อมูลตัวอย่าง (ใช้เมื่อยังไม่ได้ใส่ API_URL) =====
 const DEMO = {
   settings: { promptpay: '0812345678', account: 'Better Day Kitchen (ตัวอย่าง)', lat: 13.892, lng: 100.407, tiers: [{ km: 3, fee: 0 }, { km: 6, fee: 60 }, { km: 10, fee: 80 }],
-    minOutside: 3, packFree: true, boxFee: { 1: 10, 2: 15 }, line: '', open: true },
+    minOutside: 3, packFree: true, boxFee: { 1: 10, 2: 15 }, minBox: 69, line: '', open: true },
   rounds: [{ name: 'รอบ พ 23/12', deliver: '23/12/2026', close: '21/12/2026', eat: 'พฤ-ส 24-26/12' }, { name: 'รอบ อา 27/12', deliver: '27/12/2026', close: '25/12/2026', eat: 'จ-พ 28-30/12' }],
   menus: [
     { name: 'สลัดอกไก่', price: 119, type: 'เมนู', kcal: 356, p: 40, c: 12, f: 16, img: '', cat: 'สลัด', items: [] },
@@ -232,7 +235,8 @@ const ingBy = n => SHOP.ings.find(g => g.name === n);
 function boxCalc(type, parts){
   let price = SHOP.settings.boxFee[type] || 0, kcal = 0, p = 0, c = 0, f = 0;
   parts.forEach(x => { const g = ingBy(x.ing); if (!g) return; price += g.price * x.portions; kcal += g.kcal * x.portions; p += g.p * x.portions; c += g.c * x.portions; f += g.f * x.portions; });
-  return { price, kcal: Math.round(kcal), p: Math.round(p), c: Math.round(c), f: Math.round(f) };
+  const min = SHOP.settings.minBox || 0;
+  return { price: Math.max(price, min), raw: price, min, kcal: Math.round(kcal), p: Math.round(p), c: Math.round(c), f: Math.round(f) };
 }
 function kmTo(lat, lng){ const s = SHOP.settings, R = 6371, t = Math.PI / 180, dA = (lat - s.lat) * t, dO = (lng - s.lng) * t;
   const x = Math.sin(dA / 2) ** 2 + Math.cos(s.lat * t) * Math.cos(lat * t) * Math.sin(dO / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); }
@@ -345,6 +349,14 @@ function closeSheet(){ $('sheet').classList.remove('on'); }
 
 // ===== จัดกล่องเอง 3D =====
 function limits(type){ const L = {}; SHOP.boxes[type].slots.forEach(s => Object.keys(s.cats).forEach(c => L[c] = (L[c] || 0) + s.cats[c])); return L; }
+// สิ่งที่ยังขาด: ทุกช่องต้องมีของ และต้องมีโปรตีนอย่างน้อย 1 อย่าง
+function missing(){
+  const u = used(), out = [], slots = SHOP.boxes[S.btype].slots;
+  slots.forEach(sl => { if (!Object.keys(sl.cats).some(c => u[c])) out.push(slots.length > 1 ? 'ช่อง' + sl.label : 'วัตถุดิบ'); });
+  if (!u['โปรตีน'] && !out.some(x => x.indexOf('โปรตีน') >= 0)) out.push('โปรตีน');
+  return out;
+}
+function slotFilled(){ const u = used(); return SHOP.boxes[S.btype].slots.map(sl => Object.keys(sl.cats).some(c => u[c])); }
 function used(){ const u = {}; S.parts.forEach(x => { const g = ingBy(x.ing); if (g) u[g.cat] = (u[g.cat] || 0) + x.portions; }); return u; }
 function build(){
   const cats = Object.keys(limits(S.btype)).filter(c => SHOP.ings.some(g => g.cat === c));
@@ -372,13 +384,14 @@ function drawBuilder(){
     return '<div class="ring' + (ok ? ' ok' : '') + '"><svg width="66" height="66"><circle class="bgc" cx="33" cy="33" r="28"/><circle class="fg" cx="33" cy="33" r="28" stroke-dasharray="' + (pct * C) + ' ' + C + '"/></svg><div><b>' + v + '</b>/' + t + unit + '<span>' + lab + '</span></div></div>'; };
   const fitK = G.kcal && bc.kcal >= G.kcal * 0.9 && bc.kcal <= G.kcal * 1.1, fitP = bc.p >= G.p;
   $('nut').innerHTML = ring(bc.kcal, G.kcal, '', 'kcal') + ring(bc.p, G.p, 'g', 'โปรตีน') +
-    '<div class="mid">คาร์บ <b>' + bc.c + '</b> ก. · ไขมัน <b>' + bc.f + '</b> ก.' + (fitK || fitP ? '<br><span class="fit">พอดีมื้อนี้ ✓</span>' : '') + '</div><div class="pz"><small>ราคากล่องนี้</small><b>' + baht(bc.price) + ' ฿</b></div>';
+    '<div class="mid">คาร์บ <b>' + bc.c + '</b> ก. · ไขมัน <b>' + bc.f + '</b> ก.' + (bc.min && bc.raw < bc.min ? '<br><small>ราคาเริ่มต้น ' + bc.min + ' บาท</small>' : '') + (fitK || fitP ? '<br><span class="fit">พอดีมื้อนี้ ✓</span>' : '') + '</div><div class="pz"><small>ราคากล่องนี้</small><b>' + baht(bc.price) + ' ฿</b></div>';
   $('quota').innerHTML = Object.keys(L).filter(c => SHOP.ings.some(g => g.cat === c)).map(c => '<span class="' + ((u[c] || 0) >= L[c] ? 'full' : '') + '">' + c + ' ' + (u[c] || 0) + '/' + L[c] + '</span>').join('');
   $('igrid').innerHTML = SHOP.ings.filter(g => g.cat === S.icat).map(g => { const x = S.parts.find(p => p.ing === g.name), n = x ? x.portions : 0, full = (u[g.cat] || 0) >= (L[g.cat] || 0), k = esc(g.name);
     return '<div class="ic' + (n ? ' on' : '') + (full && !n ? ' dis' : '') + '" onclick="addPart(\'' + k + '\')"><span class="th"' + bgs(g.img) + '>' + (g.img ? '' : '<i class="ti ' + (CAT_ICO[g.cat] || 'ti-point') + '"></i>') + '</span>' +
       '<div><b>' + k + '</b><small>' + g.portion + ' ' + esc(g.unit) + ' · ' + g.kcal + ' kcal<br>+' + g.price + ' ฿</small></div>' + (n ? '<span class="n">×' + n + '</span><button class="rm" onclick="event.stopPropagation();rmPart(\'' + k + '\')" aria-label="เอาออก">−</button>' : '') + '</div>'; }).join('') || '<p class="empty" style="grid-column:1/-1">ยังไม่มีวัตถุดิบในหมวดนี้</p>';
-  const btn = $('closeBtn'); btn.disabled = !S.parts.length;
-  btn.innerHTML = '<i class="ti ti-package"></i>' + (S.parts.length ? 'ปิดกล่อง ใส่ตะกร้า (' + baht(bc.price) + '.-)' : 'เลือกวัตถุดิบอย่างน้อย 1 อย่าง');
+  const miss = missing(), btn = $('closeBtn'); btn.disabled = miss.length > 0;
+  btn.innerHTML = '<i class="ti ti-package"></i>' + (miss.length ? 'ยังขาด: ' + miss.join(', ') : 'ปิดกล่อง ใส่ตะกร้า (' + baht(bc.price) + '.-)');
+  const sf = slotFilled(); document.querySelectorAll('#stage .lbl').forEach((l, i) => l.classList.toggle('empty', !sf[i]));
 }
 function addPart(name){
   const g = ingBy(name), L = limits(S.btype), u = used();
@@ -393,7 +406,7 @@ function rmPart(name){
   drawBuilder(); if (window.Box3D) Box3D.remove(name);
 }
 function closeBox(){
-  if (!S.parts.length) return;
+  const miss = missing(); if (miss.length) return toast('ยังขาด: ' + miss.join(', '));
   const bc = boxCalc(S.btype, S.parts), nm = S.prof.name ? 'คุณ' + S.prof.name : 'คุณ';
   S.cart.boxes.push({ type: S.btype, parts: S.parts.map(p => ({ ing: p.ing, portions: p.portions })), qty: 1 }); save();
   $('closeBtn').disabled = true;
@@ -732,6 +745,7 @@ window.Box3D = {
       d.style[i ? 'right' : 'left'] = '12px'; el.appendChild(d); });
     parts.forEach(p => { const g = window.SHOP_ING(p.ing); if (g) for (let k = 0; k < p.portions; k++) piece(g, k, false); });
     size(); cancelAnimationFrame(raf); loop();
+    if (window.drawBuilder && document.getElementById('closeBtn')) drawBuilder();
     if (!this._rs) { this._rs = true; window.addEventListener('resize', size); }
   },
   add(g){ piece(g, food.filter(f => f.userData.name === g.name).length, true); },
