@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Better Day Kitchen · อาหารคลีน ส่งถึงบ้าน</title>
+<meta name="description" content="อาหารคลีนพรีเมียม จัดกล่องเองแบบ 3D หรือเลือกเมนูสำเร็จรูป ส่งถึงบ้านในเสาธงหิน">
+<meta name="theme-color" content="#5b6b3a">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--olive:#5b6b3a;--olive-d:#4a582f;--olive-l:#eef1e4;--cream:#f7f3ea;--card:#fffdf8;--gold:#c9a54c;--gold-l:#f3e7c4;--ink:#2f3324;--muted:#8a8877;--line:#e8e0cc;--red:#b5452f;--red-l:#f8e4e0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#ece6d8}
+body{font-family:'Sarabun','Noto Sans Thai',system-ui,sans-serif;color:var(--ink);font-size:15px}
+#app{max-width:480px;margin:0 auto;min-height:100vh;background:var(--cream);position:relative;padding-bottom:84px}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:16px;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--olive);box-shadow:0 0 0 3px rgba(91,107,58,.15)}
+label{display:block;font-size:13px;color:#6b6858;margin:10px 0 4px}
+.top{position:sticky;top:0;z-index:20;background:rgba(247,243,234,.94);backdrop-filter:blur(8px);display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.top h1{flex:1;margin:0;font-size:18px;text-align:center}
+.ib{width:38px;height:38px;border-radius:12px;border:0;background:transparent;font-size:22px;color:var(--ink);display:flex;align-items:center;justify-content:center;position:relative}
+.ib .bd{position:absolute;top:0;right:0;background:var(--olive);color:#fff;font-size:11px;border-radius:9px;padding:0 5px;font-weight:700;min-width:17px;text-align:center}
+.ib .bd.pop{animation:pop .4s ease}
+.brand{display:flex;align-items:center;gap:8px;flex:1}
+.logo{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--olive);display:flex;align-items:center;justify-content:center;color:var(--olive);font-size:19px}
+.brand b{font-size:15px;line-height:1.1;color:var(--olive)}
+.loc{font-size:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px 9px;display:flex;align-items:center;gap:3px;color:#6b6858}
+.pad{padding:14px}
+.hero{margin:12px 14px;border-radius:20px;overflow:hidden;position:relative;min-height:170px;background:var(--olive-l) center/cover;display:flex;flex-direction:column;justify-content:flex-end;padding:16px}
+.hero:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(247,243,234,.97) 35%,rgba(247,243,234,.2))}
+.hero *{position:relative}.hero h2{margin:0 0 8px;font-size:28px;line-height:1.15;color:var(--olive-d)}
+.chip{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px 10px;font-size:12px;color:#6b6858}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 14px}
+.mode{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;cursor:pointer;transition:transform .15s}
+.mode:active{transform:scale(.97)}
+.mode .im{height:110px;background:var(--olive-l) center/cover;display:flex;align-items:center;justify-content:center;font-size:42px;color:var(--olive)}
+.mode div.t{padding:10px 12px}.mode b{display:block;font-size:16px}.mode small{color:var(--muted);font-size:12px}
+.mode em{display:block;font-style:normal;color:var(--gold);font-size:12px;margin-top:4px;font-weight:700}
+h3.sec{margin:18px 14px 8px;font-size:17px;display:flex;align-items:center;justify-content:space-between}
+h3.sec a{font-size:13px;color:var(--olive);font-weight:400;text-decoration:none}
+.hs{display:flex;gap:10px;overflow-x:auto;padding:0 14px 4px;scrollbar-width:none}.hs::-webkit-scrollbar{display:none}
+.pk{flex:0 0 180px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer}
+.pk .im{height:100px;background:var(--olive-l) center/cover}.pk div.t{padding:8px 10px}.pk b{font-size:14px;display:block}.pk small{color:var(--muted)}
+.closed{margin:12px 14px;background:var(--red-l);color:var(--red);border-radius:14px;padding:12px;font-weight:700;text-align:center}
+.srch{position:relative;margin:12px 14px 8px}.srch i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)}.srch input{padding-left:36px;border-radius:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 14px 10px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips button{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:18px;padding:7px 14px;font-size:14px;color:var(--ink)}
+.chips button.on{background:var(--olive);color:#fff;border-color:var(--olive)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 14px}
+.mc{background:var(--card);border:1.5px solid var(--line);border-radius:16px;overflow:hidden;position:relative}
+.mc.on{border-color:var(--olive)}
+.mc .im{height:120px;background:var(--olive-l) center/cover;display:flex;align-items:center;justify-content:center;font-size:36px;color:var(--olive)}
+.mc .bd{padding:8px 10px 10px}.mc b{display:block;font-size:14px;line-height:1.3;min-height:36px}
+.mc .kc{font-size:11px;color:var(--muted);background:#f4efe2;border-radius:8px;padding:1px 6px;display:inline-block;margin:3px 0}
+.mc .ft{display:flex;align-items:center;justify-content:space-between;margin-top:4px}.mc .pr{font-weight:700;font-size:16px}
+.add{width:32px;height:32px;border-radius:50%;border:0;background:var(--olive);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center}
+.stp{display:flex;align-items:center;gap:6px}.stp button{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--olive);font-size:16px;display:flex;align-items:center;justify-content:center}
+.stp button.p{background:var(--olive);color:#fff;border-color:var(--olive)}.stp span{min-width:18px;text-align:center;font-weight:700}
+.tagp{position:absolute;top:8px;left:8px;background:rgba(255,255,255,.92);color:var(--olive);border-radius:10px;padding:1px 8px;font-size:11px;font-weight:700}
+.cbar{position:fixed;left:50%;transform:translateX(-50%);bottom:78px;width:calc(100% - 28px);max-width:452px;background:var(--olive);color:#fff;border-radius:16px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;z-index:25;box-shadow:0 8px 20px rgba(40,50,20,.3);border:0;font-size:15px;animation:up .25s ease}
+.cbar b{display:flex;align-items:center;gap:4px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid var(--line);display:flex;z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:8px 0 10px;font-size:11px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+nav button i{font-size:22px}nav button.on{color:var(--olive);font-weight:700}
+nav button .bd{position:absolute;top:4px;left:56%;background:var(--olive);color:#fff;font-size:10px;border-radius:8px;padding:0 5px}
+/* builder */
+.btype{display:flex;background:#fff;border:1px solid var(--line);border-radius:22px;padding:3px;margin:12px 14px 0;gap:3px}
+.btype button{flex:1;border:0;background:none;border-radius:18px;padding:9px;font-size:14px;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:6px}
+.btype button.on{background:var(--olive);color:#fff;font-weight:700}
+.stage{position:relative;height:270px;margin:6px 0 0;touch-action:none}
+.stage canvas{display:block;width:100%!important;height:100%!important}
+.stage .hint{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:11px;color:var(--muted);pointer-events:none}
+.stage .lbl{position:absolute;top:8px;font-size:11px;background:rgba(255,255,255,.85);border:1px dashed #c9b98f;border-radius:10px;padding:2px 8px;color:#6b6858;pointer-events:none}
+.stage .fly{transition:transform .7s cubic-bezier(.5,-.3,.6,1),opacity .7s}
+.nut{margin:0 14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 14px;display:flex;align-items:center;gap:12px}
+.ring{position:relative;width:66px;height:66px;flex:0 0 66px}.ring svg{transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:7}.ring .bgc{stroke:#efe8d6}.ring .fg{stroke:var(--olive);stroke-linecap:round;transition:stroke-dasharray .5s ease}
+.ring.ok .fg{stroke:var(--gold)}
+.ring div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;color:var(--muted);line-height:1.1}.ring div b{font-size:14px;color:var(--ink)}
+.nut .mid{flex:1;font-size:12px;color:var(--muted)}.nut .mid b{color:var(--ink)}
+.nut .pz{text-align:right}.nut .pz small{display:block;color:var(--muted);font-size:11px}.nut .pz b{font-size:20px}
+.fit{display:inline-block;background:var(--gold-l);color:#8a6a1a;border-radius:10px;padding:1px 8px;font-size:11px;font-weight:700;margin-top:3px;animation:pop .4s ease}
+.goal{margin:6px 14px 0;font-size:12px;color:var(--muted)}.goal a{color:var(--olive)}
+.quota{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 8px}.quota span{font-size:12px;background:var(--olive-l);color:var(--olive);border-radius:10px;padding:2px 9px}
+.quota span.full{background:var(--gold-l);color:#8a6a1a}
+.igrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px}
+.ic{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:8px;display:flex;gap:8px;align-items:center;position:relative;cursor:pointer}
+.ic.on{border-color:var(--olive);background:#f6f8ef}.ic.dis{opacity:.45}
+.ic .th{width:46px;height:46px;border-radius:12px;background:var(--olive-l) center/cover;flex:0 0 46px;display:flex;align-items:center;justify-content:center;color:var(--olive);font-size:20px}
+.ic b{font-size:13px;display:block;line-height:1.25}.ic small{font-size:11px;color:var(--muted)}
+.ic .n{position:absolute;top:-6px;right:-6px;background:var(--olive);color:#fff;border-radius:10px;font-size:11px;font-weight:700;padding:0 6px}
+.ic .rm{position:absolute;bottom:4px;right:4px;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--red);font-size:13px;display:flex;align-items:center;justify-content:center}
+.bigbtn{display:flex;align-items:center;justify-content:center;gap:6px;width:calc(100% - 28px);margin:14px;border:0;border-radius:16px;padding:14px;background:var(--olive);color:#fff;font-size:16px;font-weight:700}
+.bigbtn.gold{background:var(--gold);color:#3b2f10}.bigbtn.ghost{background:#fff;color:var(--olive);border:1.5px solid var(--olive)}
+.bigbtn:disabled{opacity:.45}
+.done6{position:fixed;inset:0;z-index:60;background:rgba(247,243,234,.97);display:none;flex-direction:column;align-items:center;justify-content:flex-end;padding:20px 20px 40px;max-width:480px;margin:0 auto}
+.done6.on{display:flex;animation:fade .3s ease}
+.done6 h2{display:flex;gap:6px;align-items:center;color:var(--olive);margin:8px 0 4px}
+.done6 .sum{background:var(--gold-l);border-radius:14px;padding:6px 14px;font-size:14px;margin-bottom:14px;text-align:center}
+.done6 .bigbtn{width:100%;margin:6px 0}
+/* cart */
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:12px 14px}
+.card h4{margin:0 0 8px;font-size:15px;display:flex;align-items:center;gap:6px}
+.ci{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #f0ead9}.ci:last-child{border-bottom:0}
+.ci .th{width:52px;height:52px;border-radius:12px;background:var(--olive-l) center/cover;flex:0 0 52px;display:flex;align-items:center;justify-content:center;color:var(--olive);font-size:22px}
+.ci .t{flex:1;min-width:0}.ci .t b{display:block;font-size:14px}.ci .t small{color:var(--muted);font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg{display:flex;background:#f1ebdc;border-radius:14px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;border-radius:11px;padding:9px 6px;font-size:14px;color:var(--ink)}
+.seg button.on{background:var(--olive);color:#fff;font-weight:700}
+#map{height:180px;border-radius:14px;margin-top:8px;z-index:1}
+.locbtn{width:100%;border:1.5px solid var(--olive);background:#fff;color:var(--olive);border-radius:12px;padding:9px;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px}
+.dist{background:var(--olive-l);border-radius:12px;padding:9px 12px;margin-top:8px;font-size:14px}.dist b{color:var(--olive)}.dist small{display:block;color:var(--muted);font-size:12px}
+.dist.bad{background:var(--red-l);color:var(--red)}.dist.bad b{color:var(--red)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tot div{display:flex;justify-content:space-between;padding:3px 0;font-size:14px}.tot .g{font-size:18px;font-weight:700;border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
+.err{color:var(--red);font-size:13px;margin-top:6px}
+/* pay */
+.qrbox{display:flex;gap:12px;align-items:center}
+#qr{width:140px;height:140px;background:#fff;border-radius:10px;padding:6px;border:1px solid var(--line);flex:0 0 140px}#qr img,#qr canvas{width:100%;height:100%}
+.pp{display:inline-block;background:#113566;color:#fff;font-size:11px;font-weight:700;border-radius:4px;padding:1px 6px;margin-bottom:4px}
+.amt{font-size:26px;font-weight:700}
+.upl{border:1.5px dashed #c9b98f;border-radius:14px;padding:14px;text-align:center;color:var(--olive);background:#fff;cursor:pointer;margin-top:10px}
+.upl img{max-width:100%;max-height:240px;border-radius:10px;display:block;margin:0 auto 6px}
+.okc{width:84px;height:84px;border-radius:50%;background:var(--olive-l);display:flex;align-items:center;justify-content:center;margin:30px auto 10px;color:var(--olive);font-size:46px;animation:pop .5s ease}
+/* goal + me */
+.gc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gc button{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;color:var(--ink)}
+.gc button i{font-size:26px;color:var(--olive)}.gc button.on{border-color:var(--olive);background:#f6f8ef;font-weight:700}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rad label{display:flex;gap:8px;align-items:center;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px;margin:6px 0;font-size:14px;color:var(--ink)}
+.rad label.on{border-color:var(--olive);background:#f6f8ef}.rad input{width:auto}
+.res{background:var(--olive);color:#fff;border-radius:16px;padding:14px;margin-top:12px}.res b{font-size:20px;color:#f3e7c4}.res small{display:block;opacity:.85;font-size:12px;margin-top:2px}
+.link{background:none;border:0;color:var(--olive);text-decoration:underline;font-size:14px;width:100%;padding:8px}
+.prof{display:flex;gap:12px;align-items:center}.prof .av{width:56px;height:56px;border-radius:50%;background:var(--olive-l);display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--olive)}
+.prof b{font-size:18px;display:block}
+.steps{display:flex;align-items:flex-start;margin-top:10px}
+.steps div{flex:1;text-align:center;font-size:11px;color:var(--muted);position:relative}
+.steps div:before{content:'';position:absolute;top:9px;left:-50%;right:50%;height:2px;background:#e5dfcf}.steps div:first-child:before{display:none}
+.steps span{width:20px;height:20px;border-radius:50%;border:2px solid #d8d0bc;background:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 4px;position:relative;z-index:1;font-size:11px;color:#fff}
+.steps div.on{color:var(--olive);font-weight:700}.steps div.on span{background:var(--olive);border-color:var(--olive)}.steps div.on:before{background:var(--olive)}
+.hist{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0ead9;font-size:14px}.hist:last-child{border:0}
+.hist button{border:1px solid var(--olive);color:var(--olive);background:#fff;border-radius:10px;padding:4px 10px;font-size:13px}
+.empty{text-align:center;color:var(--muted);padding:30px 20px}
+.empty i{font-size:44px;color:#cfc5ab;display:block;margin-bottom:6px}
+.sheet{position:fixed;inset:0;background:rgba(40,40,20,.4);display:none;align-items:flex-end;justify-content:center;z-index:70}
+.sheet.on{display:flex}.sheet .bx{background:var(--cream);width:100%;max-width:480px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;animation:up .25s ease}
+.sheet .im{height:220px;background:var(--olive-l) center/cover}
+.mac{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}.mac div{background:#fff;border:1px solid var(--line);border-radius:12px;text-align:center;padding:6px;font-size:11px;color:var(--muted)}.mac b{display:block;font-size:16px;color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%) translateY(20px);background:#2f3324;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;z-index:90;max-width:90%;text-align:center;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.load{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);padding:60px}
+.spin{width:22px;height:22px;border:3px solid #e5dfcf;border-top-color:var(--olive);border-radius:50%;animation:sp 1s linear infinite}
+.demo{background:#fff3cd;color:#7a5a10;font-size:12px;text-align:center;padding:4px}
+@keyframes sp{to{transform:rotate(360deg)}}@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes up{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}@keyframes fade{from{opacity:0}to{opacity:1}}
+.screen{animation:fade .2s ease}
+</style>
+</head>
+<body>
+<div id="app"><div class="load"><span class="spin"></span>กำลังโหลด...</div></div>
+<nav id="nav"></nav>
+<div class="done6" id="done6"></div>
+<div class="sheet" id="sheet" onclick="if(event.target===this)closeSheet()"><div class="bx" id="sbx"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+// ===== ตั้งค่า: วาง URL เว็บแอปของ Storefront API ตรงนี้ (เว้นว่าง = โหมดตัวอย่าง) =====
+const API_URL = 'https://script.google.com/macros/s/AKfycbx7XQ7WNpq4Kvut78Vqkeuq4s6PfinNSfZRIU0oGnj6zFtadC-DUVI79xvkAR4qQEHu/exec';
+
+// ===== ข้อมูลตัวอย่าง (ใช้เมื่อยังไม่ได้ใส่ API_URL) =====
+const DEMO = {
+  settings: { promptpay: '0812345678', account: 'Better Day Kitchen (ตัวอย่าง)', lat: 13.892, lng: 100.407, tiers: [{ km: 3, fee: 0 }, { km: 6, fee: 60 }, { km: 10, fee: 80 }],
+    minOutside: 3, packFree: true, boxFee: { 1: 10, 2: 15 }, line: '', open: true },
+  rounds: [{ name: 'รอบ พ 23/12', deliver: '23/12/2026', close: '21/12/2026', eat: 'พฤ-ส 24-26/12' }, { name: 'รอบ อา 27/12', deliver: '27/12/2026', close: '25/12/2026', eat: 'จ-พ 28-30/12' }],
+  menus: [
+    { name: 'สลัดอกไก่', price: 119, type: 'เมนู', kcal: 356, p: 40, c: 12, f: 16, img: '', cat: 'สลัด', items: [] },
+    { name: 'ข้าวไรซ์เบอร์รี่อกไก่', price: 109, type: 'เมนู', kcal: 509, p: 58, c: 40, f: 12, img: '', cat: 'ข้าว', items: [] },
+    { name: 'สลัดไข่ต้ม', price: 99, type: 'เมนู', kcal: 302, p: 15, c: 13, f: 21, img: '', cat: 'สลัด', items: [] },
+    { name: 'แพ็กลดน้ำหนัก 5 วัน', price: 990, type: 'แพ็ก', kcal: 0, p: 0, c: 0, f: 0, img: '', cat: 'ลดน้ำหนัก', rounds: 2, items: [{ menu: 'สลัดอกไก่', qty: 5, round: 1 }, { menu: 'สลัดไข่ต้ม', qty: 5, round: 2 }] },
+    { name: 'แพ็กเพิ่มกล้าม 5 วัน', price: 1150, type: 'แพ็ก', kcal: 0, p: 0, c: 0, f: 0, img: '', cat: 'เพิ่มกล้าม', rounds: 2, items: [{ menu: 'ข้าวไรซ์เบอร์รี่อกไก่', qty: 10, round: 1 }] }],
+  ings: [
+    { name: 'ข้าวไรซ์เบอร์รี่', cat: 'คาร์บ', img: '', portion: 150, unit: 'กรัม', price: 12, kcal: 180, p: 4.2, c: 37.5, f: 1.5 },
+    { name: 'ข้าวกล้อง', cat: 'คาร์บ', img: '', portion: 150, unit: 'กรัม', price: 10, kcal: 165, p: 3.5, c: 35, f: 1.3 },
+    { name: 'อกไก่', cat: 'โปรตีน', img: '', portion: 120, unit: 'กรัม', price: 35, kcal: 198, p: 37.2, c: 0, f: 4.3 },
+    { name: 'แซลมอน', cat: 'โปรตีน', img: '', portion: 100, unit: 'กรัม', price: 85, kcal: 208, p: 20, c: 0, f: 13 },
+    { name: 'ไข่ไก่', cat: 'โปรตีน', img: '', portion: 1, unit: 'ฟอง', price: 12, kcal: 72, p: 6.3, c: 0.4, f: 4.8 },
+    { name: 'ผักสลัดรวม', cat: 'ผัก', img: '', portion: 60, unit: 'กรัม', price: 26, kcal: 9, p: 0.7, c: 1.7, f: 0.1 },
+    { name: 'บรอกโคลี', cat: 'ผัก', img: '', portion: 60, unit: 'กรัม', price: 15, kcal: 20, p: 1.7, c: 4, f: 0.2 },
+    { name: 'มะเขือเทศเชอรี่', cat: 'ผัก', img: '', portion: 60, unit: 'กรัม', price: 15, kcal: 11, p: 0.5, c: 2.3, f: 0.1 },
+    { name: 'แครอท', cat: 'ผัก', img: '', portion: 60, unit: 'กรัม', price: 8, kcal: 25, p: 0.5, c: 5.8, f: 0.1 },
+    { name: 'น้ำสลัดงาญี่ปุ่น', cat: 'ซอส', img: '', portion: 30, unit: 'มล.', price: 13, kcal: 120, p: 0.6, c: 4.2, f: 11 }],
+  boxes: { 1: { name: 'กล่อง 1 ช่อง', slots: [{ label: 'ชามรวม', cats: { 'คาร์บ': 1, 'โปรตีน': 1, 'ผัก': 3, 'ซอส': 1, 'ท็อปปิ้ง': 2 } }] },
+    2: { name: 'กล่อง 2 ช่อง', slots: [{ label: 'ฐาน (คาร์บ)', cats: { 'คาร์บ': 1 } }, { label: 'โปรตีน + ผัก', cats: { 'โปรตีน': 1, 'ผัก': 3, 'ซอส': 1, 'ท็อปปิ้ง': 2 } }] } }
+};
+
+// ===== สถานะแอป =====
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const baht = n => Math.round(n).toLocaleString('th-TH');
+const store = { get(k, d) { try { const v = localStorage.getItem('bdk_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('bdk_' + k, JSON.stringify(v)); } catch (e) {} } };
+let SHOP = null;
+const S = { cart: store.get('cart', { items: {}, boxes: [] }), goal: store.get('goal', null), prof: store.get('prof', {}), orders: store.get('orders', []),
+  mcat: 'ทั้งหมด', q: '', btype: 2, parts: [], icat: 'คาร์บ', deliv: store.get('deliv', 'home'), round: '', slip: '', last: null };
+const save = () => { store.set('cart', S.cart); store.set('prof', S.prof); store.set('goal', S.goal); store.set('orders', S.orders); store.set('deliv', S.deliv); };
+const DEF_GOAL = { label: 'มาตรฐาน', kcal: 500, p: 30 };
+const goal = () => S.goal || DEF_GOAL;
+function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600); }
+const bgs = u => u ? ' style="background-image:url(\'' + esc(u) + '\')"' : '';
+const CAT_ICO = { 'คาร์บ': 'ti-bowl', 'โปรตีน': 'ti-meat', 'ผัก': 'ti-leaf', 'ซอส': 'ti-bottle', 'ท็อปปิ้ง': 'ti-seeding' };
+
+async function api(action, body){
+  if (!API_URL) {
+    await new Promise(r => setTimeout(r, 300));
+    if (action === 'shop') return DEMO;
+    if (action === 'order') { const t = cartTotals(); return { id: 'BDK-' + (1000 + Math.floor(Math.random() * 900)), total: t.total, round: body.order.round || DEMO.rounds[0].name, demo: true }; }
+    if (action === 'status') return body.ids.map((id, i) => ({ id, round: DEMO.rounds[0].name, date: '', items: [], total: 0, step: 0 }));
+  }
+  const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify(Object.assign({ action }, body || {})) });
+  const j = await r.json(); if (!j.ok) throw new Error(j.error || 'ผิดพลาด'); return j.data;
+}
+
+// ===== ราคา / ค่าส่ง =====
+const menuBy = n => SHOP.menus.find(m => m.name === n);
+const ingBy = n => SHOP.ings.find(g => g.name === n);
+function boxCalc(type, parts){
+  let price = SHOP.settings.boxFee[type] || 0, kcal = 0, p = 0, c = 0, f = 0;
+  parts.forEach(x => { const g = ingBy(x.ing); if (!g) return; price += g.price * x.portions; kcal += g.kcal * x.portions; p += g.p * x.portions; c += g.c * x.portions; f += g.f * x.portions; });
+  return { price, kcal: Math.round(kcal), p: Math.round(p), c: Math.round(c), f: Math.round(f) };
+}
+function kmTo(lat, lng){ const s = SHOP.settings, R = 6371, t = Math.PI / 180, dA = (lat - s.lat) * t, dO = (lng - s.lng) * t;
+  const x = Math.sin(dA / 2) ** 2 + Math.cos(s.lat * t) * Math.cos(lat * t) * Math.sin(dO / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); }
+function cartTotals(){
+  const it = Object.keys(S.cart.items).filter(k => menuBy(k));
+  const food = it.reduce((a, k) => a + menuBy(k).price * S.cart.items[k], 0) + S.cart.boxes.reduce((a, b) => a + boxCalc(b.type, b.parts).price * b.qty, 0);
+  const n = it.reduce((a, k) => a + S.cart.items[k], 0) + S.cart.boxes.reduce((a, b) => a + b.qty, 0);
+  const hasPack = it.some(k => menuBy(k).type === 'แพ็ก');
+  let ship = 0, km = null, err = '', free = true; const st = SHOP.settings;
+  if (S.deliv === 'home' && S.prof.lat) {
+    km = kmTo(S.prof.lat, S.prof.lng); const tier = st.tiers.find(t => km <= t.km), fz = st.tiers[0] ? st.tiers[0].km : 0;
+    free = km <= fz;
+    if (!tier) err = 'ไกลเกินระยะส่ง (' + km.toFixed(1) + ' กม.) เลือกรับเองที่ร้านได้';
+    else { ship = hasPack && st.packFree ? 0 : tier.fee; if (!free && st.minOutside && n < st.minOutside && !hasPack) err = 'นอกเขตส่งฟรี (' + fz + ' กม.) ต้องสั่งอย่างน้อย ' + st.minOutside + ' กล่อง'; }
+  }
+  return { food, ship, total: food + ship, n, km, err, free, hasPack };
+}
+const cartCount = () => Object.values(S.cart.items).reduce((a, b) => a + b, 0) + S.cart.boxes.reduce((a, b) => a + b.qty, 0);
+
+// ===== นำทาง =====
+const NAV = [['home', 'ti-home', 'หน้าแรก'], ['menu', 'ti-tools-kitchen-2', 'สั่งอาหาร'], ['build', 'ti-box', 'จัดกล่อง 3D'], ['cart', 'ti-shopping-cart', 'ตะกร้า'], ['me', 'ti-user', 'ฉัน']];
+function drawNav(r){
+  const n = cartCount();
+  $('nav').innerHTML = NAV.map(x => '<button class="' + (x[0] === r ? 'on' : '') + '" onclick="go(\'' + x[0] + '\')"><i class="ti ' + x[1] + '"></i>' + x[2] +
+    (x[0] === 'cart' && n ? '<span class="bd">' + n + '</span>' : '') + '</button>').join('');
+}
+function go(r){ if (location.hash === '#' + r) route(); else location.hash = r; }
+window.addEventListener('hashchange', route);
+function route(){
+  const r = (location.hash || '#home').slice(1);
+  if (!SHOP) return;
+  if (r !== 'build' && window.Box3D) Box3D.pause();
+  window.scrollTo(0, 0);
+  ({ home, menu: menuPage, build, cart, pay, done, goal: goalPage, me }[r] || home)();
+  drawNav(r);
+}
+function hdr(title, back, right){
+  return '<div class="top"><button class="ib" onclick="' + (back ? 'history.length>1?history.back():go(\'home\')' : '') + '" aria-label="กลับ"' + (back ? '' : ' style="visibility:hidden"') + '><i class="ti ti-chevron-left"></i></button><h1>' + title + '</h1>' + (right || '<span class="ib"></span>') + '</div>';
+}
+const cartBtn = () => '<button class="ib" onclick="go(\'cart\')" aria-label="ตะกร้า"><i class="ti ti-shopping-bag"></i>' + (cartCount() ? '<span class="bd" id="cbd">' + cartCount() + '</span>' : '') + '</button>';
+const demoBar = () => API_URL ? '' : '<div class="demo">โหมดตัวอย่าง · ยังไม่เชื่อมระบบหลังร้าน ออร์เดอร์จะไม่ถูกบันทึกจริง</div>';
+
+// ===== หน้าแรก =====
+function home(){
+  const st = SHOP.settings, r0 = SHOP.rounds[0], packs = SHOP.menus.filter(m => m.type === 'แพ็ก');
+  const img1 = (SHOP.menus.find(m => m.img && m.type !== 'แพ็ก') || {}).img;
+  $('app').innerHTML = '<div class="screen">' + demoBar() + '<div class="top"><div class="brand"><span class="logo"><i class="ti ti-leaf"></i></span><b>Better Day<br>Kitchen</b></div>' +
+    '<span class="loc"><i class="ti ti-map-pin"></i>เสาธงหิน</span>' + cartBtn() + '</div>' +
+    (st.open ? '' : '<div class="closed">ร้านปิดรับออร์เดอร์ชั่วคราว</div>') +
+    '<div class="hero"' + bgs(img1) + '><h2>อาหารคลีน<br>ส่งถึงบ้าน</h2>' + (r0 ? '<span class="chip"><i class="ti ti-truck-delivery"></i>รอบส่งถัดไป: ' + esc(r0.name.replace('รอบ ', 'ส่ง ')) + ' · ปิดรับ ' + esc(r0.close.slice(0, 5)) + '</span>' : '') + '</div>' +
+    '<div class="modes"><div class="mode" onclick="go(\'menu\')"><div class="im"' + bgs(img1) + '>' + (img1 ? '' : '<i class="ti ti-salad"></i>') + '</div><div class="t"><b>เลือกเมนูสำเร็จรูป</b><small>ไม่ต้องคิด กดสั่งได้เลย</small></div></div>' +
+    '<div class="mode" onclick="go(\'build\')"><div class="im" style="background:linear-gradient(135deg,#f3e7c4,#eef1e4)"><i class="ti ti-box"></i></div><div class="t"><b>จัดกล่องเอง 3D</b><small>เลือกวัตถุดิบเอง นับแคลให้อัตโนมัติ</small><em>ลองเลย ›</em></div></div></div>' +
+    (packs.length ? '<h3 class="sec">แพ็กแนะนำ คุ้มกว่า<a href="#menu" onclick="S.mcat=\'แพ็ก\'">ดูทั้งหมด</a></h3><div class="hs">' + packs.map(m =>
+      '<div class="pk" onclick="menuSheet(\'' + esc(m.name) + '\')"><div class="im"' + bgs(m.img) + '></div><div class="t"><b>' + esc(m.name) + '</b><small>' + packBoxes(m) + ' กล่อง · ' + baht(m.price) + ' บาท</small></div></div>').join('') + '</div>' : '') +
+    '<h3 class="sec">ยังไม่รู้จะกินเท่าไหร่?</h3><div class="card" onclick="go(\'goal\')" style="cursor:pointer;display:flex;gap:10px;align-items:center;margin-top:0"><i class="ti ti-target-arrow" style="font-size:30px;color:var(--olive)"></i><div style="flex:1"><b>หาเป้าที่พอดีกับคุณ</b><br><small style="color:var(--muted)">' +
+    (S.goal ? 'เป้าตอนนี้ ' + S.goal.kcal + ' kcal · โปรตีน ' + S.goal.p + ' ก./มื้อ' : 'คำนวณแคลและโปรตีนต่อมื้อใน 30 วินาที') + '</small></div><i class="ti ti-chevron-right"></i></div></div>';
+}
+const packBoxes = m => (m.items || []).reduce((a, x) => a + x.qty, 0) || '-';
+
+// ===== เมนูสำเร็จรูป =====
+const MCATS = ['ทั้งหมด', 'สลัด', 'ข้าว', 'แพ็ก', 'ลดน้ำหนัก', 'เพิ่มกล้าม'];
+function mcatOf(m, c){
+  if (c === 'ทั้งหมด') return true;
+  if (c === 'แพ็ก') return m.type === 'แพ็ก';
+  return (m.cat || '').indexOf(c) >= 0 || m.name.indexOf(c) >= 0;
+}
+function menuPage(){
+  $('app').innerHTML = '<div class="screen">' + demoBar() + hdr('เมนูสำเร็จรูป', true, cartBtn()) +
+    '<div class="srch"><i class="ti ti-search"></i><input id="mq" placeholder="ค้นหาเมนู" value="' + esc(S.q) + '" oninput="S.q=this.value;drawMenu()"></div>' +
+    '<div class="chips" id="mchips"></div><div class="grid" id="mgrid"></div><div style="height:60px"></div></div>';
+  drawMenu();
+}
+function drawMenu(){
+  $('mchips').innerHTML = MCATS.map(c => '<button class="' + (c === S.mcat ? 'on' : '') + '" onclick="S.mcat=\'' + c + '\';drawMenu()">' + c + '</button>').join('');
+  const L = SHOP.menus.filter(m => mcatOf(m, S.mcat) && (!S.q || m.name.indexOf(S.q) >= 0));
+  $('mgrid').innerHTML = L.length ? L.map(m => { const q = S.cart.items[m.name] || 0, k = esc(m.name);
+    return '<div class="mc' + (q ? ' on' : '') + '"><div class="im" onclick="menuSheet(\'' + k + '\')"' + bgs(m.img) + '>' + (m.img ? '' : '<i class="ti ti-' + (m.type === 'แพ็ก' ? 'package' : 'salad') + '"></i>') + '</div>' +
+      (m.type === 'แพ็ก' ? '<span class="tagp">แพ็ก ' + packBoxes(m) + ' กล่อง</span>' : '') +
+      '<div class="bd"><b>' + k + '</b>' + (m.kcal ? '<span class="kc">' + m.kcal + ' kcal · P ' + m.p + 'g</span>' : '<span class="kc">' + (m.rounds || 1) + ' รอบส่ง</span>') +
+      '<div class="ft"><span class="pr">' + baht(m.price) + '.-</span>' + (q ? '<span class="stp"><button onclick="addItem(\'' + k + '\',-1)">−</button><span>' + q + '</span><button class="p" onclick="addItem(\'' + k + '\',1)">+</button></span>'
+        : '<button class="add" onclick="addItem(\'' + k + '\',1)" aria-label="เพิ่ม"><i class="ti ti-plus"></i></button>') + '</div></div></div>'; }).join('')
+    : '<p class="empty" style="grid-column:1/-1">ไม่พบเมนู</p>';
+  drawCbar();
+}
+function drawCbar(){
+  const old = document.querySelector('.cbar'); if (old) old.remove();
+  const n = cartCount(); if (!n) return;
+  const b = document.createElement('button'); b.className = 'cbar'; b.onclick = () => go('cart');
+  b.innerHTML = '<span>' + n + ' กล่อง · ' + baht(cartTotals().food) + ' บาท</span><b>ดูตะกร้า <i class="ti ti-shopping-cart"></i></b>';
+  document.querySelector('#app .screen').appendChild(b);
+}
+function addItem(name, d){
+  const q = Math.max(0, (S.cart.items[name] || 0) + d);
+  if (q) S.cart.items[name] = q; else delete S.cart.items[name];
+  save(); if (navigator.vibrate) navigator.vibrate(10);
+  if ((location.hash || '#home') === '#menu') drawMenu();
+  drawNav((location.hash || '#home').slice(1));
+  if (d > 0) toast('ใส่ตะกร้าแล้ว');
+}
+function menuSheet(name){
+  const m = menuBy(name); if (!m) return; const k = esc(m.name);
+  $('sbx').innerHTML = '<div class="im"' + bgs(m.img) + '></div><div class="pad"><h2 style="margin:0">' + k + '</h2><div class="amt" style="color:var(--olive)">' + baht(m.price) + ' บาท</div>' +
+    (m.kcal ? '<div class="mac"><div><b>' + m.kcal + '</b>kcal</div><div><b>' + m.p + '</b>โปรตีน ก.</div><div><b>' + m.c + '</b>คาร์บ ก.</div><div><b>' + m.f + '</b>ไขมัน ก.</div></div>' : '') +
+    (m.items && m.items.length ? '<h4 style="margin:10px 0 4px">ในแพ็กมี</h4>' + m.items.map(x => '<div class="hist"><span>' + esc(x.menu) + '</span><span>' + x.qty + ' กล่อง · รอบ ' + x.round + '</span></div>').join('') +
+      (SHOP.settings.packFree ? '<p style="color:var(--olive);font-size:13px"><i class="ti ti-truck-delivery"></i> แพ็กส่งฟรีทุกรอบ (ในระยะที่ร้านส่ง)</p>' : '') : '') +
+    '<button class="bigbtn" style="width:100%;margin:12px 0 0" onclick="addItem(\'' + k + '\',1);closeSheet()"><i class="ti ti-plus"></i>ใส่ตะกร้า</button></div>';
+  $('sheet').classList.add('on');
+}
+function closeSheet(){ $('sheet').classList.remove('on'); }
+
+// ===== จัดกล่องเอง 3D =====
+function limits(type){ const L = {}; SHOP.boxes[type].slots.forEach(s => Object.keys(s.cats).forEach(c => L[c] = (L[c] || 0) + s.cats[c])); return L; }
+function used(){ const u = {}; S.parts.forEach(x => { const g = ingBy(x.ing); if (g) u[g.cat] = (u[g.cat] || 0) + x.portions; }); return u; }
+function build(){
+  const cats = Object.keys(limits(S.btype)).filter(c => SHOP.ings.some(g => g.cat === c));
+  if (cats.indexOf(S.icat) < 0) S.icat = cats[0];
+  $('app').innerHTML = '<div class="screen">' + demoBar() + hdr('จัดกล่องอาหารเอง 3D', true, cartBtn()) +
+    '<div class="btype">' + [1, 2].map(t => '<button class="' + (S.btype === t ? 'on' : '') + '" onclick="setBox(' + t + ')"><i class="ti ti-' + (t === 1 ? 'square' : 'layout-columns') + '"></i>' + SHOP.boxes[t].name + '</button>').join('') + '</div>' +
+    '<div class="stage" id="stage"><div class="hint">ลากนิ้วเพื่อหมุนดู · ถ่างนิ้วเพื่อซูม</div></div>' +
+    '<div class="nut" id="nut"></div><div class="goal">เป้าของคุณ: ' + esc(goal().label) + ' · ' + goal().kcal + ' kcal/มื้อ · <a href="#goal">แก้เป้า</a></div>' +
+    '<h3 class="sec" style="margin-top:14px">แตะวัตถุดิบเพื่อใส่ลงกล่อง</h3>' +
+    '<div class="chips">' + cats.map(c => '<button class="' + (c === S.icat ? 'on' : '') + '" onclick="S.icat=\'' + c + '\';build()">' + c + '</button>').join('') + '</div>' +
+    '<div class="quota" id="quota"></div><div class="igrid" id="igrid"></div>' +
+    '<button class="bigbtn gold" id="closeBtn" onclick="closeBox()"></button></div>';
+  drawBuilder();
+  if (window.Box3D) Box3D.mount($('stage'), S.btype, S.parts, SHOP.boxes[S.btype]); else window._pend3d = true;
+}
+function setBox(t){
+  if (S.btype === t) return;
+  S.btype = t; const L = limits(t), u = {};
+  S.parts = S.parts.filter(x => { const g = ingBy(x.ing), c = g.cat; u[c] = (u[c] || 0) + x.portions; return u[c] <= (L[c] || 0); });
+  build();
+}
+function drawBuilder(){
+  const L = limits(S.btype), u = used(), bc = boxCalc(S.btype, S.parts), G = goal();
+  const ring = (v, t, unit, lab) => { const pct = Math.min(1, t ? v / t : 0), C = 2 * Math.PI * 28, ok = t && v >= t * 0.9;
+    return '<div class="ring' + (ok ? ' ok' : '') + '"><svg width="66" height="66"><circle class="bgc" cx="33" cy="33" r="28"/><circle class="fg" cx="33" cy="33" r="28" stroke-dasharray="' + (pct * C) + ' ' + C + '"/></svg><div><b>' + v + '</b>/' + t + unit + '<span>' + lab + '</span></div></div>'; };
+  const fitK = G.kcal && bc.kcal >= G.kcal * 0.9 && bc.kcal <= G.kcal * 1.1, fitP = bc.p >= G.p;
+  $('nut').innerHTML = ring(bc.kcal, G.kcal, '', 'kcal') + ring(bc.p, G.p, 'g', 'โปรตีน') +
+    '<div class="mid">คาร์บ <b>' + bc.c + '</b> ก. · ไขมัน <b>' + bc.f + '</b> ก.' + (fitK || fitP ? '<br><span class="fit">พอดีมื้อนี้ ✓</span>' : '') + '</div><div class="pz"><small>ราคากล่องนี้</small><b>' + baht(bc.price) + ' ฿</b></div>';
+  $('quota').innerHTML = Object.keys(L).filter(c => SHOP.ings.some(g => g.cat === c)).map(c => '<span class="' + ((u[c] || 0) >= L[c] ? 'full' : '') + '">' + c + ' ' + (u[c] || 0) + '/' + L[c] + '</span>').join('');
+  $('igrid').innerHTML = SHOP.ings.filter(g => g.cat === S.icat).map(g => { const x = S.parts.find(p => p.ing === g.name), n = x ? x.portions : 0, full = (u[g.cat] || 0) >= (L[g.cat] || 0), k = esc(g.name);
+    return '<div class="ic' + (n ? ' on' : '') + (full && !n ? ' dis' : '') + '" onclick="addPart(\'' + k + '\')"><span class="th"' + bgs(g.img) + '>' + (g.img ? '' : '<i class="ti ' + (CAT_ICO[g.cat] || 'ti-point') + '"></i>') + '</span>' +
+      '<div><b>' + k + '</b><small>' + g.portion + ' ' + esc(g.unit) + ' · ' + g.kcal + ' kcal<br>+' + g.price + ' ฿</small></div>' + (n ? '<span class="n">×' + n + '</span><button class="rm" onclick="event.stopPropagation();rmPart(\'' + k + '\')" aria-label="เอาออก">−</button>' : '') + '</div>'; }).join('') || '<p class="empty" style="grid-column:1/-1">ยังไม่มีวัตถุดิบในหมวดนี้</p>';
+  const btn = $('closeBtn'); btn.disabled = !S.parts.length;
+  btn.innerHTML = '<i class="ti ti-package"></i>' + (S.parts.length ? 'ปิดกล่อง ใส่ตะกร้า (' + baht(bc.price) + '.-)' : 'เลือกวัตถุดิบอย่างน้อย 1 อย่าง');
+}
+function addPart(name){
+  const g = ingBy(name), L = limits(S.btype), u = used();
+  if ((u[g.cat] || 0) >= (L[g.cat] || 0)) return toast(g.cat + ' เต็มแล้ว (ใส่ได้ ' + L[g.cat] + ' ส่วน)');
+  const x = S.parts.find(p => p.ing === name); if (x) x.portions++; else S.parts.push({ ing: name, portions: 1 });
+  if (navigator.vibrate) navigator.vibrate(12);
+  drawBuilder(); if (window.Box3D) Box3D.add(g);
+}
+function rmPart(name){
+  const x = S.parts.find(p => p.ing === name); if (!x) return;
+  x.portions--; if (!x.portions) S.parts = S.parts.filter(p => p !== x);
+  drawBuilder(); if (window.Box3D) Box3D.remove(name);
+}
+function closeBox(){
+  if (!S.parts.length) return;
+  const bc = boxCalc(S.btype, S.parts), nm = S.prof.name ? 'คุณ' + S.prof.name : 'คุณ';
+  S.cart.boxes.push({ type: S.btype, parts: S.parts.map(p => ({ ing: p.ing, portions: p.portions })), qty: 1 }); save();
+  $('closeBtn').disabled = true;
+  const fin = () => {
+    drawNav('build'); const b = $('cbd'); if (b) { b.textContent = cartCount(); b.classList.add('pop'); }
+    const t = cartTotals();
+    $('done6').innerHTML = '<div style="flex:1"></div><h2><i class="ti ti-circle-check"></i>ปิดกล่องแล้ว! ใส่ตะกร้าเรียบร้อย</h2>' +
+      '<div class="sum">' + SHOP.boxes[S.btype].name + ' (' + S.parts.map(p => esc(p.ing)).join(' + ') + ') · ' + baht(bc.price) + '.-</div>' +
+      '<button class="bigbtn" onclick="doneGo(\'cart\')">ไปตะกร้า (' + t.n + ' รายการ · ' + baht(t.food) + ' บาท)</button>' +
+      '<button class="bigbtn ghost" onclick="doneGo(\'build\')">จัดอีกกล่อง</button>';
+    $('done6').classList.add('on');
+  };
+  if (window.Box3D) Box3D.close(nm, bc.kcal, fin); else fin();
+}
+function doneGo(r){ $('done6').classList.remove('on'); S.parts = []; go(r); }
+
+// ===== ตะกร้า =====
+let MAP = null, PIN = null;
+function cart(){
+  const ks = Object.keys(S.cart.items).filter(k => menuBy(k));
+  if (!ks.length && !S.cart.boxes.length) {
+    $('app').innerHTML = '<div class="screen">' + hdr('ตะกร้าสินค้า', true) + '<div class="empty"><i class="ti ti-shopping-cart"></i>ตะกร้ายังว่าง<br><br><button class="bigbtn" onclick="go(\'menu\')">เลือกเมนู</button><button class="bigbtn ghost" onclick="go(\'build\')">จัดกล่องเอง 3D</button></div></div>';
+    return;
+  }
+  const P = S.prof, rounds = SHOP.rounds;
+  if (!S.round || !rounds.some(r => r.name === S.round)) S.round = rounds[0] ? rounds[0].name : '';
+  $('app').innerHTML = '<div class="screen">' + demoBar() + hdr('ตะกร้าสินค้า (' + (ks.length + S.cart.boxes.length) + ' รายการ)', true) +
+    '<div class="card">' + ks.map(k => { const m = menuBy(k), e = esc(k);
+      return '<div class="ci"><span class="th"' + bgs(m.img) + '>' + (m.img ? '' : '<i class="ti ti-salad"></i>') + '</span><div class="t"><b>' + e + '</b><small>' + baht(m.price) + ' บาท' + (m.kcal ? ' · ' + m.kcal + ' kcal' : '') + '</small></div>' +
+        '<span class="stp"><button onclick="addItem(\'' + e + '\',-1);cart()">−</button><span>' + S.cart.items[k] + '</span><button class="p" onclick="addItem(\'' + e + '\',1);cart()">+</button></span></div>'; }).join('') +
+    S.cart.boxes.map((b, i) => { const c = boxCalc(b.type, b.parts);
+      return '<div class="ci"><span class="th"><i class="ti ti-box"></i></span><div class="t"><b>กล่องจัดเอง 3D · ' + b.type + ' ช่อง</b><small>' + b.parts.map(p => esc(p.ing) + (p.portions > 1 ? '×' + p.portions : '')).join(' + ') + '</small><small>' + baht(c.price) + ' บาท · ' + c.kcal + ' kcal · P ' + c.p + 'g</small></div>' +
+        '<span class="stp"><button onclick="boxQty(' + i + ',-1)">−</button><span>' + b.qty + '</span><button class="p" onclick="boxQty(' + i + ',1)">+</button></span></div>'; }).join('') + '</div>' +
+    '<div class="card"><h4><i class="ti ti-calendar-event"></i>รอบส่ง</h4><select id="round" onchange="S.round=this.value">' + rounds.map(r => '<option value="' + esc(r.name) + '"' + (r.name === S.round ? ' selected' : '') + '>' +
+      esc(r.name) + ' · ปิดรับ ' + esc(r.close.slice(0, 5)) + (r.eat ? ' · กิน ' + esc(r.eat) : '') + '</option>').join('') + '</select></div>' +
+    '<div class="card"><h4><i class="ti ti-truck-delivery"></i>วิธีรับอาหาร</h4><div class="seg"><button class="' + (S.deliv === 'home' ? 'on' : '') + '" onclick="setDeliv(\'home\')">ส่งถึงบ้าน</button><button class="' + (S.deliv === 'pickup' ? 'on' : '') + '" onclick="setDeliv(\'pickup\')">รับเองที่ร้าน</button></div>' +
+    (S.deliv === 'home' ? '<button class="locbtn" onclick="useLoc(this)"><i class="ti ti-current-location"></i>ใช้ตำแหน่งปัจจุบัน</button><div id="map"></div><div class="dist" id="dist"></div>' +
+      '<label>ที่อยู่ (บ้านเลขที่ ซอย หมู่บ้าน)</label><textarea id="addr" rows="2" oninput="S.prof.address=this.value;save()">' + esc(P.address || '') + '</textarea>' +
+      '<label>หมายเหตุการส่ง</label><input id="snote" placeholder="เช่น ฝากป้อม รปภ. โทรก่อนส่ง" value="' + esc(P.shipNote || '') + '" oninput="S.prof.shipNote=this.value;save()">'
+      : '<p style="font-size:14px;color:#6b6858;margin:10px 0 0"><i class="ti ti-map-pin"></i> รับที่ร้าน Better Day Kitchen เสาธงหิน · ' +
+        (SHOP.settings.lat ? '<a target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + SHOP.settings.lat + ',' + SHOP.settings.lng + '">ดูแผนที่</a>' : '') + '</p>') + '</div>' +
+    '<div class="card"><h4><i class="ti ti-user"></i>ข้อมูลผู้รับ</h4><div class="row2"><div><label>ชื่อ</label><input id="nm" value="' + esc(P.name || '') + '" oninput="S.prof.name=this.value;save()"></div>' +
+    '<div><label>เบอร์โทร</label><input id="ph" inputmode="tel" value="' + esc(P.phone || '') + '" oninput="S.prof.phone=this.value;save()"></div></div></div>' +
+    '<div class="card tot" id="tot"></div><div id="cerr" class="err" style="margin:0 14px"></div>' +
+    '<button class="bigbtn" id="payBtn" onclick="toPay()"></button></div>';
+  if (S.deliv === 'home') initMap();
+  drawTot();
+}
+function boxQty(i, d){ const b = S.cart.boxes[i]; b.qty += d; if (b.qty <= 0) S.cart.boxes.splice(i, 1); save(); cart(); drawNav('cart'); }
+function setDeliv(d){ S.deliv = d; save(); cart(); }
+function drawTot(){
+  const t = cartTotals();
+  $('tot').innerHTML = '<div><span>ค่าอาหาร</span><span>' + baht(t.food) + ' บาท</span></div><div><span>ค่าส่ง</span><span>' +
+    (S.deliv === 'pickup' ? 'รับเอง' : t.km == null ? 'ปักหมุดเพื่อคำนวณ' : t.ship ? baht(t.ship) + ' บาท' : 'ฟรี' + (t.hasPack && !t.free ? ' (แพ็ก)' : '')) + '</span></div><div class="g"><span>ยอดรวม</span><span>' + baht(t.total) + ' บาท</span></div>';
+  const d = $('dist');
+  if (d) { if (t.km == null) { d.className = 'dist'; d.innerHTML = 'ลากหมุดไปที่บ้านคุณ หรือกด "ใช้ตำแหน่งปัจจุบัน"'; }
+    else { d.className = 'dist' + (t.err ? ' bad' : ''); d.innerHTML = 'ระยะทาง <b>' + t.km.toFixed(1) + ' กม.</b> · ค่าส่ง <b>' + (t.ship ? t.ship + ' บาท' : 'ฟรี') + '</b>' +
+      '<small>' + (t.err || 'ส่งฟรีในระยะ ' + (SHOP.settings.tiers[0] ? SHOP.settings.tiers[0].km : 0) + ' กม. · ระยะเป็นเส้นตรงจากร้าน') + '</small>'; } }
+  const btn = $('payBtn'); btn.innerHTML = 'ไปชำระเงิน (' + baht(t.total) + ' บาท) <i class="ti ti-chevron-right"></i>';
+}
+function initMap(){
+  if (!window.L) { $('map').innerHTML = '<p class="empty">โหลดแผนที่ไม่ได้</p>'; return; }
+  const st = SHOP.settings, has = S.prof.lat, c = has ? [S.prof.lat, S.prof.lng] : [st.lat, st.lng];
+  MAP = L.map('map', { zoomControl: false, attributionControl: true }).setView(c, has ? 16 : 14);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(MAP);
+  const ico = L.divIcon({ className: '', html: '<div style="width:34px;height:34px;margin:-34px 0 0 -17px;color:#5b6b3a;font-size:34px;line-height:1"><i class="ti ti-map-pin-filled"></i></div>' });
+  L.circleMarker([st.lat, st.lng], { radius: 6, color: '#c9a54c', fillOpacity: 1 }).addTo(MAP).bindTooltip('ร้าน');
+  if (st.tiers[0]) L.circle([st.lat, st.lng], { radius: st.tiers[0].km * 1000, color: '#5b6b3a', weight: 1, fillOpacity: .06 }).addTo(MAP);
+  PIN = L.marker(c, { draggable: true, icon: ico }).addTo(MAP);
+  const upd = () => { const p = PIN.getLatLng(); S.prof.lat = +p.lat.toFixed(6); S.prof.lng = +p.lng.toFixed(6); save(); drawTot(); };
+  PIN.on('dragend', upd);
+  MAP.on('click', e => { PIN.setLatLng(e.latlng); upd(); });
+}
+function useLoc(btn){
+  if (!navigator.geolocation) return toast('มือถือนี้ใช้ตำแหน่งไม่ได้ ลากหมุดบนแผนที่แทน');
+  btn.disabled = true; btn.innerHTML = '<span class="spin" style="width:16px;height:16px;border-width:2px"></span> กำลังหาตำแหน่ง...';
+  navigator.geolocation.getCurrentPosition(p => {
+    S.prof.lat = +p.coords.latitude.toFixed(6); S.prof.lng = +p.coords.longitude.toFixed(6); save();
+    if (PIN) { PIN.setLatLng([S.prof.lat, S.prof.lng]); MAP.setView([S.prof.lat, S.prof.lng], 16); }
+    btn.disabled = false; btn.innerHTML = '<i class="ti ti-current-location"></i>ใช้ตำแหน่งปัจจุบัน'; drawTot();
+    toast('ถ้าไม่ได้อยู่ที่บ้าน ลากหมุดไปที่บ้านได้เลย');
+  }, () => { btn.disabled = false; btn.innerHTML = '<i class="ti ti-current-location"></i>ใช้ตำแหน่งปัจจุบัน'; toast('ไม่ได้รับอนุญาตใช้ตำแหน่ง ลากหมุดบนแผนที่แทน'); }, { enableHighAccuracy: true, timeout: 10000 });
+}
+function toPay(){
+  const t = cartTotals(), P = S.prof, e = $('cerr'); e.textContent = '';
+  const ph = String(P.phone || '').replace(/\D/g, '');
+  if (!SHOP.settings.open) return e.textContent = 'ร้านปิดรับออร์เดอร์ชั่วคราว';
+  if (!String(P.name || '').trim()) return e.textContent = 'กรอกชื่อผู้รับ';
+  if (ph.length < 9) return e.textContent = 'กรอกเบอร์โทรให้ถูกต้อง';
+  if (S.deliv === 'home') {
+    if (!P.lat) return e.textContent = 'ปักหมุดที่อยู่บนแผนที่ก่อน';
+    if (!String(P.address || '').trim()) return e.textContent = 'กรอกที่อยู่';
+    if (t.err) return e.textContent = t.err;
+  }
+  S.slip = ''; go('pay');
+}
+
+// ===== ชำระเงิน =====
+function ppPayload(id, amount){
+  const f = (t, v) => t + String(v.length).padStart(2, '0') + v;
+  let tgt = String(id).replace(/\D/g, ''), tag = '01';
+  if (tgt.length >= 13) tag = '02'; else tgt = ('0000000000000' + ('66' + tgt.replace(/^0/, ''))).slice(-13);
+  let p = f('00', '01') + f('01', amount ? '12' : '11') + f('29', f('00', 'A000000677010111') + f(tag, tgt)) + f('58', 'TH') + f('53', '764') + (amount ? f('54', amount.toFixed(2)) : '') + '6304';
+  let crc = 0xFFFF; for (let i = 0; i < p.length; i++) { crc ^= p.charCodeAt(i) << 8; for (let j = 0; j < 8; j++) crc = crc & 0x8000 ? (crc << 1) ^ 0x1021 : crc << 1; crc &= 0xFFFF; }
+  return p + crc.toString(16).toUpperCase().padStart(4, '0');
+}
+function pay(){
+  if (!cartCount()) return go('cart');
+  const t = cartTotals(), st = SHOP.settings;
+  $('app').innerHTML = '<div class="screen">' + demoBar() + hdr('ชำระเงิน', true) +
+    '<div class="card">' + (st.promptpay ? '<div class="qrbox"><div id="qr"></div><div><span class="pp">PromptPay</span><div class="amt">' + t.total.toFixed(2) + ' บาท</div><small style="color:var(--muted)">ชื่อบัญชี: ' + esc(st.account) + '</small></div></div>' +
+      '<button class="locbtn" onclick="saveQR()"><i class="ti ti-download"></i>บันทึกรูป QR</button><p style="font-size:12px;color:var(--muted);margin:8px 0 0">บันทึกรูป QR แล้วเปิดแอปธนาคาร เลือกสแกนจากรูป ยอดเงินจะขึ้นอัตโนมัติ</p>'
+      : '<p class="err">ร้านยังไม่ได้ตั้งค่าพร้อมเพย์ กรุณาติดต่อร้าน</p>') + '</div>' +
+    '<div class="card"><h4><i class="ti ti-receipt"></i>แนบสลิปโอนเงิน</h4><label class="upl" id="upl"><input type="file" accept="image/*" style="display:none" onchange="pickSlip(this.files[0])"><i class="ti ti-upload" style="font-size:26px"></i><br>แตะเพื่ออัปโหลดสลิป</label></div>' +
+    '<div class="card tot"><div><span>รอบส่ง</span><span>' + esc(S.round) + '</span></div><div><span>วิธีรับ</span><span>' + (S.deliv === 'home' ? 'ส่งถึงบ้าน' + (t.km != null ? ' (' + t.km.toFixed(1) + ' กม.)' : '') : 'รับเองที่ร้าน') + '</span></div>' +
+    '<div><span>ค่าอาหาร</span><span>' + baht(t.food) + '</span></div><div><span>ค่าส่ง</span><span>' + (t.ship ? baht(t.ship) : 'ฟรี') + '</span></div><div class="g"><span>ยอดโอน</span><span>' + baht(t.total) + ' บาท</span></div></div>' +
+    '<div id="perr" class="err" style="margin:0 14px"></div><button class="bigbtn" id="sendBtn" disabled onclick="sendOrder(this)"><i class="ti ti-send"></i>ส่งสลิปและยืนยันออร์เดอร์</button></div>';
+  if (st.promptpay && window.qrcode) { const q = qrcode(0, 'M'); q.addData(ppPayload(st.promptpay, t.total)); q.make(); $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); }
+}
+function saveQR(){
+  const svg = $('qr').querySelector('svg'); if (!svg) return;
+  const img = new Image(), t = cartTotals();
+  img.onload = () => { const c = document.createElement('canvas'); c.width = 600; c.height = 720; const x = c.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, 600, 720); x.drawImage(img, 50, 40, 500, 500);
+    x.fillStyle = '#2f3324'; x.textAlign = 'center'; x.font = 'bold 40px Sarabun, sans-serif'; x.fillText(t.total.toFixed(2) + ' บาท', 300, 600);
+    x.font = '26px Sarabun, sans-serif'; x.fillText(SHOP.settings.account, 300, 645); x.fillText('Better Day Kitchen', 300, 685);
+    const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'BetterDayKitchen-QR-' + Math.round(t.total) + '.png'; a.click();
+    toast('บันทึกรูปแล้ว ถ้าไม่ขึ้น ให้กดค้างที่ QR แล้วเลือกบันทึกรูป'); };
+  img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(new XMLSerializer().serializeToString(svg))));
+}
+function pickSlip(f){
+  if (!f || f.type.indexOf('image/') !== 0) return toast('เลือกไฟล์รูปภาพ');
+  const fr = new FileReader();
+  fr.onload = () => { const im = new Image(); im.onload = () => {
+    const k = Math.min(1, 1400 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+    c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    S.slip = c.toDataURL('image/jpeg', .85);
+    $('upl').innerHTML = '<img src="' + S.slip + '" alt="สลิป">แตะเพื่อเปลี่ยนรูป<input type="file" accept="image/*" style="display:none" onchange="pickSlip(this.files[0])">';
+    $('sendBtn').disabled = false; }; im.src = fr.result; };
+  fr.readAsDataURL(f);
+}
+async function sendOrder(btn){
+  if (!S.slip) return toast('แนบสลิปก่อน');
+  btn.disabled = true; btn.innerHTML = '<span class="spin" style="width:18px;height:18px;border-width:2px;border-top-color:#fff"></span> กำลังส่งออร์เดอร์...';
+  const P = S.prof;
+  const order = { name: P.name, phone: P.phone, delivery: S.deliv, lat: P.lat, lng: P.lng, address: P.address, shipNote: P.shipNote, round: S.round,
+    items: Object.keys(S.cart.items).map(k => ({ menu: k, qty: S.cart.items[k] })), boxes: S.cart.boxes, slip: S.slip };
+  try {
+    const r = await api('order', { order });
+    const snap = { id: r.id, round: r.round, total: r.total, date: new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }), cart: JSON.parse(JSON.stringify(S.cart)), n: cartCount() };
+    S.orders.unshift(snap); S.orders = S.orders.slice(0, 20); S.last = snap;
+    S.cart = { items: {}, boxes: [] }; S.slip = ''; save(); go('done');
+  } catch (e) { $('perr').textContent = e.message; btn.disabled = false; btn.innerHTML = '<i class="ti ti-send"></i>ลองส่งอีกครั้ง'; }
+}
+function done(){
+  const o = S.last || S.orders[0];
+  if (!o) return go('home');
+  $('app').innerHTML = '<div class="screen">' + hdr('สั่งสำเร็จ', false) + '<div class="okc"><i class="ti ti-check"></i></div>' +
+    '<div style="text-align:center;padding:0 20px"><h2 style="color:var(--olive);margin:6px 0">รับออร์เดอร์แล้ว รอตรวจสลิป</h2><p>ออร์เดอร์ <b>#' + esc(o.id) + '</b><br>' + esc(o.round) + ' · ยอด ' + baht(o.total) + ' บาท</p>' +
+    '<p style="color:var(--muted);font-size:14px">ร้านจะตรวจสลิปและยืนยันให้เร็วที่สุด ดูสถานะได้ที่หน้า "ฉัน"</p></div>' +
+    (SHOP.settings.line ? '<a class="bigbtn" style="background:#06c755;text-decoration:none" href="' + esc(SHOP.settings.line) + '" target="_blank" rel="noopener"><i class="ti ti-brand-line"></i>เพิ่มเพื่อน LINE OA เพื่อติดตามสถานะ</a>' : '') +
+    '<button class="bigbtn ghost" onclick="go(\'me\')">ดูสถานะออร์เดอร์</button><button class="link" onclick="go(\'home\')">กลับหน้าแรก</button></div>';
+}
+
+// ===== คำนวณเป้าแคล =====
+const GD = { g: S.goal && S.goal.form ? S.goal.form.g : 'lose', sex: 'f', age: '', h: '', w: '', act: 1.2 };
+if (S.goal && S.goal.form) Object.assign(GD, S.goal.form);
+function calcGoal(){
+  const a = +GD.age, h = +GD.h, w = +GD.w; if (!(a > 10 && h > 100 && w > 25)) return null;
+  const bmr = 10 * w + 6.25 * h - 5 * a + (GD.sex === 'm' ? 5 : -161), tdee = bmr * GD.act;
+  const adj = { lose: 0.8, keep: 1, gain: 1.1 }[GD.g], pk = { lose: 1.6, keep: 1.2, gain: 1.8 }[GD.g];
+  return { kcal: Math.round(tdee * adj / 3 / 10) * 10, p: Math.round(w * pk / 3), c: Math.round(tdee * adj / 3 * 0.4 / 4), f: Math.round(tdee * adj / 3 * 0.25 / 9) };
+}
+function goalPage(){
+  const G = [['lose', 'ti-scale', 'ลดน้ำหนัก'], ['keep', 'ti-scale-outline', 'รักษาน้ำหนัก'], ['gain', 'ti-barbell', 'เพิ่มกล้าม']];
+  const A = [[1.2, 'นั่งทำงาน / ขยับตัวน้อย'], [1.375, 'ออกกำลังกายบ้าง (1-3 วัน/สัปดาห์)'], [1.55, 'ออกกำลังกายประจำ (4-5 วัน/สัปดาห์)']];
+  $('app').innerHTML = '<div class="screen">' + hdr('หาเป้าที่พอดีกับคุณ', true) + '<div class="pad"><p style="margin:0 0 10px;color:#6b6858">คำนวณแคลอรี่และโปรตีนต่อมื้อที่เหมาะกับร่างกายคุณ</p>' +
+    '<div class="gc">' + G.map(x => '<button class="' + (GD.g === x[0] ? 'on' : '') + '" onclick="GD.g=\'' + x[0] + '\';goalPage()"><i class="ti ' + x[1] + '"></i>' + x[2] + '</button>').join('') + '</div>' +
+    '<label>เพศ</label><div class="seg"><button class="' + (GD.sex === 'm' ? 'on' : '') + '" onclick="GD.sex=\'m\';goalPage()">ชาย</button><button class="' + (GD.sex === 'f' ? 'on' : '') + '" onclick="GD.sex=\'f\';goalPage()">หญิง</button></div>' +
+    '<div class="row3"><div><label>อายุ (ปี)</label><input type="number" inputmode="numeric" value="' + GD.age + '" oninput="GD.age=this.value;drawRes()"></div><div><label>ส่วนสูง (ซม.)</label><input type="number" inputmode="numeric" value="' + GD.h + '" oninput="GD.h=this.value;drawRes()"></div>' +
+    '<div><label>น้ำหนัก (กก.)</label><input type="number" inputmode="decimal" value="' + GD.w + '" oninput="GD.w=this.value;drawRes()"></div></div>' +
+    '<label>ระดับกิจกรรม</label><div class="rad">' + A.map(x => '<label class="' + (GD.act === x[0] ? 'on' : '') + '"><input type="radio" name="act"' + (GD.act === x[0] ? ' checked' : '') + ' onchange="GD.act=' + x[0] + ';goalPage()">' + x[1] + '</label>').join('') + '</div>' +
+    '<div id="res"></div><button class="bigbtn" style="width:100%;margin:14px 0 0" id="useG" onclick="useGoal()">ใช้เป้านี้</button>' +
+    '<button class="link" onclick="S.goal=null;save();toast(\'ใช้เป้ามาตรฐาน 500 kcal/มื้อ\');history.back()">ข้ามไปก่อน ใช้เป้ามาตรฐาน</button>' +
+    '<p style="font-size:11px;color:var(--muted)">คำนวณตามสูตร Mifflin-St Jeor เป็นค่าประมาณ ไม่ใช่คำแนะนำทางการแพทย์</p></div></div>';
+  drawRes();
+}
+function drawRes(){
+  const r = calcGoal();
+  $('res').innerHTML = r ? '<div class="res">เป้าต่อมื้อสำหรับคุณ: <b>' + r.kcal + ' kcal · โปรตีน ' + r.p + ' ก.</b><small>คาร์บ ~' + r.c + ' ก. · ไขมัน ~' + r.f + ' ก. (คิดจาก 3 มื้อต่อวัน)</small></div>' : '<div class="res" style="opacity:.6">กรอกอายุ ส่วนสูง น้ำหนัก เพื่อดูเป้า</div>';
+  $('useG').disabled = !r;
+}
+function useGoal(){
+  const r = calcGoal(); if (!r) return;
+  S.goal = { label: { lose: 'ลดน้ำหนัก', keep: 'รักษาน้ำหนัก', gain: 'เพิ่มกล้าม' }[GD.g], kcal: r.kcal, p: r.p, form: Object.assign({}, GD) }; save();
+  toast('บันทึกเป้าแล้ว'); history.length > 1 ? history.back() : go('build');
+}
+
+// ===== หน้าฉัน =====
+async function me(){
+  const P = S.prof, G = S.goal;
+  $('app').innerHTML = '<div class="screen">' + hdr('บัญชีของฉัน', false) +
+    '<div class="card prof"><span class="av"><i class="ti ti-leaf"></i></span><div><b>' + (P.name ? 'คุณ' + esc(P.name) : 'ยังไม่มีชื่อ') + '</b><small style="color:var(--muted)">' + (P.phone ? esc(P.phone) : 'ไม่ต้องสมัคร ข้อมูลจะจำไว้ในเครื่องนี้หลังสั่งครั้งแรก') + '</small></div></div>' +
+    '<div class="card" id="upc"><h4>ออร์เดอร์ที่กำลังมา</h4>' + (S.orders.length ? '<div class="load" style="padding:14px"><span class="spin"></span></div>' : '<p style="color:var(--muted);margin:0">ยังไม่มีออร์เดอร์</p>') + '</div>' +
+    '<div class="card"><h4 style="justify-content:space-between">เป้าหมายของฉัน<a href="#goal" style="font-weight:400;font-size:13px;color:var(--olive)">แก้ไข</a></h4><span style="color:#6b6858">' +
+      (G ? esc(G.label) + ' · ' + G.kcal + ' kcal/มื้อ · โปรตีน ' + G.p + ' ก.' : 'ยังไม่ได้ตั้ง (ใช้เป้ามาตรฐาน 500 kcal/มื้อ)') + '</span></div>' +
+    '<div class="card"><h4 style="justify-content:space-between">ที่อยู่ที่บันทึกไว้<a href="#cart" style="font-weight:400;font-size:13px;color:var(--olive)">แก้ไข</a></h4><span style="color:#6b6858"><i class="ti ti-map-pin"></i> ' +
+      (P.address ? esc(P.address) : 'ยังไม่มี') + (P.lat ? ' · <a target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + P.lat + ',' + P.lng + '">ดูหมุด</a>' : '') + '</span></div>' +
+    '<div class="card"><h4>ประวัติการสั่ง</h4>' + (S.orders.length ? S.orders.slice(0, 10).map((o, i) => '<div class="hist"><span>' + esc(o.date || '') + ' · ' + o.n + ' กล่อง · ' + baht(o.total) + '.-<br><small style="color:var(--muted)">#' + esc(o.id) + '</small></span><button onclick="reorder(' + i + ')">สั่งซ้ำ</button></div>').join('')
+      : '<p style="color:var(--muted);margin:0">ยังไม่มีประวัติ</p>') + '</div>' +
+    (P.name || S.orders.length ? '<button class="link" onclick="forget()">ลบข้อมูลของฉันออกจากเครื่องนี้</button>' : '') + '</div>';
+  if (!S.orders.length) return;
+  try {
+    const st = await api('status', { ids: S.orders.slice(0, 5).map(o => o.id) });
+    const cur = st.filter(x => x.step >= 0 && x.step < 3);
+    const steps = ['รอตรวจสลิป', 'ยืนยันแล้ว', 'กำลังส่ง', 'ได้รับแล้ว'];
+    $('upc').innerHTML = '<h4>ออร์เดอร์ที่กำลังมา</h4>' + (cur.length ? cur.map(x => '<div style="margin-bottom:10px"><b>#' + esc(x.id) + '</b> · ' + esc(x.round) +
+      '<div class="steps">' + steps.map((s, i) => '<div class="' + (i <= x.step ? 'on' : '') + '"><span>' + (i <= x.step ? '✓' : '') + '</span>' + s + '</div>').join('') + '</div></div>').join('')
+      : '<p style="color:var(--muted);margin:0">ไม่มีออร์เดอร์ค้างส่ง</p>');
+  } catch (e) { $('upc').innerHTML = '<h4>ออร์เดอร์ที่กำลังมา</h4><p class="err">โหลดสถานะไม่ได้ ลองใหม่ภายหลัง</p>'; }
+}
+function reorder(i){
+  const o = S.orders[i]; if (!o || !o.cart) return;
+  Object.keys(o.cart.items).forEach(k => { if (menuBy(k)) S.cart.items[k] = (S.cart.items[k] || 0) + o.cart.items[k]; });
+  (o.cart.boxes || []).forEach(b => { if (b.parts.every(p => ingBy(p.ing))) S.cart.boxes.push(JSON.parse(JSON.stringify(b))); });
+  save(); toast('ใส่ตะกร้าแล้ว'); go('cart');
+}
+function forget(){ if (!confirm('ลบชื่อ เบอร์ ที่อยู่ เป้า และประวัติที่จำไว้ในเครื่องนี้?')) return; S.prof = {}; S.goal = null; S.orders = []; save(); me(); }
+
+// ===== เริ่มต้น =====
+(async function init(){
+  try { SHOP = await api('shop'); }
+  catch (e) { $('app').innerHTML = '<div class="empty"><i class="ti ti-wifi-off"></i>โหลดร้านไม่ได้<br><small>' + esc(e.message) + '</small><br><br><button class="bigbtn" onclick="location.reload()">ลองใหม่</button></div>'; return; }
+  // ตัดของในตะกร้าที่ร้านเลิกขายแล้ว
+  Object.keys(S.cart.items).forEach(k => { if (!menuBy(k)) delete S.cart.items[k]; });
+  S.cart.boxes = S.cart.boxes.filter(b => b.parts.every(p => ingBy(p.ing)));
+  route();
+})();
+</script>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+// ===== กล่อง 3D (Three.js) =====
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+let R, scene, cam, ctl, root, tray, lid, food = [], raf = 0, host = null, cfg = null, type = 2, anims = [];
+const W = 4, D = 2.8, H = 0.9, T = 0.07;
+const KRAFT = new THREE.MeshStandardMaterial({ color: 0xc8a272, roughness: .92 }), KRAFT_IN = new THREE.MeshStandardMaterial({ color: 0xdcbf94, roughness: .95 });
+const COL = [['ไรซ์เบอร์รี่', 0x5e3f5c], ['ข้าวกล้อง', 0xb68f5e], ['ข้าว', 0xf1ece0], ['อกไก่', 0xe6c49a], ['ไก่', 0xdcae7c], ['แซลมอน', 0xf08a5d], ['ไข่', 0xf6e7a8], ['หมู', 0xd9a07d], ['เต้าหู้', 0xf2e6c4],
+  ['มะเขือ', 0xd8432f], ['แครอท', 0xf08a2c], ['บรอก', 0x3f7a2a], ['ผัก', 0x6f9a3c], ['ข้าวโพด', 0xf3cf3c], ['อะโวคาโด', 0x8fae4a], ['งา', 0xc9a54c], ['ซอส', 0xd8b25a], ['น้ำสลัด', 0xe2c27a]];
+const CATC = { 'คาร์บ': 0xe8dcc6, 'โปรตีน': 0xe0b98d, 'ผัก': 0x6f9a3c, 'ซอส': 0xd8b25a, 'ท็อปปิ้ง': 0xb59a5a };
+const colorOf = g => { const c = COL.find(x => g.name.indexOf(x[0]) >= 0); return c ? c[1] : CATC[g.cat] || 0x9aa27a; };
+const texCache = {}, loader = new THREE.TextureLoader(); loader.setCrossOrigin('anonymous');
+
+function setup(){
+  R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); R.outputColorSpace = THREE.SRGBColorSpace;
+  scene = new THREE.Scene();
+  cam = new THREE.PerspectiveCamera(38, 1, .1, 100); cam.position.set(0, 5.6, 5.2);
+  scene.add(new THREE.HemisphereLight(0xfffaf0, 0xb8a888, 1.4));
+  const dl = new THREE.DirectionalLight(0xffffff, 1.6); dl.position.set(3, 7, 4); scene.add(dl);
+  ctl = new OrbitControls(cam, R.domElement); ctl.enablePan = false; ctl.enableDamping = true; ctl.minDistance = 4.5; ctl.maxDistance = 11; ctl.maxPolarAngle = Math.PI * .47; ctl.target.set(0, .2, 0);
+  root = new THREE.Group(); scene.add(root);
+}
+const box = (w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); return o; };
+function makeTray(t){
+  if (tray) root.remove(tray);
+  tray = new THREE.Group();
+  tray.add(box(W, T, D, KRAFT_IN, 0, 0, 0));
+  tray.add(box(W, H, T, KRAFT, 0, H / 2, D / 2)); tray.add(box(W, H, T, KRAFT, 0, H / 2, -D / 2));
+  tray.add(box(T, H, D, KRAFT, W / 2, H / 2, 0)); tray.add(box(T, H, D, KRAFT, -W / 2, H / 2, 0));
+  if (t === 2) tray.add(box(T, H * .92, D - T, KRAFT, -0.55, H * .46, 0));
+  root.add(tray);
+  if (lid) root.remove(lid);
+  lid = new THREE.Group();
+  const lm = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: .22, roughness: .05, metalness: 0, clearcoat: 1 });
+  lid.add(box(W + .12, .06, D + .12, lm, 0, 0, 0));
+  lid.add(box(W + .12, .25, .04, lm, 0, -.13, (D + .12) / 2)); lid.add(box(W + .12, .25, .04, lm, 0, -.13, -(D + .12) / 2));
+  lid.add(box(.04, .25, D + .12, lm, (W + .12) / 2, -.13, 0)); lid.add(box(.04, .25, D + .12, lm, -(W + .12) / 2, -.13, 0));
+  lid.position.y = 4; lid.visible = false; root.add(lid);
+}
+// ตำแหน่งชิ้นอาหารแบบสุ่มคงที่ ภายในช่องที่ถูกต้อง
+function rnd(i){ const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); }
+function slotBox(cat){
+  if (type === 2) return cat === 'คาร์บ' ? [-W / 2 + .2, -.75, -D / 2 + .2, D / 2 - .2] : [-.35, W / 2 - .2, -D / 2 + .2, D / 2 - .2];
+  return [-W / 2 + .2, W / 2 - .2, -D / 2 + .2, D / 2 - .2];
+}
+function sizeOf(g){ return { 'คาร์บ': type === 2 ? 1.25 : 1.3, 'โปรตีน': 1.15, 'ผัก': .85, 'ซอส': .5, 'ท็อปปิ้ง': .45 }[g.cat] || .8; }
+function piece(g, idx, drop){
+  const s = sizeOf(g), b = slotBox(g.cat), grp = new THREE.Group();
+  const n = food.length, x = b[0] + s / 2 + rnd(n + idx * 3.1) * Math.max(0, b[1] - b[0] - s), z = b[2] + s / 2 + rnd(n * 1.7 + idx + 5) * Math.max(0, b[3] - b[2] - s);
+  const y = .06 + food.filter(f => Math.abs(f.position.x - x) < s && Math.abs(f.position.z - z) < s).length * .07;
+  if (g.cat === 'ซอส') {
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(.26, .2, .28, 24), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: .5, roughness: .1 }));
+    const liq = new THREE.Mesh(new THREE.CylinderGeometry(.23, .2, .2, 24), new THREE.MeshStandardMaterial({ color: colorOf(g), roughness: .4 }));
+    cup.position.y = .14; liq.position.y = .11; grp.add(liq, cup);
+  } else {
+    const blob = new THREE.Mesh(new THREE.SphereGeometry(s / 2, 24, 12), new THREE.MeshStandardMaterial({ color: colorOf(g), roughness: .85 }));
+    blob.scale.set(1, g.cat === 'คาร์บ' ? .32 : .22, .85); blob.position.y = s * .07; grp.add(blob);
+    if (g.img) {
+      const put = tex => { const p = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: .05, roughness: .8 }));
+        p.rotation.x = -Math.PI / 2; p.position.y = s * .07 + .1; grp.add(p); blob.visible = false; };
+      if (texCache[g.img]) put(texCache[g.img]);
+      else loader.load(g.img, t => { t.colorSpace = THREE.SRGBColorSpace; texCache[g.img] = t; put(t); }, undefined, () => {});
+    }
+  }
+  grp.rotation.y = rnd(n + 9) * Math.PI * 2; grp.userData = { name: g.name, ty: y };
+  grp.position.set(x, drop ? 2.8 : y, z); root.add(grp); food.push(grp);
+  if (drop) anims.push({ o: grp, t0: performance.now(), d: 520, from: 2.8, to: y, k: 'drop' });
+}
+function ease(t){ const n = 7.5625, d = 2.75; if (t < 1 / d) return n * t * t; if (t < 2 / d) return n * (t -= 1.5 / d) * t + .75; if (t < 2.5 / d) return n * (t -= 2.25 / d) * t + .9375; return n * (t -= 2.625 / d) * t + .984375; }
+function loop(){
+  raf = requestAnimationFrame(loop);
+  const now = performance.now();
+  anims = anims.filter(a => { const p = Math.min(1, (now - a.t0) / a.d), e = a.k === 'drop' ? ease(p) : 1 - Math.pow(1 - p, 3);
+    a.o.position.y = a.from + (a.to - a.from) * e; if (p >= 1 && a.done) a.done(); return p < 1; });
+  ctl.update(); R.render(scene, cam);
+}
+function size(){ if (!host) return; const w = host.clientWidth, h = host.clientHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+function labelTex(name, kcal){
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d');
+  x.fillStyle = '#f7f1e1'; x.beginPath(); x.roundRect(8, 8, 496, 240, 40); x.fill(); x.strokeStyle = '#5b6b3a'; x.lineWidth = 6; x.stroke();
+  x.fillStyle = '#5b6b3a'; x.textAlign = 'center'; x.font = 'bold 44px Sarabun, sans-serif'; x.fillText('Better Day Kitchen', 256, 92);
+  x.fillStyle = '#2f3324'; x.font = '40px Sarabun, sans-serif'; x.fillText('กล่องของ' + name, 256, 155); x.fillStyle = '#8a8877'; x.font = '34px Sarabun, sans-serif'; x.fillText(kcal + ' kcal', 256, 205);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+window.Box3D = {
+  mount(el, t, parts, c){
+    if (!R) setup();
+    host = el; cfg = c; type = t; el.prepend(R.domElement);
+    food.forEach(f => root.remove(f)); food = []; anims = []; root.position.set(0, 0, 0); root.scale.setScalar(1); el.classList.remove('fly'); el.style.transform = ''; el.style.opacity = '';
+    makeTray(t);
+    el.querySelectorAll('.lbl').forEach(x => x.remove());
+    (c.slots || []).forEach((s, i, a) => { const d = document.createElement('div'); d.className = 'lbl'; d.textContent = 'ช่อง' + (a.length > 1 ? (i ? 'ขวา' : 'ซ้าย') : '') + ': ' + s.label;
+      d.style[i ? 'right' : 'left'] = '12px'; el.appendChild(d); });
+    parts.forEach(p => { const g = window.SHOP_ING(p.ing); if (g) for (let k = 0; k < p.portions; k++) piece(g, k, false); });
+    size(); cancelAnimationFrame(raf); loop();
+    if (!this._rs) { this._rs = true; window.addEventListener('resize', size); }
+  },
+  add(g){ piece(g, food.filter(f => f.userData.name === g.name).length, true); },
+  remove(name){ for (let i = food.length - 1; i >= 0; i--) if (food[i].userData.name === name) { root.remove(food[i]); food.splice(i, 1); break; } },
+  pause(){ cancelAnimationFrame(raf); },
+  close(name, kcal, fin){
+    lid.visible = true; lid.position.y = 3.2;
+    const lab = new THREE.Mesh(new THREE.PlaneGeometry(1.9, .95), new THREE.MeshStandardMaterial({ map: labelTex(name, kcal), roughness: .7 }));
+    lab.rotation.x = -Math.PI / 2; lab.position.set(.4, .04, .1); lid.add(lab);
+    anims.push({ o: lid, t0: performance.now(), d: 700, from: 3.2, to: H + .05, k: 'lid', done: () => {
+      setTimeout(() => {
+        const cartIco = document.querySelector('nav button:nth-child(4)'), r1 = host.getBoundingClientRect(), r2 = cartIco ? cartIco.getBoundingClientRect() : { left: r1.right, top: 0, width: 0, height: 0 };
+        host.classList.add('fly');
+        host.style.transform = 'translate(' + (r2.left + r2.width / 2 - (r1.left + r1.width / 2)) + 'px,' + (r2.top + r2.height / 2 - (r1.top + r1.height / 2)) + 'px) scale(.08)'; host.style.opacity = '.2';
+        setTimeout(fin, 650);
+      }, 450);
+    } });
+  }
+};
+window.SHOP_ING = n => SHOP.ings.find(g => g.name === n);
+if (window._pend3d && document.getElementById('stage')) { window._pend3d = false; Box3D.mount(document.getElementById('stage'), S.btype, S.parts, SHOP.boxes[S.btype]); }
+</script>
+</body>
+</html>
