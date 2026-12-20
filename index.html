@@ -74,7 +74,10 @@ nav button .bd{position:absolute;top:4px;left:56%;background:var(--olive);color:
 .stage{position:relative;height:270px;margin:6px 0 0;touch-action:none}
 .stage canvas{display:block;width:100%!important;height:100%!important}
 .stage .hint{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:11px;color:var(--muted);pointer-events:none}
-.stage .lbl.empty{border-color:var(--gold);color:#8a6a1a;background:#fff8e6;animation:blink 1.4s ease-in-out infinite}
+.stage .lbl.empty{border-color:var(--gold);color:#8a6a1a;background:#fff8e6;animation:blink 2.4s ease-in-out infinite}
+.nudge{margin:8px 14px 0;background:#fff8e6;border:1px solid #f0dfae;color:#7a5a10;border-radius:12px;padding:8px 12px;font-size:13px;animation:fade .3s ease}
+.nudge a{color:var(--olive);font-weight:700;text-decoration:underline;cursor:pointer;margin-left:4px}
+.auto{border:1.5px solid var(--olive);background:#fff;color:var(--olive);border-radius:14px;padding:5px 10px;font-size:13px;font-family:inherit;display:flex;align-items:center;gap:4px}
 .stage .lbl.empty:after{content:' · ยังไม่ได้เลือก'}
 @keyframes blink{50%{opacity:.45}}
 .stage .lbl{position:absolute;top:8px;font-size:11px;background:rgba(255,255,255,.85);border:1px dashed #c9b98f;border-radius:10px;padding:2px 8px;color:#6b6858;pointer-events:none}
@@ -365,7 +368,8 @@ function build(){
     '<div class="btype">' + [1, 2].map(t => '<button class="' + (S.btype === t ? 'on' : '') + '" onclick="setBox(' + t + ')"><i class="ti ti-' + (t === 1 ? 'square' : 'layout-columns') + '"></i>' + SHOP.boxes[t].name + '</button>').join('') + '</div>' +
     '<div class="stage" id="stage"><div class="hint">ลากนิ้วเพื่อหมุนดู · ถ่างนิ้วเพื่อซูม</div></div>' +
     '<div class="nut" id="nut"></div><div class="goal">เป้าของคุณ: ' + esc(goal().label) + ' · ' + goal().kcal + ' kcal/มื้อ · <a href="#goal">แก้เป้า</a></div>' +
-    '<h3 class="sec" style="margin-top:14px">แตะวัตถุดิบเพื่อใส่ลงกล่อง</h3>' +
+    '<div class="nudge" id="nudge" style="display:none"></div>' +
+    '<h3 class="sec" style="margin-top:14px">แตะวัตถุดิบเพื่อใส่ลงกล่อง<button class="auto" onclick="autoFill()"><i class="ti ti-wand"></i>จัดให้เลย</button></h3>' +
     '<div class="chips">' + cats.map(c => '<button class="' + (c === S.icat ? 'on' : '') + '" onclick="S.icat=\'' + c + '\';build()">' + c + '</button>').join('') + '</div>' +
     '<div class="quota" id="quota"></div><div class="igrid" id="igrid"></div>' +
     '<button class="bigbtn gold" id="closeBtn" onclick="closeBox()"></button></div>';
@@ -389,8 +393,12 @@ function drawBuilder(){
   $('igrid').innerHTML = SHOP.ings.filter(g => g.cat === S.icat).map(g => { const x = S.parts.find(p => p.ing === g.name), n = x ? x.portions : 0, full = (u[g.cat] || 0) >= (L[g.cat] || 0), k = esc(g.name);
     return '<div class="ic' + (n ? ' on' : '') + (full && !n ? ' dis' : '') + '" onclick="addPart(\'' + k + '\')"><span class="th"' + bgs(g.img) + '>' + (g.img ? '' : '<i class="ti ' + (CAT_ICO[g.cat] || 'ti-point') + '"></i>') + '</span>' +
       '<div><b>' + k + '</b><small>' + g.portion + ' ' + esc(g.unit) + ' · ' + g.kcal + ' kcal<br>+' + g.price + ' ฿</small></div>' + (n ? '<span class="n">×' + n + '</span><button class="rm" onclick="event.stopPropagation();rmPart(\'' + k + '\')" aria-label="เอาออก">−</button>' : '') + '</div>'; }).join('') || '<p class="empty" style="grid-column:1/-1">ยังไม่มีวัตถุดิบในหมวดนี้</p>';
-  const miss = missing(), btn = $('closeBtn'); btn.disabled = miss.length > 0;
-  btn.innerHTML = '<i class="ti ti-package"></i>' + (miss.length ? 'ยังขาด: ' + miss.join(', ') : 'ปิดกล่อง ใส่ตะกร้า (' + baht(bc.price) + '.-)');
+  // ไม่บังคับ: ลูกค้าเลือกได้อิสระ แค่ชวนเบาๆ ถ้ายังขาดโปรตีนหรือแคลยังน้อย (ราคาเริ่มต้นกันร้านขาดทุนอยู่แล้ว)
+  const btn = $('closeBtn'); btn.disabled = !S.parts.length;
+  btn.innerHTML = '<i class="ti ti-package"></i>' + (S.parts.length ? 'ปิดกล่อง ใส่ตะกร้า (' + baht(bc.price) + '.-)' : 'แตะวัตถุดิบเพื่อเริ่มจัดกล่อง');
+  const nudge = !S.parts.length ? '' : !u['โปรตีน'] ? '<i class="ti ti-bulb"></i> เติมโปรตีนอีกนิด จะอิ่มนานขึ้นนะ <a onclick="S.icat=\'โปรตีน\';build()">เลือกโปรตีน ›</a>'
+    : bc.kcal < G.kcal * 0.7 ? '<i class="ti ti-bulb"></i> ยังเติมได้อีกราว ' + (G.kcal - bc.kcal) + ' kcal ถึงเป้ามื้อนี้' : '';
+  $('nudge').innerHTML = nudge; $('nudge').style.display = nudge ? '' : 'none';
   const sf = slotFilled(); document.querySelectorAll('#stage .lbl').forEach((l, i) => l.classList.toggle('empty', !sf[i]));
 }
 function addPart(name){
@@ -405,8 +413,22 @@ function rmPart(name){
   x.portions--; if (!x.portions) S.parts = S.parts.filter(p => p !== x);
   drawBuilder(); if (window.Box3D) Box3D.remove(name);
 }
+// ปุ่ม "จัดให้เลย": เติมหมวดที่ยังว่างให้ครบมื้อ แล้วเลือกโปรตีนให้ใกล้เป้าโปรตีนที่สุด
+function autoFill(){
+  const L = limits(S.btype), G = goal(), add = name => { addPart(name); };
+  const pick = (cat, n) => { const have = S.parts.filter(x => ingBy(x.ing).cat === cat).reduce((a, x) => a + x.portions, 0);
+    const opts = SHOP.ings.filter(g => g.cat === cat && !S.parts.some(x => x.ing === g.name));
+    if (cat === 'โปรตีน') opts.sort((a, b) => Math.abs(G.p - a.p) - Math.abs(G.p - b.p));
+    for (let i = 0; i < Math.min(n, (L[cat] || 0) - have) && i < opts.length; i++) add(opts[i].name); };
+  const u = used(), before = S.parts.length;
+  if (!u['คาร์บ']) pick('คาร์บ', 1);
+  if (!u['โปรตีน']) pick('โปรตีน', 1);
+  if ((u['ผัก'] || 0) < 2) pick('ผัก', 2 - (u['ผัก'] || 0));
+  if (!u['ซอส']) pick('ซอส', 1);
+  toast(S.parts.length > before ? 'จัดให้แล้ว ปรับเพิ่มลดได้ตามใจ' : 'กล่องครบแล้ว');
+}
 function closeBox(){
-  const miss = missing(); if (miss.length) return toast('ยังขาด: ' + miss.join(', '));
+  if (!S.parts.length) return;
   const bc = boxCalc(S.btype, S.parts), nm = S.prof.name ? 'คุณ' + S.prof.name : 'คุณ';
   S.cart.boxes.push({ type: S.btype, parts: S.parts.map(p => ({ ing: p.ing, portions: p.portions })), qty: 1 }); save();
   $('closeBtn').disabled = true;
