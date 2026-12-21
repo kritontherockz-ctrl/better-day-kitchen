@@ -256,7 +256,8 @@ function cartTotals(){
     if (!tier) err = 'ไกลเกินระยะส่ง (' + km.toFixed(1) + ' กม.) เลือกรับเองที่ร้านได้';
     else { ship = hasPack && st.packFree ? 0 : tier.fee; if (!free && st.minOutside && n < st.minOutside && !hasPack) err = 'นอกเขตส่งฟรี (' + fz + ' กม.) ต้องสั่งอย่างน้อย ' + st.minOutside + ' กล่อง'; }
   }
-  return { food, ship, total: food + ship, n, km, err, free, hasPack };
+  const far = !!(km != null && !st.tiers.find(t => km <= t.km));
+  return { food, ship, total: food + ship, n, km, err, free, hasPack, far };
 }
 const cartCount = () => Object.values(S.cart.items).reduce((a, b) => a + b, 0) + S.cart.boxes.reduce((a, b) => a + b.qty, 0);
 
@@ -483,10 +484,10 @@ function setDeliv(d){ S.deliv = d; save(); cart(); }
 function drawTot(){
   const t = cartTotals();
   $('tot').innerHTML = '<div><span>ค่าอาหาร</span><span>' + baht(t.food) + ' บาท</span></div><div><span>ค่าส่ง</span><span>' +
-    (S.deliv === 'pickup' ? 'รับเอง' : t.km == null ? 'ปักหมุดเพื่อคำนวณ' : t.ship ? baht(t.ship) + ' บาท' : 'ฟรี' + (t.hasPack && !t.free ? ' (แพ็ก)' : '')) + '</span></div><div class="g"><span>ยอดรวม</span><span>' + baht(t.total) + ' บาท</span></div>';
+    (S.deliv === 'pickup' ? 'รับเอง' : t.km == null ? 'ปักหมุดเพื่อคำนวณ' : t.far ? 'ส่งไม่ได้' : t.ship ? baht(t.ship) + ' บาท' : 'ฟรี' + (t.hasPack && !t.free ? ' (แพ็ก)' : '')) + '</span></div><div class="g"><span>ยอดรวม</span><span>' + baht(t.total) + ' บาท</span></div>';
   const d = $('dist');
   if (d) { if (t.km == null) { d.className = 'dist'; d.innerHTML = 'ลากหมุดไปที่บ้านคุณ หรือกด "ใช้ตำแหน่งปัจจุบัน"'; }
-    else { d.className = 'dist' + (t.err ? ' bad' : ''); d.innerHTML = 'ระยะทาง <b>' + t.km.toFixed(1) + ' กม.</b> · ค่าส่ง <b>' + (t.ship ? t.ship + ' บาท' : 'ฟรี') + '</b>' +
+    else { d.className = 'dist' + (t.err ? ' bad' : ''); d.innerHTML = 'ระยะทาง <b>' + t.km.toFixed(1) + ' กม.</b>' + (t.far ? ' · <b>เกินระยะส่ง</b>' : ' · ค่าส่ง <b>' + (t.ship ? t.ship + ' บาท' : 'ฟรี') + '</b>') +
       '<small>' + (t.err || 'ส่งฟรีในระยะ ' + (SHOP.settings.tiers[0] ? SHOP.settings.tiers[0].km : 0) + ' กม. · ระยะเป็นเส้นตรงจากร้าน') + '</small>'; } }
   const btn = $('payBtn'); btn.innerHTML = 'ไปชำระเงิน (' + baht(t.total) + ' บาท) <i class="ti ti-chevron-right"></i>';
 }
@@ -495,7 +496,7 @@ function initMap(){
   const st = SHOP.settings, has = S.prof.lat, c = has ? [S.prof.lat, S.prof.lng] : [st.lat, st.lng];
   MAP = L.map('map', { zoomControl: false, attributionControl: true }).setView(c, has ? 16 : 14);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(MAP);
-  const ico = L.divIcon({ className: '', html: '<div style="width:34px;height:34px;margin:-34px 0 0 -17px;color:#5b6b3a;font-size:34px;line-height:1"><i class="ti ti-map-pin-filled"></i></div>' });
+  const ico = L.divIcon({ className: '', html: '<svg width="34" height="44" viewBox="0 0 24 32" style="margin:-44px 0 0 -17px;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))"><path d="M12 0C5.4 0 0 5.2 0 11.7 0 20.5 12 32 12 32s12-11.5 12-20.3C24 5.2 18.6 0 12 0z" fill="#5b6b3a"/><circle cx="12" cy="11.5" r="4.5" fill="#fff"/></svg>' });
   L.circleMarker([st.lat, st.lng], { radius: 6, color: '#c9a54c', fillOpacity: 1 }).addTo(MAP).bindTooltip('ร้าน');
   if (st.tiers[0]) L.circle([st.lat, st.lng], { radius: st.tiers[0].km * 1000, color: '#5b6b3a', weight: 1, fillOpacity: .06 }).addTo(MAP);
   PIN = L.marker(c, { draggable: true, icon: ico }).addTo(MAP);
