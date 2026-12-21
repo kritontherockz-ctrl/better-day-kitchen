@@ -488,7 +488,9 @@ function drawTot(){
   const d = $('dist');
   if (d) { if (t.km == null) { d.className = 'dist'; d.innerHTML = 'ลากหมุดไปที่บ้านคุณ หรือกด "ใช้ตำแหน่งปัจจุบัน"'; }
     else { d.className = 'dist' + (t.err ? ' bad' : ''); d.innerHTML = 'ระยะทาง <b>' + t.km.toFixed(1) + ' กม.</b>' + (t.far ? ' · <b>เกินระยะส่ง</b>' : ' · ค่าส่ง <b>' + (t.ship ? t.ship + ' บาท' : 'ฟรี') + '</b>') +
-      '<small>' + (t.err || 'ส่งฟรีในระยะ ' + (SHOP.settings.tiers[0] ? SHOP.settings.tiers[0].km : 0) + ' กม. · ระยะเป็นเส้นตรงจากร้าน') + '</small>'; } }
+      (t.far ? '<small>ร้านไปส่งได้ไม่เกิน ' + Math.max.apply(null, SHOP.settings.tiers.map(x => x.km)) + ' กม. แต่ยังสั่งได้นะ เลือกรับเองที่ร้าน แล้วเรียก Grab หรือ Lalamove มารับตามรอบส่ง (ค่าส่งจ่ายกับคนขับเอง)</small>' +
+        '<button class="locbtn" style="margin-top:8px;background:#fff" onclick="setDeliv(\'pickup\')"><i class="ti ti-building-store"></i>เปลี่ยนเป็นรับเองที่ร้าน</button>'
+      : '<small>' + (t.err || 'ส่งฟรีในระยะ ' + (SHOP.settings.tiers[0] ? SHOP.settings.tiers[0].km : 0) + ' กม. · ระยะเป็นเส้นตรงจากร้าน') + '</small>'); } }
   const btn = $('payBtn'); btn.innerHTML = 'ไปชำระเงิน (' + baht(t.total) + ' บาท) <i class="ti ti-chevron-right"></i>';
 }
 function initMap(){
