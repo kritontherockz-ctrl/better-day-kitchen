@@ -226,7 +226,8 @@ async function api(action, body){
     await new Promise(r => setTimeout(r, 300));
     if (action === 'shop') return DEMO;
     if (action === 'order') { const t = cartTotals(); return { id: 'BDK-' + (1000 + Math.floor(Math.random() * 900)), total: t.total, round: body.order.round || DEMO.rounds[0].name, demo: true }; }
-    if (action === 'status') return body.ids.map((id, i) => ({ id, round: DEMO.rounds[0].name, date: '', items: [], total: 0, step: 0 }));
+    if (action === 'status') return body.ids.map((id, i) => ({ id, round: DEMO.rounds[0].name, date: '', items: [], total: 0, step: 2, pickup: false }));
+    if (action === 'received') return 1;
   }
   const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify(Object.assign({ action }, body || {})) });
   const j = await r.json(); if (!j.ok) throw new Error(j.error || 'ผิดพลาด'); return j.data;
@@ -644,11 +645,17 @@ async function me(){
   try {
     const st = await api('status', { ids: S.orders.slice(0, 5).map(o => o.id) });
     const cur = st.filter(x => x.step >= 0 && x.step < 3);
-    const steps = ['รอตรวจสลิป', 'ยืนยันแล้ว', 'กำลังส่ง', 'ได้รับแล้ว'];
-    $('upc').innerHTML = '<h4>ออร์เดอร์ที่กำลังมา</h4>' + (cur.length ? cur.map(x => '<div style="margin-bottom:10px"><b>#' + esc(x.id) + '</b> · ' + esc(x.round) +
-      '<div class="steps">' + steps.map((s, i) => '<div class="' + (i <= x.step ? 'on' : '') + '"><span>' + (i <= x.step ? '✓' : '') + '</span>' + s + '</div>').join('') + '</div></div>').join('')
-      : '<p style="color:var(--muted);margin:0">ไม่มีออร์เดอร์ค้างส่ง</p>');
+    $('upc').innerHTML = '<h4>ออร์เดอร์ที่กำลังมา</h4>' + (cur.length ? cur.map(x => { const steps = x.pickup ? ['รอตรวจสลิป', 'ยืนยันแล้ว', 'พร้อมรับที่ร้าน', 'รับแล้ว'] : ['รอตรวจสลิป', 'ยืนยันแล้ว', 'กำลังส่ง', 'ได้รับแล้ว'];
+      return '<div style="margin-bottom:12px"><b>#' + esc(x.id) + '</b> · ' + esc(x.round) +
+      '<div class="steps">' + steps.map((s, i) => '<div class="' + (i <= x.step ? 'on' : '') + '"><span>' + (i <= x.step ? '✓' : '') + '</span>' + s + '</div>').join('') + '</div>' +
+      (x.step === 2 ? '<button class="bigbtn" style="width:100%;margin:10px 0 0;padding:11px" onclick="gotIt(\'' + esc(x.id) + '\',this)"><i class="ti ti-circle-check"></i>' + (x.pickup ? 'รับอาหารแล้ว' : 'ได้รับอาหารแล้ว') + '</button>' : '') + '</div>'; }).join('')
+      : '<p style="color:var(--muted);margin:0">ไม่มีออร์เดอร์ที่กำลังมา</p>');
   } catch (e) { $('upc').innerHTML = '<h4>ออร์เดอร์ที่กำลังมา</h4><p class="err">โหลดสถานะไม่ได้ ลองใหม่ภายหลัง</p>'; }
+}
+async function gotIt(id, btn){
+  btn.disabled = true; btn.innerHTML = '<span class="spin" style="width:16px;height:16px;border-width:2px;border-top-color:#fff"></span>';
+  try { await api('received', { id, phone: S.prof.phone }); toast('ขอบคุณครับ ทานให้อร่อยนะ'); me(); }
+  catch (e) { toast(e.message); btn.disabled = false; btn.innerHTML = 'ลองอีกครั้ง'; }
 }
 function reorder(i){
   const o = S.orders[i]; if (!o || !o.cart) return;
