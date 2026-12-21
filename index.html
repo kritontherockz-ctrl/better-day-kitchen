@@ -541,25 +541,44 @@ function pay(){
   const t = cartTotals(), st = SHOP.settings;
   $('app').innerHTML = '<div class="screen">' + demoBar() + hdr('ชำระเงิน', true) +
     '<div class="card">' + (st.promptpay ? '<div class="qrbox"><div id="qr"></div><div><span class="pp">PromptPay</span><div class="amt">' + t.total.toFixed(2) + ' บาท</div><small style="color:var(--muted)">ชื่อบัญชี: ' + esc(st.account) + '</small></div></div>' +
-      '<button class="locbtn" onclick="saveQR()"><i class="ti ti-download"></i>บันทึกรูป QR</button><p style="font-size:12px;color:var(--muted);margin:8px 0 0">บันทึกรูป QR แล้วเปิดแอปธนาคาร เลือกสแกนจากรูป ยอดเงินจะขึ้นอัตโนมัติ</p>'
+      '<button class="locbtn" onclick="saveQR()"><i class="ti ti-download"></i>บันทึกรูป QR</button><p style="font-size:12px;color:var(--muted);margin:8px 0 0">บันทึกรูป QR (หรือกดค้างที่ QR) แล้วเปิดแอปธนาคาร เลือกสแกนจากรูป ยอดเงินจะขึ้นอัตโนมัติ</p>'
       : '<p class="err">ร้านยังไม่ได้ตั้งค่าพร้อมเพย์ กรุณาติดต่อร้าน</p>') + '</div>' +
     '<div class="card"><h4><i class="ti ti-receipt"></i>แนบสลิปโอนเงิน</h4><label class="upl" id="upl"><input type="file" accept="image/*" style="display:none" onchange="pickSlip(this.files[0])"><i class="ti ti-upload" style="font-size:26px"></i><br>แตะเพื่ออัปโหลดสลิป</label></div>' +
     '<div class="card tot"><div><span>รอบส่ง</span><span>' + esc(S.round) + '</span></div><div><span>วิธีรับ</span><span>' + (S.deliv === 'home' ? 'ส่งถึงบ้าน' + (t.km != null ? ' (' + t.km.toFixed(1) + ' กม.)' : '') : 'รับเองที่ร้าน') + '</span></div>' +
     '<div><span>ค่าอาหาร</span><span>' + baht(t.food) + '</span></div><div><span>ค่าส่ง</span><span>' + (t.ship ? baht(t.ship) : 'ฟรี') + '</span></div><div class="g"><span>ยอดโอน</span><span>' + baht(t.total) + ' บาท</span></div></div>' +
     '<div id="perr" class="err" style="margin:0 14px"></div><button class="bigbtn" id="sendBtn" disabled onclick="sendOrder(this)"><i class="ti ti-send"></i>ส่งสลิปและยืนยันออร์เดอร์</button></div>';
-  if (st.promptpay && window.qrcode) { const q = qrcode(0, 'M'); q.addData(ppPayload(st.promptpay, t.total)); q.make(); $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); }
+  if (st.promptpay && window.qrcode) $('qr').innerHTML = '<img src="' + qrCanvas(false).toDataURL('image/png') + '" alt="QR พร้อมเพย์" style="width:100%;display:block;-webkit-touch-callout:default">';
 }
-function saveQR(){
-  const svg = $('qr').querySelector('svg'); if (!svg) return;
-  const img = new Image(), t = cartTotals();
-  img.onload = () => { const c = document.createElement('canvas'); c.width = 600; c.height = 720; const x = c.getContext('2d');
-    x.fillStyle = '#fff'; x.fillRect(0, 0, 600, 720); x.drawImage(img, 50, 40, 500, 500);
-    x.fillStyle = '#2f3324'; x.textAlign = 'center'; x.font = 'bold 40px Sarabun, sans-serif'; x.fillText(t.total.toFixed(2) + ' บาท', 300, 600);
-    x.font = '26px Sarabun, sans-serif'; x.fillText(SHOP.settings.account, 300, 645); x.fillText('Better Day Kitchen', 300, 685);
-    const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'BetterDayKitchen-QR-' + Math.round(t.total) + '.png'; a.click();
-    toast('บันทึกรูปแล้ว ถ้าไม่ขึ้น ให้กดค้างที่ QR แล้วเลือกบันทึกรูป'); };
-  img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(new XMLSerializer().serializeToString(svg))));
+// สร้างรูป QR เป็น PNG (กดค้างบันทึกได้ทุกเครื่อง) + การ์ดสำหรับบันทึกลงเครื่อง
+function qrCanvas(card){
+  const t = cartTotals(), q = qrcode(0, 'M'); q.addData(ppPayload(SHOP.settings.promptpay, t.total)); q.make();
+  const n = q.getModuleCount(), W = 600, H = card ? 720 : 580, sz = 500 / (n + 4), c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.fillStyle = '#000';
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect(Math.floor(50 + (k + 2) * sz), Math.floor(40 + (r + 2) * sz), Math.ceil(sz), Math.ceil(sz));
+  if (card) { x.fillStyle = '#2f3324'; x.textAlign = 'center'; x.font = 'bold 40px Sarabun, sans-serif'; x.fillText(t.total.toFixed(2) + ' บาท', 300, 600);
+    x.font = '26px Sarabun, sans-serif'; x.fillText(SHOP.settings.account, 300, 645); x.fillText('Better Day Kitchen', 300, 685); }
+  return c;
 }
+async function saveQR(){
+  const t = cartTotals(), c = qrCanvas(true), name = 'BetterDayKitchen-QR-' + Math.round(t.total) + '.png', url = c.toDataURL('image/png');
+  const inApp = /Line\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(navigator.userAgent), ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  try {
+    const blob = await new Promise(r => c.toBlob(r, 'image/png')), file = new File([blob], name, { type: 'image/png' });
+    if (!inApp && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'QR พร้อมเพย์' }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  if (inApp || ios) return qrLong(url);
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); toast('บันทึกรูป QR แล้ว');
+}
+// แอปที่บันทึกไฟล์ไม่ได้ (เช่น เปิดจาก LINE): โชว์รูปใหญ่ให้กดค้างบันทึก
+function qrLong(url){
+  const d = document.createElement('div'); d.id = 'qrfull';
+  d.style.cssText = 'position:fixed;inset:0;background:rgba(30,32,20,.95);z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;color:#fff;text-align:center';
+  d.innerHTML = '<img src="' + url + '" style="width:min(82vw,360px);border-radius:14px;background:#fff;-webkit-touch-callout:default" alt="QR พร้อมเพย์">' +
+    '<p style="margin:16px 0 4px;font-size:17px;font-weight:700">กดค้างที่รูป แล้วเลือก "บันทึกรูปภาพ"</p><p style="margin:0;font-size:13px;opacity:.8">จากนั้นเปิดแอปธนาคาร เลือกสแกนจากรูป</p>' +
+    '<button class="bigbtn" style="margin-top:18px;width:auto;padding:10px 28px" onclick="this.parentNode.remove()">ปิด</button>';
+  document.body.appendChild(d);
+}
+
 function pickSlip(f){
   if (!f || f.type.indexOf('image/') !== 0) return toast('เลือกไฟล์รูปภาพ');
   const fr = new FileReader();
