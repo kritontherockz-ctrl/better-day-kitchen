@@ -285,12 +285,19 @@ const cartBtn = () => '<button class="ib" onclick="go(\'cart\')" aria-label="ต
 const demoBar = () => API_URL ? '' : '<div class="demo">โหมดตัวอย่าง · ยังไม่เชื่อมระบบหลังร้าน ออร์เดอร์จะไม่ถูกบันทึกจริง</div>';
 
 // ===== หน้าแรก =====
+// ข้อความระยะส่ง สร้างจากชีตตั้งค่า เช่น "ส่งฟรีใน 3 กม. · ส่งได้ไม่เกิน 10 กม. · ไกลกว่านั้นรับเองที่ร้านได้"
+function areaTxt(){
+  const t = (SHOP.settings.tiers || []).slice().sort((a, b) => a.km - b.km); if (!t.length) return '';
+  const fr = t.filter(x => !x.fee).pop(), mx = t[t.length - 1].km;
+  return (fr ? 'ส่งฟรีใน ' + fr.km + ' กม. · ' : '') + 'ส่งได้ไม่เกิน ' + mx + ' กม. · ไกลกว่านั้นรับเองที่ร้านได้';
+}
 function home(){
   const st = SHOP.settings, r0 = SHOP.rounds[0], packs = SHOP.menus.filter(m => m.type === 'แพ็ก');
   const img1 = (SHOP.menus.find(m => m.img && m.type !== 'แพ็ก') || {}).img;
   $('app').innerHTML = '<div class="screen">' + demoBar() + '<div class="top"><div class="brand"><span class="logo"><i class="ti ti-leaf"></i></span><b>Better Day<br>Kitchen</b></div>' +
     '<span class="loc"><i class="ti ti-map-pin"></i>เสาธงหิน</span>' + cartBtn() + '</div>' +
     (st.open ? '' : '<div class="closed">ร้านปิดรับออร์เดอร์ชั่วคราว</div>') +
+    (areaTxt() ? '<div style="margin:8px 14px 0;font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center"><i class="ti ti-truck-delivery" style="color:var(--olive)"></i>' + areaTxt() + '</div>' : '') +
     '<div class="hero"' + bgs(img1) + '><h2>อาหารคลีน<br>ส่งถึงบ้าน</h2>' + (r0 ? '<span class="chip"><i class="ti ti-truck-delivery"></i>รอบส่งถัดไป: ' + esc(r0.name.replace('รอบ ', 'ส่ง ')) + ' · ปิดรับ ' + esc(r0.close.slice(0, 5)) + '</span>' : '') + '</div>' +
     '<div class="modes"><div class="mode" onclick="go(\'menu\')"><div class="im"' + bgs(img1) + '>' + (img1 ? '' : '<i class="ti ti-salad"></i>') + '</div><div class="t"><b>เลือกเมนูสำเร็จรูป</b><small>ไม่ต้องคิด กดสั่งได้เลย</small></div></div>' +
     '<div class="mode" onclick="go(\'build\')"><div class="im" style="background:linear-gradient(135deg,#f3e7c4,#eef1e4)"><i class="ti ti-box"></i></div><div class="t"><b>จัดกล่องเอง 3D</b><small>เลือกวัตถุดิบเอง นับแคลให้อัตโนมัติ</small><em>ลองเลย ›</em></div></div></div>' +
@@ -466,7 +473,7 @@ function cart(){
         '<span class="stp"><button onclick="boxQty(' + i + ',-1)">−</button><span>' + b.qty + '</span><button class="p" onclick="boxQty(' + i + ',1)">+</button></span></div>'; }).join('') + '</div>' +
     '<div class="card"><h4><i class="ti ti-calendar-event"></i>รอบส่ง</h4><select id="round" onchange="S.round=this.value">' + rounds.map(r => '<option value="' + esc(r.name) + '"' + (r.name === S.round ? ' selected' : '') + '>' +
       esc(r.name) + ' · ปิดรับ ' + esc(r.close.slice(0, 5)) + (r.eat ? ' · กิน ' + esc(r.eat) : '') + '</option>').join('') + '</select></div>' +
-    '<div class="card"><h4><i class="ti ti-truck-delivery"></i>วิธีรับอาหาร</h4><div class="seg"><button class="' + (S.deliv === 'home' ? 'on' : '') + '" onclick="setDeliv(\'home\')">ส่งถึงบ้าน</button><button class="' + (S.deliv === 'pickup' ? 'on' : '') + '" onclick="setDeliv(\'pickup\')">รับเองที่ร้าน</button></div>' +
+    '<div class="card"><h4><i class="ti ti-truck-delivery"></i>วิธีรับอาหาร</h4>' + (areaTxt() ? '<p style="margin:-4px 0 10px;font-size:13px;color:var(--muted)">' + areaTxt() + '</p>' : '') + '<div class="seg"><button class="' + (S.deliv === 'home' ? 'on' : '') + '" onclick="setDeliv(\'home\')">ส่งถึงบ้าน</button><button class="' + (S.deliv === 'pickup' ? 'on' : '') + '" onclick="setDeliv(\'pickup\')">รับเองที่ร้าน</button></div>' +
     (S.deliv === 'home' ? '<button class="locbtn" onclick="useLoc(this)"><i class="ti ti-current-location"></i>ใช้ตำแหน่งปัจจุบัน</button><div id="map"></div><div class="dist" id="dist"></div>' +
       '<label>ที่อยู่ (บ้านเลขที่ ซอย หมู่บ้าน)</label><textarea id="addr" rows="2" oninput="S.prof.address=this.value;save()">' + esc(P.address || '') + '</textarea>' +
       '<label>หมายเหตุการส่ง</label><input id="snote" placeholder="เช่น ฝากป้อม รปภ. โทรก่อนส่ง" value="' + esc(P.shipNote || '') + '" oninput="S.prof.shipNote=this.value;save()">'
@@ -488,7 +495,7 @@ function drawTot(){
   const d = $('dist');
   if (d) { if (t.km == null) { d.className = 'dist'; d.innerHTML = 'ลากหมุดไปที่บ้านคุณ หรือกด "ใช้ตำแหน่งปัจจุบัน"'; }
     else { d.className = 'dist' + (t.err ? ' bad' : ''); d.innerHTML = 'ระยะทาง <b>' + t.km.toFixed(1) + ' กม.</b>' + (t.far ? ' · <b>เกินระยะส่ง</b>' : ' · ค่าส่ง <b>' + (t.ship ? t.ship + ' บาท' : 'ฟรี') + '</b>') +
-      (t.far ? '<small>ร้านไปส่งได้ไม่เกิน ' + Math.max.apply(null, SHOP.settings.tiers.map(x => x.km)) + ' กม. แต่ยังสั่งได้นะ เลือกรับเองที่ร้าน แล้วเรียก Grab หรือ Lalamove มารับตามรอบส่ง (ค่าส่งจ่ายกับคนขับเอง)</small>' +
+      (t.far ? '<small>ขออภัย ตอนนี้ร้านจัดส่งได้ในระยะไม่เกิน ' + Math.max.apply(null, SHOP.settings.tiers.map(x => x.km)) + ' กม. หากสะดวก สามารถเลือก "รับเองที่ร้าน" แล้วเรียก Grab หรือ Lalamove มารับตามรอบส่งได้ (ค่าส่งชำระกับคนขับโดยตรง)</small>' +
         '<button class="locbtn" style="margin-top:8px;background:#fff" onclick="setDeliv(\'pickup\')"><i class="ti ti-building-store"></i>เปลี่ยนเป็นรับเองที่ร้าน</button>'
       : '<small>' + (t.err || 'ส่งฟรีในระยะ ' + (SHOP.settings.tiers[0] ? SHOP.settings.tiers[0].km : 0) + ' กม. · ระยะเป็นเส้นตรงจากร้าน') + '</small>'); } }
   const btn = $('payBtn'); btn.innerHTML = 'ไปชำระเงิน (' + baht(t.total) + ' บาท) <i class="ti ti-chevron-right"></i>';
