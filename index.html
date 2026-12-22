@@ -843,9 +843,9 @@ function piece(g, idx, drop){
     blob.scale.set(1, g.cat === 'คาร์บ' ? .32 : .22, .85); blob.position.y = s * .07; grp.add(blob);
     const mp = ingModel(g.name);
     // ข้าวในกล่อง 2 ช่อง: เต็มช่องซ้ายทั้งช่อง · กล่อง 1 ช่อง: กองย่อส่วน
-    const fill = g.cat === 'คาร์บ' && type === 2;
-    if (fill) { x = (-W / 2 + T + (-.55)) / 2; z = 0; }
-    if (mp) mp.then(sc => { const m = sc.clone(true); m.scale.setScalar(fill ? 1 : .55); m.rotation.y = fill ? -grp.rotation.y : 0; if (!fill) m.rotation.y = 0;
+    const fill = g.cat === 'คาร์บ';  // ทั้งกล่อง 1 และ 2 ช่อง: ข้าวเต็มฝั่งซ้ายของกล่อง
+    if (fill) { x = type === 2 ? (-W / 2 + T + (-.55)) / 2 : -W / 2 + T + .72; z = 0; }
+    if (mp) mp.then(sc => { const m = sc.clone(true); if (fill) m.scale.set(1.02, 1.55, 1.02); else m.scale.setScalar(.55); m.rotation.y = fill ? -grp.rotation.y : 0; if (!fill) m.rotation.y = 0;
       grp.add(m); blob.visible = false; if (g.cat === 'คาร์บ') steam(grp, fill ? 1.3 : s); }).catch(() => {});
     else if (g.img) {
       const put = tex => { const p = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: .05, roughness: .8 }));
