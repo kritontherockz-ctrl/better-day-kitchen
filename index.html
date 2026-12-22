@@ -888,8 +888,8 @@ function piece(g, idx, drop){
     // ข้าวในกล่อง 2 ช่อง: เต็มช่องซ้ายทั้งช่อง · กล่อง 1 ช่อง: กองย่อส่วน
     const fill = g.cat === 'คาร์บ';  // ทั้งกล่อง 1 และ 2 ช่อง: ข้าวเต็มฝั่งซ้ายของกล่อง
     if (fill) { x = type === 2 ? (-W / 2 + T + (-.55)) / 2 : -W / 2 + T + .72; z = 0; }
-    if (mp) mp.then(sc => { const m = sc.clone(true); if (fill) m.scale.set(1.02, 1.55, 1.02); else m.scale.setScalar(.55); m.rotation.y = fill ? -grp.rotation.y : 0; if (!fill) m.rotation.y = 0;
-      cozify(m); grp.add(m); blob.visible = false; if (g.cat === 'คาร์บ') steam(grp, fill ? 1.3 : s); }).catch(() => {});
+    if (mp) mp.then(sc => { const m = sc.clone(true); if (fill) m.scale.set(1.06, 2.15, 1.06); else m.scale.setScalar(.55); m.rotation.y = fill ? -grp.rotation.y : 0; if (!fill) m.rotation.y = 0;
+      m.userData.rice = true; cozify(m); grp.add(m); blob.visible = false; if (g.cat === 'คาร์บ') steam(grp, fill ? 1.3 : s); }).catch(() => {});
     else if (g.img) {
       const put = tex => { const p = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: .05, roughness: .8 }));
         p.rotation.x = -Math.PI / 2; p.position.y = s * .07 + .1; grp.add(p); blob.visible = false; };
@@ -928,8 +928,14 @@ function loop(){
       else { const q = Math.min(1, (t - fall) / (a.d - fall)), w = Math.exp(-5 * q) * Math.cos(11 * q);
         a.o.position.y = a.to; a.o.scale.set(1 + .2 * w, 1 - .4 * w, 1 + .2 * w); }
       if (p >= 1) { a.o.scale.set(1, 1, 1); if (a.done) a.done(); } return p < 1; }
-    if (a.k === 'lift') { const e = p * p * (3 - 2 * p); a.o.position.y = a.from + (a.to - a.from) * e; a.o.rotation.y = a.r0 + e * 1.2; a.o.scale.setScalar(1 + .15 * Math.sin(p * Math.PI));
+    if (a.k === 'lift') { const e = p * p * (3 - 2 * p); a.o.position.y = a.from + (a.to - a.from) * e; 
       a.o.traverse(m => { if (m.material) m.material.opacity = (m.userData.op0 ?? 1) * (1 - p); }); if (p >= 1 && a.done) a.done(); return p < 1; }
+    if (a.k === 'grains') { const t = now - a.t0, M = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), ps = new THREE.Vector3();
+      a.mound.scale.y = a.sy * Math.max(0, 1 - t / (a.d * .8)); a.mound.position.y = 0;
+      a.g.forEach((g, i) => { const u = Math.max(0, (t - g.dl) / 900), k = Math.min(1, u);
+        ps.set(g.x + Math.sin(t / 180 + i) * .02 * k, g.y + k * k * 2.8, g.z); const z = u <= 0 ? 0 : k < .75 ? 1 : (1 - k) / .25;
+        sc.setScalar(z); q.setFromAxisAngle(g.ax, g.r + k * 2); M.compose(ps, q, sc); a.im.setMatrixAt(i, M); });
+      a.im.instanceMatrix.needsUpdate = true; if (t >= a.d) { root.remove(a.o); return false; } return true; }
     const e = a.k === 'drop' ? ease(p) : 1 - Math.pow(1 - p, 3);
     a.o.position.y = a.from + (a.to - a.from) * e; if (p >= 1 && a.done) a.done(); return p < 1; });
   stepSteam(now); ctl.update(); R.render(scene, cam);
@@ -941,6 +947,21 @@ function labelTex(name, kcal){
   x.fillStyle = '#5b6b3a'; x.textAlign = 'center'; x.font = 'bold 44px Sarabun, sans-serif'; x.fillText('Better Day Kitchen', 256, 92);
   x.fillStyle = '#2f3324'; x.font = '40px Sarabun, sans-serif'; x.fillText('กล่องของ' + name, 256, 155); x.fillStyle = '#8a8877'; x.font = '34px Sarabun, sans-serif'; x.fillText(kcal + ' kcal', 256, 205);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+// เอาข้าวออก: เม็ดข้าวค่อยๆ ลอยขึ้นตรงๆ ทีละเม็ด กองข้าวยุบลงตาม
+function riceOut(o, rice){
+  o.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(o.matrixWorld).invert(), pts = [], v = new THREE.Vector3();
+  rice.traverse(m => { if (!m.isMesh) return; const pa = m.geometry.attributes.position, step = Math.max(1, Math.floor(pa.count / 260));
+    for (let i = 0; i < pa.count; i += step) { v.fromBufferAttribute(pa, i).applyMatrix4(m.matrixWorld).applyMatrix4(inv); pts.push(v.clone()); } });
+  const N = Math.min(520, pts.length); pts.sort(() => Math.random() - .5); const P = pts.slice(0, N);
+  const ymax = Math.max(...P.map(p => p.y)), ymin = Math.min(...P.map(p => p.y)) || 0;
+  const geo = new THREE.CapsuleGeometry(.018, .05, 2, 6), im = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ roughness: .55 }), N);
+  const cols = [0x3a1f36, 0x5a2e4e, 0x6e2f45], c = new THREE.Color(), Z = new THREE.Matrix4().makeScale(0, 0, 0);
+  const g = P.map((p, i) => { im.setColorAt(i, c.setHex(cols[i % 3])); im.setMatrixAt(i, Z);
+    return { x: p.x, y: p.y, z: p.z, ax: new THREE.Vector3(Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize(), r: Math.random() * 6,
+      dl: (1 - (p.y - ymin) / Math.max(.01, ymax - ymin)) * 900 + Math.random() * 700 }; });
+  o.add(im); o.children.forEach(ch => { if (ch.isSprite) ch.visible = false; });
+  anims.push({ k: 'grains', o, im, g, mound: rice, sy: rice.scale.y, t0: performance.now(), d: 2600 });
 }
 window.Box3D = {
   mount(el, t, parts, c){
@@ -959,6 +980,8 @@ window.Box3D = {
   add(g){ piece(g, food.filter(f => f.userData.name === g.name).length, true); },
   // เอาออก: ลอยขึ้นจากกล่อง หมุนเบาๆ แล้วจางหายไป
   remove(name){ for (let i = food.length - 1; i >= 0; i--) if (food[i].userData.name === name) { const o = food[i]; food.splice(i, 1);
+    let rice = null; o.traverse(m => { if (m.userData.rice) rice = m; });
+    if (rice) { riceOut(o, rice); break; }
     o.traverse(m => { if (m.material) { m.material = m.material.clone(); m.material.transparent = true; m.userData.op0 = m.material.opacity; } });
     anims.push({ o, t0: performance.now(), d: 650, from: o.position.y, to: o.position.y + 2.6, k: 'lift', r0: o.rotation.y, done: () => root.remove(o) }); break; } },
   pause(){ cancelAnimationFrame(raf); },
