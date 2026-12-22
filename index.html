@@ -164,6 +164,24 @@ nav button .bd{position:absolute;top:4px;left:56%;background:var(--olive);color:
 @keyframes sp{to{transform:rotate(360deg)}}@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
 @keyframes up{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}@keyframes fade{from{opacity:0}to{opacity:1}}
 .screen{animation:fade .2s ease}
+
+/* ---- เลือกรอบส่ง (ปฏิทิน + การ์ด) ---- */
+.rp-cal{display:flex;gap:0;overflow-x:auto;position:relative;margin:4px -4px 12px;padding:2px 4px;scrollbar-width:none}.rp-cal::-webkit-scrollbar{display:none}
+.rp-d{flex:1 0 38px;text-align:center;font-size:12px;color:var(--muted);position:relative;padding-bottom:22px}
+.rp-d b{display:block;font-size:16px;color:var(--ink);font-weight:600;margin-top:2px}
+.rp-d .tk{display:block;height:16px;color:var(--olive);font-size:15px;line-height:16px}
+.rp-d.today b{color:var(--olive)}.rp-d.today::after{content:'วันนี้';position:absolute;left:0;right:0;top:44px;font-size:10px;color:var(--olive)}
+.rp-d .ba{position:absolute;left:0;right:0;bottom:2px;height:16px;background:#dfe9c8;transition:opacity .3s}
+.rp-d .ba.s{left:4px;border-radius:8px 0 0 8px}.rp-d .ba.e{right:4px;border-radius:0 8px 8px 0}.rp-d .ba.s.e{border-radius:8px}
+.rp-d .ba i{font-size:11px;color:var(--olive);line-height:16px}
+.rp-cards{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -4px;padding:4px 4px 8px;scrollbar-width:none}.rp-cards::-webkit-scrollbar{display:none}
+.rp-c{flex:0 0 78%;scroll-snap-align:start;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;background:#fff;cursor:pointer;position:relative;transition:transform .25s,border-color .25s,box-shadow .25s}
+.rp-c.on{border-color:var(--olive);box-shadow:0 6px 16px rgba(91,107,58,.15);transform:translateY(-2px)}
+.rp-c .ck{position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;background:var(--olive);color:#fff;display:none;align-items:center;justify-content:center;font-size:14px}.rp-c.on .ck{display:flex}
+.rp-c h5{margin:0 30px 6px 0;font-size:16px}.rp-c p{margin:6px 0 0;font-size:13px;color:var(--muted)}
+.rp-tag{display:inline-block;border-radius:8px;padding:2px 8px;font-size:11.5px;font-weight:600;margin-right:4px}
+.rp-tag.n{background:#c9a46a;color:#fff}.rp-tag.t{background:#fbf0cc;color:#8a6a1a}.rp-tag.u{background:#fde0cf;color:#b4542a}
+.rp-why{display:flex;gap:8px;background:#f6f8ef;border-radius:12px;padding:9px 12px;font-size:12.5px;color:var(--muted);margin-top:8px}.rp-why b{color:var(--ink)}.rp-why i{color:var(--olive);font-size:16px}
 </style>
 </head>
 <body>
@@ -183,7 +201,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbx7XQ7WNpq4Kvut78Vqkeuq
 const DEMO = {
   settings: { promptpay: '0812345678', account: 'Better Day Kitchen (ตัวอย่าง)', lat: 13.892, lng: 100.407, tiers: [{ km: 3, fee: 0 }], minFree: 2, smallFee: 20,
     minOutside: 3, packFree: true, boxFee: { 1: 10, 2: 15 }, minBox: 69, line: '', open: true },
-  rounds: [{ name: 'รอบ พ 23/12', deliver: '23/12/2026', close: '21/12/2026', eat: 'พฤ-ส 24-26/12' }, { name: 'รอบ อา 27/12', deliver: '27/12/2026', close: '25/12/2026', eat: 'จ-พ 28-30/12' }],
+  rounds: [{ name: 'รอบ อา 27/12', deliver: '27/12/2026', close: '25/12/2026', eat: 'จ-พ 28-30/12' }, { name: 'รอบ พ 30/12', deliver: '30/12/2026', close: '28/12/2026', eat: 'พฤ-ส 31-2/1' }, { name: 'รอบ อา 3/1', deliver: '03/01/2027', close: '01/01/2027', eat: 'จ-พ 4-6/1' }],
   menus: [
     { name: 'สลัดอกไก่', price: 119, type: 'เมนู', kcal: 356, p: 40, c: 12, f: 16, img: '', cat: 'สลัด', items: [] },
     { name: 'ข้าวไรซ์เบอร์รี่อกไก่', price: 109, type: 'เมนู', kcal: 509, p: 58, c: 40, f: 12, img: '', cat: 'ข้าว', items: [] },
@@ -286,6 +304,37 @@ const demoBar = () => API_URL ? '' : '<div class="demo">โหมดตัวอ
 
 // ===== หน้าแรก =====
 // ข้อความระยะส่ง สร้างจากชีตตั้งค่า เช่น "ส่งฟรีใน 3 กม. · ส่งได้ไม่เกิน 10 กม. · ไกลกว่านั้นรับเองที่ร้านได้"
+
+// ===== เลือกรอบส่ง: ปฏิทินสัปดาห์ + การ์ด =====
+const TH_M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'], TH_D = ['อา','จ','อ','พ','พฤ','ศ','ส'], TH_DF = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสฯ','ศุกร์','เสาร์'];
+const dmy = s => { const m = String(s || '').split('/'); return new Date(+m[2], +m[1] - 1, +m[0]); };
+const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const sameD = (a, b) => a.toDateString() === b.toDateString();
+function rpInfo(r){ const d = dmy(r.deliver), e1 = addD(d, 1), e2 = addD(d, 3), cl = dmy(r.close); cl.setHours(23, 59, 59);
+  const ms = cl - new Date(), h = Math.max(0, Math.floor(ms / 36e5));
+  const left = ms <= 0 ? '' : ms < 864e5 && sameD(cl, new Date()) ? 'ปิดรับคืนนี้ 23:59' : 'ปิดรับใน ' + (h >= 24 ? Math.floor(h / 24) + ' วัน ' : '') + (h % 24) + ' ชม.';
+  return { d, e1, e2, left, urgent: ms < 864e5,
+    eatTxt: e1.getMonth() === e2.getMonth() ? e1.getDate() + '–' + e2.getDate() + ' ' + TH_M[e2.getMonth()] : e1.getDate() + ' ' + TH_M[e1.getMonth()] + '–' + e2.getDate() + ' ' + TH_M[e2.getMonth()] }; }
+function rpHtml(rounds){
+  if (!rounds.length) return '<p class="muted" style="margin:0">ตอนนี้ยังไม่มีรอบที่เปิดรับ</p>';
+  const inf = rounds.map(rpInfo), sel = Math.max(0, rounds.findIndex(r => r.name === S.round)), si = inf[sel];
+  const t0 = new Date(); t0.setHours(0, 0, 0, 0); const end = si.e2 > inf[0].e2 ? si.e2 : inf[0].e2, n = Math.min(16, Math.round((end - t0) / 864e5) + 1);
+  setTimeout(rpScroll, 0);
+  let cal = '';
+  for (let i = 0; i < n; i++) { const d = addD(t0, i), del = inf.some(x => sameD(x.d, d)), inEat = d >= si.e1 && d <= si.e2;
+    cal += '<div class="rp-d' + (i === 0 ? ' today' : '') + '">' + TH_D[d.getDay()] + '<b>' + d.getDate() + '</b><span class="tk">' + (del ? '<i class="ti ti-truck-delivery"></i>' : '') + '</span>' +
+      (inEat ? '<span class="ba' + (sameD(d, si.e1) ? ' s' : '') + (sameD(d, si.e2) ? ' e' : '') + '">' + (sameD(d, si.e1) ? '<i class="ti ti-tools-kitchen-2"></i>' : '') + '</span>' : '') + '</div>'; }
+  return '<div class="rp-cal">' + cal + '</div><div class="rp-cards">' + rounds.map((r, i) => { const x = inf[i];
+    return '<div class="rp-c' + (i === sel ? ' on' : '') + '" onclick="pickRound(' + i + ')"><span class="ck"><i class="ti ti-check"></i></span>' +
+      '<h5>ส่งวัน' + TH_DF[x.d.getDay()] + ' ' + x.d.getDate() + ' ' + TH_M[x.d.getMonth()] + '</h5>' +
+      (i === 0 ? '<span class="rp-tag n">ใกล้สุด</span>' : '') + (x.left ? '<span class="rp-tag ' + (x.urgent ? 'u' : 't') + '">' + x.left + '</span>' : '') +
+      '<p>สำหรับทานวันที่ ' + x.eatTxt + ' (3 วัน)</p></div>'; }).join('') + '</div>' +
+    '<div class="rp-why"><i class="ti ti-leaf"></i><div><b>ทำไมต้องสั่งล่วงหน้า?</b><br>เราซื้อวัตถุดิบสดตามจำนวนที่สั่งจริง ไม่มีของค้างสต็อก</div></div>';
+}
+function rpScroll(){ const c = document.querySelector('.rp-cal'), e = c && c.querySelector('.ba.e'); if (!e) return;
+  const d = e.parentNode; c.scrollTo({ left: Math.max(0, d.offsetLeft + d.offsetWidth - c.clientWidth + 6), behavior: 'smooth' }); }
+function pickRound(i){ const r = SHOP.rounds[i]; if (!r) return; S.round = r.name; save(); const sc = document.querySelector('.rp-cards'), x = sc ? sc.scrollLeft : 0;
+  $('rp').innerHTML = rpHtml(SHOP.rounds); const n = document.querySelector('.rp-cards'); if (n) n.scrollLeft = x; }
 function areaTxt(){
   const st = SHOP.settings, t = (st.tiers || []).slice().sort((a, b) => a.km - b.km); if (!t.length) return '';
   const mx = t[t.length - 1].km, mf = st.minFree, sf = st.smallFee;
@@ -471,8 +520,7 @@ function cart(){
     S.cart.boxes.map((b, i) => { const c = boxCalc(b.type, b.parts);
       return '<div class="ci"><span class="th"><i class="ti ti-box"></i></span><div class="t"><b>กล่องจัดเอง 3D · ' + b.type + ' ช่อง</b><small>' + b.parts.map(p => esc(p.ing) + (p.portions > 1 ? '×' + p.portions : '')).join(' + ') + '</small><small>' + baht(c.price) + ' บาท · ' + c.kcal + ' kcal · P ' + c.p + 'g</small></div>' +
         '<span class="stp"><button onclick="boxQty(' + i + ',-1)">−</button><span>' + b.qty + '</span><button class="p" onclick="boxQty(' + i + ',1)">+</button></span></div>'; }).join('') + '</div>' +
-    '<div class="card"><h4><i class="ti ti-calendar-event"></i>รอบส่ง</h4><select id="round" onchange="S.round=this.value">' + rounds.map(r => '<option value="' + esc(r.name) + '"' + (r.name === S.round ? ' selected' : '') + '>' +
-      esc(r.name) + ' · ปิดรับ ' + esc(r.close.slice(0, 5)) + (r.eat ? ' · กิน ' + esc(r.eat) : '') + '</option>').join('') + '</select></div>' +
+    '<div class="card"><h4><i class="ti ti-calendar-event"></i>เลือกรอบส่ง</h4><p style="margin:-4px 0 6px;font-size:13px;color:var(--muted)">เราทำสดและส่งเป็นรอบ สัปดาห์ละ 2 รอบ</p><div id="rp">' + rpHtml(rounds) + '</div></div>' +
     '<div class="card"><h4><i class="ti ti-truck-delivery"></i>วิธีรับอาหาร</h4>' + (areaTxt() ? '<p style="margin:-4px 0 10px;font-size:13px;color:var(--muted)">' + areaTxt() + '</p>' : '') + '<div class="seg"><button class="' + (S.deliv === 'home' ? 'on' : '') + '" onclick="setDeliv(\'home\')">ส่งถึงบ้าน</button><button class="' + (S.deliv === 'pickup' ? 'on' : '') + '" onclick="setDeliv(\'pickup\')">รับเองที่ร้าน</button></div>' +
     (S.deliv === 'home' ? '<button class="locbtn" onclick="useLoc(this)"><i class="ti ti-current-location"></i>ใช้ตำแหน่งปัจจุบัน</button><div id="map"></div><div class="dist" id="dist"></div>' +
       '<label>ที่อยู่ (บ้านเลขที่ ซอย หมู่บ้าน)</label><textarea id="addr" rows="2" oninput="S.prof.address=this.value;save()">' + esc(P.address || '') + '</textarea>' +
