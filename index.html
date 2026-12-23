@@ -116,6 +116,7 @@ nav button .bd{position:absolute;top:4px;left:56%;background:var(--olive);color:
 .full3d .stage .lbl:after{content:'';position:absolute;left:50%;top:100%;width:1.5px;height:22px;background:rgba(255,250,240,.9);transform:translateX(-50%)}
 .full3d .stage .lbl:before{content:'';position:absolute;left:50%;top:calc(100% + 20px);width:6px;height:6px;border-radius:50%;background:#fff;transform:translateX(-50%)}
 .full3d .stage .lbl.empty:after{content:''}
+.full3d .stage .lbl.gone{opacity:0;transition:opacity 1.2s ease;animation:none}
 .full3d .stage .lbl.empty{background:rgba(255,246,222,.8)}
 .full3d .sheet3d{left:10px;right:10px;width:auto;max-width:460px;margin:0 auto;transform:none;bottom:calc(84px + env(safe-area-inset-bottom));height:44vh;border-radius:24px;border:1px solid rgba(255,255,255,.65);background:rgba(255,248,236,.34)}
 .full3d .nut .pz{background:linear-gradient(180deg,rgba(248,232,180,.85),rgba(236,214,150,.8));border-radius:14px;padding:6px 12px}
@@ -1034,6 +1035,10 @@ window.Box3D = {
     el.querySelectorAll('.lbl').forEach(x => x.remove());
     (c.slots || []).forEach((s, i, a) => { const d = document.createElement('div'); d.className = 'lbl'; d.textContent = 'ช่อง' + (a.length > 1 ? (i ? 'ขวา' : 'ซ้าย') : '') + ': ' + s.label;
       d.style[i ? 'right' : 'left'] = '12px'; if (el.closest('.full3d')) d.textContent = a.length > 1 ? (i ? 'ช่องขวา' : 'ช่องซ้าย') : 'กล่องของคุณ'; el.appendChild(d); });
+    // ป้ายช่อง: โผล่แค่ช่วงแรก (หรือตอนสลับชนิดกล่อง) แล้วค่อยๆ จางหายไป
+    if (el.closest('.full3d')) { const ls = el.querySelectorAll('.lbl');
+      if (this._lblType === t) ls.forEach(l => l.style.display = 'none');
+      else { this._lblType = t; clearTimeout(this._lblT); this._lblT = setTimeout(() => host && host.querySelectorAll('.lbl').forEach(l => l.classList.add('gone')), 3000); } }
     parts.forEach(p => { const g = window.SHOP_ING(p.ing); if (g) for (let k = 0; k < p.portions; k++) piece(g, k, false); });
     size(); cancelAnimationFrame(raf); loop();
     if (window.drawBuilder && document.getElementById('closeBtn')) drawBuilder();
