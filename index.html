@@ -471,7 +471,7 @@ function build(){
     '<div class="sheet3d' + (S.mini3d ? ' mini' : '') + '" id="sheet3d"><button class="grab" aria-label="ย่อ/ขยายแผง" onclick="toggleSheet()"></button><div class="nut" id="nut"></div><div class="goal">เป้าของคุณ: ' + esc(goal().label) + ' · ' + goal().kcal + ' kcal/มื้อ · <a href="#goal">แก้เป้า</a></div>' +
     '<div class="nudge" id="nudge" style="display:none"></div>' +
     '<h3 class="sec" style="margin-top:14px">แตะวัตถุดิบเพื่อใส่ลงกล่อง<button class="auto" onclick="autoFill()"><i class="ti ti-wand"></i>จัดให้เลย</button></h3>' +
-    '<div class="chips">' + cats.map(c => '<button class="' + (c === S.icat ? 'on' : '') + '" onclick="S.icat=\'' + c + '\';build()"><i class="ti ' + (CAT_ICO[c] || 'ti-point') + '"></i>' + c + '</button>').join('') + '</div>' +
+    '<div class="chips">' + cats.map(c => '<button class="' + (c === S.icat ? 'on' : '') + '" data-cat="' + c + '" onclick="setCat(\'' + c + '\')"><i class="ti ' + (CAT_ICO[c] || 'ti-point') + '"></i>' + c + '</button>').join('') + '</div>' +
     '<div class="quota" id="quota"></div><div class="igrid" id="igrid"></div>' +
     '<button class="bigbtn gold" id="closeBtn" onclick="closeBox()"></button></div></div>';
   drawBuilder(); sheetSwipe();
@@ -483,6 +483,9 @@ function sheetSwipe(){ const el = $('sheet3d'); if (!el) return; let y0 = null;
   el.addEventListener('touchstart', e => { y0 = el.scrollTop <= 0 || S.mini3d ? e.touches[0].clientY : null; }, { passive: true });
   el.addEventListener('touchend', e => { if (y0 == null) return; const dy = e.changedTouches[0].clientY - y0; if (dy > 45 && !S.mini3d) toggleSheet(true); else if (dy < -45 && S.mini3d) toggleSheet(false); y0 = null; });
   if (window.Box3D) Box3D.sheet(!!S.mini3d); }
+// เปลี่ยนหมวดวัตถุดิบ: เปลี่ยนแค่รายการ ไม่วาดทั้งหน้าใหม่ (ไม่กระพริบ ฉาก 3 มิติไม่โหลดใหม่)
+function setCat(c){ S.icat = c; document.querySelectorAll('.chips [data-cat]').forEach(b => b.classList.toggle('on', b.dataset.cat === c));
+  const g = $('igrid'); if (g) { g.style.animation = 'none'; drawBuilder(); g.offsetWidth; g.style.animation = 'fade .18s ease'; } }
 function setBox(t){
   if (S.btype === t) return;
   S.btype = t; const L = limits(t), u = {};
@@ -503,7 +506,7 @@ function drawBuilder(){
   // ไม่บังคับ: ลูกค้าเลือกได้อิสระ แค่ชวนเบาๆ ถ้ายังขาดโปรตีนหรือแคลยังน้อย (ราคาเริ่มต้นกันร้านขาดทุนอยู่แล้ว)
   const btn = $('closeBtn'); btn.disabled = !S.parts.length;
   btn.innerHTML = '<i class="ti ti-package"></i>' + (S.parts.length ? 'ปิดกล่อง ใส่ตะกร้า (' + baht(bc.price) + '.-)' : 'แตะวัตถุดิบเพื่อเริ่มจัดกล่อง');
-  const nudge = !S.parts.length ? '' : !u['โปรตีน'] ? '<i class="ti ti-bulb"></i> เติมโปรตีนอีกนิด จะอิ่มนานขึ้นนะ <a onclick="S.icat=\'โปรตีน\';build()">เลือกโปรตีน ›</a>'
+  const nudge = !S.parts.length ? '' : !u['โปรตีน'] ? '<i class="ti ti-bulb"></i> เติมโปรตีนอีกนิด จะอิ่มนานขึ้นนะ <a onclick="setCat(\'โปรตีน\')">เลือกโปรตีน ›</a>'
     : bc.kcal < G.kcal * 0.7 ? '<i class="ti ti-bulb"></i> ยังเติมได้อีกราว ' + (G.kcal - bc.kcal) + ' kcal ถึงเป้ามื้อนี้' : '';
   $('nudge').innerHTML = nudge; $('nudge').style.display = nudge ? '' : 'none';
   const sf = slotFilled(); document.querySelectorAll('#stage .lbl').forEach((l, i) => l.classList.toggle('empty', !sf[i]));
