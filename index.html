@@ -844,7 +844,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 // โมเดลกล่องจาก Blender (box-1.glb / box-2.glb) มีจุด SLOT_<หมวด>_<ลำดับ> บอกตำแหน่งวางของ ถ้าโหลดไม่ได้จะใช้กล่องที่วาดด้วยโค้ดแทน
 // โมเดลวัตถุดิบ 3D จาก Blender (ชื่อวัตถุดิบตรงกับคำในนี้ → ใช้โมเดลแทนก้อนสี)
-const ING_GLB = [[/ไรซ์เบอร์รี่/, 'ing-riceberry.glb']], ingCache = {};
+const ING_GLB = [[/ไรซ์เบอร์รี่/, 'ing-riceberry.glb'], [/อกไก่/, 'ing-chicken.glb']], ingCache = {};
 function ingModel(name){ const m = ING_GLB.find(x => x[0].test(name)); if (!m) return null;
   return ingCache[m[1]] = ingCache[m[1]] || new Promise((ok, no) => GL.load(m[1], g => ok(g.scene), undefined, no)); }
 const GL = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/')), glbCache = {}, SLOTKEY = { 'คาร์บ': 'carb', 'โปรตีน': 'protein', 'ผัก': 'veg', 'ซอส': 'sauce', 'ท็อปปิ้ง': 'top' };
@@ -969,7 +969,8 @@ function piece(g, idx, drop){
     // ข้าวในกล่อง 2 ช่อง: เต็มช่องซ้ายทั้งช่อง · กล่อง 1 ช่อง: กองย่อส่วน
     const fill = g.cat === 'คาร์บ';  // ทั้งกล่อง 1 และ 2 ช่อง: ข้าวเต็มฝั่งซ้ายของกล่อง
     if (fill) { x = type === 2 ? (-W / 2 + T + (-.55)) / 2 : -W / 2 + T + .72; z = 0; }
-    if (mp) mp.then(sc => { const m = sc.clone(true); if (fill) m.scale.set(1.06, 2.15, 1.06); else m.scale.setScalar(.55); m.rotation.y = fill ? -grp.rotation.y : 0; if (!fill) m.rotation.y = 0;
+    if (mp && /อกไก่/.test(g.name)) { blob.visible = false; mp.then(sc => chickenSlices(grp, sc, drop)).catch(() => { blob.visible = true; }); }
+    else if (mp) mp.then(sc => { const m = sc.clone(true); if (fill) m.scale.set(1.06, 2.15, 1.06); else m.scale.setScalar(.55); m.rotation.y = fill ? -grp.rotation.y : 0; if (!fill) m.rotation.y = 0;
       m.userData.rice = true; cozify(m); grp.add(m); blob.visible = false; if (g.cat === 'คาร์บ') steam(grp, fill ? 1.3 : s); }).catch(() => {});
     else if (g.img) {
       const put = tex => { const p = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: .05, roughness: .8 }));
@@ -979,9 +980,31 @@ function piece(g, idx, drop){
     }
   }
   grp.rotation.y = rnd(n + 9) * Math.PI * 2; grp.userData = { name: g.name, ty: y, g };
+  const sl = !!(ingModel(g.name) && /อกไก่/.test(g.name));
+  if (sl) { grp.rotation.y = 0; grp.position.set(x + .25, 0, z + .1); root.add(grp); food.push(grp); return; }  // อกไก่: แต่ละชิ้นตกเองด้วยฟิสิกส์
   grp.position.set(x, drop ? 2.8 : y, z); root.add(grp); food.push(grp);
   // ข้าว/คาร์บ: ตกลงแบบนุ่ม มีแรงโน้มถ่วง แล้วยุบ-เด้งเหมือนก้อนนุ่มๆ · อย่างอื่น: เด้งปกติ
   if (drop) anims.push(g.cat === 'คาร์บ' ? { o: grp, t0: performance.now(), d: 1150, from: 2.8, to: y, k: 'soft' } : { o: grp, t0: performance.now(), d: 520, from: 2.8, to: y, k: 'drop' });
+}
+// อกไก่หั่น 5 ชิ้น: กำหนดจุดปล่อยเรียงเป็นแถว แล้วให้แต่ละชิ้นตกเอง กระทบแล้วเอียงพาดทับของข้างล่าง
+const RC = new THREE.Raycaster(), DOWN = new THREE.Vector3(0, -1, 0), YAX = new THREE.Vector3(0, 1, 0);
+function landAt(w, grp){
+  const ex = new Set(); root.traverse(o => { if (o.userData.isSlice && (o.userData.air || o === w)) o.traverse(m => ex.add(m)); });
+  const tg = []; root.traverse(o => { if (o.isMesh && !ex.has(o)) { let v = true, p = o; while (p) { if (!p.visible) { v = false; break; } p = p.parent; } if (v) tg.push(o); } });
+  root.updateMatrixWorld(true);
+  const h = [[-.13, 0], [.13, 0], [0, -.5], [0, .5]].map(([px, pz]) => { const v = new THREE.Vector3(px, 0, pz).applyAxisAngle(YAX, w.rotation.y).add(w.position); grp.localToWorld(v); v.y = 3;
+    RC.set(v, DOWN); const hit = RC.intersectObjects(tg, false)[0]; return hit ? root.worldToLocal(hit.point.clone()).y : .05; });
+  const cl = (a, m) => Math.max(-m, Math.min(m, a));
+  return { y: Math.max((h[0] + h[1]) / 2, (h[2] + h[3]) / 2) - .02, roll: cl(Math.atan2(h[1] - h[0], .26), .75), pitch: cl(Math.atan2(h[2] - h[3], 1), .5) };
+}
+function chickenSlices(grp, sc, drop){
+  if (!grp.parent) return; const N = 5, gap = .21, now = performance.now();
+  for (let i = 0; i < N; i++) {
+    const w = new THREE.Group(), m = sc.clone(true); m.rotation.y = Math.PI / 2; m.scale.setScalar(1.35); cozify(m); w.add(m);
+    w.userData.isSlice = true; w.position.set((i - (N - 1) / 2) * gap, 0, (rnd(i * 3.3 + 1) - .5) * .08); w.rotation.y = (rnd(i * 7.1 + 2) - .5) * .14; grp.add(w);
+    if (drop) { w.userData.air = true; w.position.y = 2.6; anims.push({ k: 'phys', o: w, grp, t0: now + i * 150, y0: 2.6 }); }
+    else { const r = landAt(w, grp); w.position.y = r.y; w.rotation.x = r.pitch; w.rotation.z = r.roll; }
+  }
 }
 // ไอร้อนลอยขึ้นจากข้าว (สไปรต์ควันจางๆ วนซ้ำ)
 let puffTex, steams = [];
@@ -1011,6 +1034,14 @@ function loop(){
       if (p >= 1) { a.o.scale.set(1, 1, 1); if (a.done) a.done(); } return p < 1; }
     if (a.k === 'lift') { const e = p * p * (3 - 2 * p); a.o.position.y = a.from + (a.to - a.from) * e; 
       a.o.traverse(m => { if (m.material) m.material.opacity = (m.userData.op0 ?? 1) * (1 - p); }); if (p >= 1 && a.done) a.done(); return p < 1; }
+    if (a.k === 'phys') { const t = (now - a.t0) / 1000, o = a.o; if (t < 0) return true;
+      if (!o.parent || !a.grp.parent) return false;
+      if (!a.land) { const y = a.y0 - 7 * t * t;
+        if (!a.rest && y < 1.3) a.rest = landAt(o, a.grp);
+        if (a.rest && y <= a.rest.y) { a.land = now; o.userData.air = false; o.position.y = a.rest.y; } else o.position.y = y; return true; }
+      const q = Math.min(1, (now - a.land) / 480), w = Math.exp(-6 * q) * Math.sin(q * 15), e = 1 - Math.pow(1 - q, 3);
+      o.position.y = a.rest.y + Math.max(0, w) * .05; o.rotation.x = a.rest.pitch * e; o.rotation.z = a.rest.roll * e; o.scale.set(1 + .05 * w, 1 - .12 * w, 1 + .05 * w);
+      if (q >= 1) { o.scale.set(1, 1, 1); return false; } return true; }
     if (a.k === 'grains') { const t = now - a.t0, M = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), ps = new THREE.Vector3();
       a.mound.scale.y = a.sy * Math.max(0, 1 - t / (a.d * .8)); a.mound.position.y = 0;
       a.g.forEach((g, i) => { const u = Math.max(0, (t - g.dl) / 900), k = Math.min(1, u);
