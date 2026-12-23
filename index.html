@@ -1043,15 +1043,15 @@ function landAt(w, grp){
   const ex = new Set(); root.traverse(o => { if (o.userData.isSlice && (o.userData.air || o === w)) o.traverse(m => ex.add(m)); });
   const tg = []; root.traverse(o => { if (o.isMesh && !ex.has(o)) { let v = true, p = o; while (p) { if (!p.visible) { v = false; break; } p = p.parent; } if (v) tg.push(o); } });
   root.updateMatrixWorld(true);
-  const h = [[-.13, 0], [.13, 0], [0, -.5], [0, .5]].map(([px, pz]) => { const v = new THREE.Vector3(px, 0, pz).applyAxisAngle(YAX, w.rotation.y).add(w.position); grp.localToWorld(v); v.y = 3;
+  const h = [[-.17, 0], [.17, 0], [0, -.4], [0, .4]].map(([px, pz]) => { const v = new THREE.Vector3(px, 0, pz).applyAxisAngle(YAX, w.rotation.y).add(w.position); grp.localToWorld(v); v.y = 3;
     RC.set(v, DOWN); const hit = RC.intersectObjects(tg, false)[0]; return hit ? root.worldToLocal(hit.point.clone()).y : .05; });
   const cl = (a, m) => Math.max(-m, Math.min(m, a));
-  return { y: Math.max((h[0] + h[1]) / 2, (h[2] + h[3]) / 2) - .02, roll: cl(Math.atan2(h[1] - h[0], .26), .75), pitch: cl(Math.atan2(h[2] - h[3], 1), .5) };
+  return { y: Math.max((h[0] + h[1]) / 2, (h[2] + h[3]) / 2) - .02, roll: cl(Math.atan2(h[1] - h[0], .34), .55), pitch: cl(Math.atan2(h[2] - h[3], .8), .4) };
 }
 function chickenSlices(grp, sc, drop){
-  if (!grp.parent) return; const N = 5, gap = .21, now = performance.now();
+  if (!grp.parent) return; const N = 5, gap = .24, now = performance.now();
   for (let i = 0; i < N; i++) {
-    const w = new THREE.Group(), m = sc.clone(true); m.rotation.y = Math.PI / 2; m.scale.setScalar(1.35); cozify(m); w.add(m);
+    const w = new THREE.Group(), m = sc.clone(true); m.rotation.y = Math.PI / 2; cozify(m); w.add(m);
     w.userData.isSlice = true; w.position.set((i - (N - 1) / 2) * gap, 0, (rnd(i * 3.3 + 1) - .5) * .08); w.rotation.y = (rnd(i * 7.1 + 2) - .5) * .14; grp.add(w);
     if (drop) { w.userData.air = true; w.position.y = 2.6; anims.push({ k: 'phys', o: w, grp, t0: now + i * 150, y0: 2.6 }); }
     else { const r = landAt(w, grp); w.position.y = r.y; w.rotation.x = r.pitch; w.rotation.z = r.roll; }
