@@ -131,6 +131,9 @@ nav button .bd{position:absolute;top:4px;left:56%;background:var(--olive);color:
 .full3d .chips button{display:flex;align-items:center;gap:4px}
 .full3d .stage .hint{bottom:calc(44vh + 96px);transition:bottom .35s}
 .full3d .stage.mini .hint{bottom:212px}
+/* กันไลน์/เบราว์เซอร์ในแอปปิดหน้าเว็บตอนปัดลง */
+html:has(body.b3d),body.b3d{overflow:hidden;overscroll-behavior:none;height:100%}
+.full3d .sheet3d{overscroll-behavior:contain}
 body.b3d nav{bottom:calc(10px + env(safe-area-inset-bottom));width:calc(100% - 20px);max-width:460px;border-radius:24px;padding-bottom:0;background:rgba(255,250,240,.5);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.65);box-shadow:0 6px 20px rgba(120,80,30,.15)}
 .stage .fly{transition:transform .7s cubic-bezier(.5,-.3,.6,1),opacity .7s}
 .nut{margin:0 14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 14px;display:flex;align-items:center;gap:12px}
@@ -489,6 +492,8 @@ function build(){
 function toggleSheet(v){ S.mini3d = v == null ? !S.mini3d : v; const el = $('sheet3d'); if (el) el.classList.toggle('mini', S.mini3d); if (window.Box3D) Box3D.sheet(S.mini3d); }
 function sheetSwipe(){ const el = $('sheet3d'); if (!el) return; let y0 = null;
   el.addEventListener('touchstart', e => { y0 = el.scrollTop <= 0 || S.mini3d ? e.touches[0].clientY : null; }, { passive: true });
+  // ปัดลงตอนแผงอยู่บนสุด: เราจัดการเอง ไม่ปล่อยให้ไลน์เอาไปปิดหน้าเว็บ
+  el.addEventListener('touchmove', e => { if (y0 != null && e.touches[0].clientY > y0 && el.scrollTop <= 0) e.preventDefault(); }, { passive: false });
   el.addEventListener('touchend', e => { if (y0 == null) return; const dy = e.changedTouches[0].clientY - y0; if (dy > 45 && !S.mini3d) toggleSheet(true); else if (dy < -45 && S.mini3d) toggleSheet(false); y0 = null; });
   if (window.Box3D) Box3D.sheet(!!S.mini3d); }
 // เปลี่ยนหมวดวัตถุดิบ: เปลี่ยนแค่รายการ ไม่วาดทั้งหน้าใหม่ (ไม่กระพริบ ฉาก 3 มิติไม่โหลดใหม่)
@@ -1043,6 +1048,8 @@ window.Box3D = {
   mount(el, t, parts, c){
     if (!R) setup();
     host = el; cfg = c; type = t; el.prepend(R.domElement);
+    // หมุนกล่องด้วยนิ้ว: กันไม่ให้ไลน์มองว่าเป็นการปัดลงเพื่อปิดหน้า
+    if (!R.domElement._noPull) { R.domElement._noPull = true; R.domElement.addEventListener('touchmove', e => e.preventDefault(), { passive: false }); }
     food.forEach(f => root.remove(f)); food = []; anims = []; root.position.set(0, 0, 0); root.scale.setScalar(1); el.classList.remove('fly'); el.style.transform = ''; el.style.opacity = '';
     makeTray(t);
     el.querySelectorAll('.lbl').forEach(x => x.remove());
