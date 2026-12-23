@@ -1005,6 +1005,29 @@ function piece(g, idx, drop){
   // ข้าว/คาร์บ: ตกลงแบบนุ่ม มีแรงโน้มถ่วง แล้วยุบ-เด้งเหมือนก้อนนุ่มๆ · อย่างอื่น: เด้งปกติ
   if (drop) anims.push(g.cat === 'คาร์บ' ? { o: grp, t0: performance.now(), d: 1150, from: 2.8, to: y, k: 'soft' } : { o: grp, t0: performance.now(), d: 520, from: 2.8, to: y, k: 'drop' });
 }
+// หยิบของในกล่องขยับเล่น: แตะค้างแล้วลาก ของลอยตามนิ้ว ปล่อยแล้วค่อยๆ เด้งกลับเข้าที่เดิม (ของเล่นเฉยๆ ไม่บันทึกตำแหน่งในออร์เดอร์)
+let grab = null; const _ray = new THREE.Raycaster(), _ndc = new THREE.Vector2(), _pl = new THREE.Plane(new THREE.Vector3(0, 1, 0), -1.1), _hp = new THREE.Vector3();
+function ndcOf(e, el){ const r = el.getBoundingClientRect(); _ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); _ray.setFromCamera(_ndc, cam); }
+function grabSetup(el){
+  el.addEventListener('pointerdown', e => {
+    if (grab || !food.length) return; ndcOf(e, el);
+    const ms = []; food.forEach(f => { if (f.visible) f.traverse(m => { if (m.isMesh) ms.push(m); }); });
+    const hit = _ray.intersectObjects(ms, false)[0]; if (!hit) return;
+    let o = hit.object; while (o.parent && food.indexOf(o) < 0) o = o.parent; if (food.indexOf(o) < 0 || anims.some(a => a.o === o)) return;
+    e.stopImmediatePropagation(); e.preventDefault(); ctl.enabled = false; try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    _ray.ray.intersectPlane(_pl, _hp); const lp = root.worldToLocal(_hp.clone());
+    grab = { o, id: e.pointerId, home: o.position.clone(), off: new THREE.Vector3(o.position.x - lp.x, 0, o.position.z - lp.z), t0: performance.now() };
+    if (navigator.vibrate) navigator.vibrate(10);
+  }, { capture: true });
+  el.addEventListener('pointermove', e => { if (!grab || e.pointerId !== grab.id) return; e.stopImmediatePropagation(); ndcOf(e, el);
+    if (_ray.ray.intersectPlane(_pl, _hp)) { const lp = root.worldToLocal(_hp.clone()); grab.tx = lp.x + grab.off.x; grab.tz = lp.z + grab.off.z; } }, { capture: true });
+  const up = e => { if (!grab || e.pointerId !== grab.id) return; e.stopImmediatePropagation(); const g = grab; grab = null; ctl.enabled = true;
+    anims.push({ k: 'back', o: g.o, t0: performance.now(), d: 620, p0: g.o.position.clone(), home: g.home }); };
+  el.addEventListener('pointerup', up, { capture: true }); el.addEventListener('pointercancel', up, { capture: true });
+}
+function stepGrab(){ if (!grab) return; const o = grab.o, k = .25;
+  if (grab.tx != null) { o.position.x += (grab.tx - o.position.x) * k; o.position.z += (grab.tz - o.position.z) * k; }
+  o.position.y += (grab.home.y + .7 - o.position.y) * .2; o.rotation.z = Math.sin(performance.now() / 160) * .05; }
 // คาร์บหลายอย่างในช่องเดียว: แบ่งช่องเป็นแถบวางข้างกัน · ใส่ซ้ำอย่างเดิม: กองเดิมพูนขึ้น (ไม่ซ้อนเป็นกองใหม่)
 function relayoutCarbs(bump){
   const cs = food.filter(f => f.userData.g.cat === 'คาร์บ'), names = [...new Set(cs.map(f => f.userData.name))], n = names.length; if (!n) return;
@@ -1062,6 +1085,9 @@ function loop(){
       if (p >= 1) { a.o.scale.set(1, 1, 1); if (a.done) a.done(); } return p < 1; }
     if (a.k === 'lift') { const e = p * p * (3 - 2 * p); a.o.position.y = a.from + (a.to - a.from) * e; 
       a.o.traverse(m => { if (m.material) m.material.opacity = (m.userData.op0 ?? 1) * (1 - p); }); if (p >= 1 && a.done) a.done(); return p < 1; }
+    if (a.k === 'back') { const q = Math.min(1, (now - a.t0) / a.d), e = 1 + 2.2 * Math.pow(q - 1, 3) + 1.2 * Math.pow(q - 1, 2), b = ease(q);
+      a.o.position.x = a.p0.x + (a.home.x - a.p0.x) * e; a.o.position.z = a.p0.z + (a.home.z - a.p0.z) * e; a.o.position.y = a.p0.y + (a.home.y - a.p0.y) * b; a.o.rotation.z *= .8;
+      if (q >= 1) { a.o.position.copy(a.home); a.o.rotation.z = 0; return false; } return true; }
     if (a.k === 'phys') { const t = (now - a.t0) / 1000, o = a.o; if (t < 0) return true;
       if (!o.parent || !a.grp.parent) return false;
       if (!a.land) { const y = a.y0 - 7 * t * t;
@@ -1080,7 +1106,7 @@ function loop(){
     a.o.position.y = a.from + (a.to - a.from) * e; if (p >= 1 && a.done) a.done(); return p < 1; });
   const dt = Math.min(.1, (now - (loop.t || now)) / 1000); loop.t = now;
   if (Math.abs(offTgt - offCur) > .001 && host && host.clientHeight > 400) { offCur += (offTgt - offCur) * Math.min(1, dt * 7); const w = host.clientWidth, h = host.clientHeight; cam.setViewOffset(w, h, 0, h * offCur, w, h); cam.updateProjectionMatrix(); }
-  stepSteam(now); ctl.update(); R.render(scene, cam); pinLabels();
+  stepGrab(); stepSteam(now); ctl.update(); R.render(scene, cam); pinLabels();
 }
 // ป้ายช่องลอยชี้ไปที่ช่องจริงในฉาก 3 มิติ (เฉพาะโหมดเต็มจอ)
 const _pv = new THREE.Vector3(); let offCur = .19, offTgt = .19;
@@ -1122,7 +1148,7 @@ window.Box3D = {
     if (!R) setup();
     host = el; cfg = c; type = t; el.prepend(R.domElement);
     // หมุนกล่องด้วยนิ้ว: กันไม่ให้ไลน์มองว่าเป็นการปัดลงเพื่อปิดหน้า
-    if (!R.domElement._noPull) { R.domElement._noPull = true; R.domElement.addEventListener('touchmove', e => e.preventDefault(), { passive: false }); }
+    if (!R.domElement._noPull) { R.domElement._noPull = true; R.domElement.addEventListener('touchmove', e => e.preventDefault(), { passive: false }); grabSetup(R.domElement); }
     food.forEach(f => root.remove(f)); food = []; anims = []; root.position.set(0, 0, 0); root.scale.setScalar(1); el.classList.remove('fly'); el.style.transform = ''; el.style.opacity = '';
     makeTray(t);
     el.querySelectorAll('.lbl').forEach(x => x.remove());
