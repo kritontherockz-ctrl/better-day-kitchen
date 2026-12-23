@@ -99,8 +99,13 @@ nav button .bd{position:absolute;top:4px;left:56%;background:var(--olive);color:
 .full3d .sheet3d.mini>*:not(.minibar):not(.grab){display:none}
 .minibar{display:none}
 .full3d #closeBtn{display:none}
-.full3d .sheet3d .minibar{display:flex;align-items:center;gap:14px;padding:8px 12px;position:sticky;bottom:-8px;margin-top:10px;background:rgba(250,238,215,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid rgba(255,255,255,.7)}
-.full3d .sheet3d.mini .minibar{padding:10px 12px 0;margin:0;background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;position:static}
+/* ตอนแผงขยาย: ปุ่มปิดกล่องเหลือเม็ดเล็กลอยมุมขวาล่าง ไม่บังการ์ดวัตถุดิบ */
+.full3d .sheet3d .minibar{display:flex;justify-content:flex-end;padding:0 12px 10px;position:sticky;bottom:-8px;margin-top:-46px;pointer-events:none;height:46px;align-items:flex-end}
+.full3d .sheet3d:not(.mini) .mb-info{display:none}
+.full3d .sheet3d:not(.mini) .mb-close{pointer-events:auto;flex-direction:row;gap:6px;padding:8px 14px;border-radius:20px;font-size:13px;animation:rise .35s ease both}
+.full3d .sheet3d:not(.mini) .mb-close b{font-size:13px}
+.full3d .sheet3d:not(.mini) .igrid{padding-bottom:58px}
+.full3d .sheet3d.mini .minibar{justify-content:space-between;align-items:center;gap:14px;padding:10px 12px 0;margin:0;height:auto;position:static;pointer-events:auto}
 @keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
 .sheet3d.opening>.nut,.sheet3d.opening>.goal,.sheet3d.opening>.sec,.sheet3d.opening>.chips,.sheet3d.opening>.quota,.sheet3d.opening>.igrid{animation:rise .45s cubic-bezier(.2,1.2,.4,1) both}
 .sheet3d.opening>.goal{animation-delay:.05s}.sheet3d.opening>.sec{animation-delay:.1s}.sheet3d.opening>.chips{animation-delay:.14s}.sheet3d.opening>.quota{animation-delay:.18s}.sheet3d.opening>.igrid{animation-delay:.22s}
