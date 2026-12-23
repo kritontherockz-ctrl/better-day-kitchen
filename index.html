@@ -92,7 +92,13 @@ nav button .bd{position:absolute;top:4px;left:56%;background:var(--olive);color:
 .sheet3d{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(58px + env(safe-area-inset-bottom));width:100%;max-width:480px;height:46vh;overflow-y:auto;z-index:5;padding:10px 0 8px;box-sizing:border-box;
   background:rgba(255,248,236,.30);backdrop-filter:blur(14px) saturate(1.15);-webkit-backdrop-filter:blur(14px) saturate(1.15);border-top:1px solid rgba(255,255,255,.65);border-radius:24px 24px 0 0;box-shadow:0 -8px 24px rgba(120,80,30,.12);scrollbar-width:none}
 .sheet3d::-webkit-scrollbar{display:none}
-.sheet3d:before{content:'';display:block;width:40px;height:4px;border-radius:2px;background:rgba(90,70,40,.3);margin:0 auto 8px}
+.sheet3d .grab{display:block;width:100%;height:22px;margin:-10px 0 4px;border:0;background:none;padding:0;cursor:pointer;touch-action:none}
+.sheet3d .grab:before{content:'';display:block;width:44px;height:5px;border-radius:3px;background:rgba(90,70,40,.35);margin:9px auto 0}
+.full3d .sheet3d{transition:height .35s cubic-bezier(.3,1.3,.5,1)}
+.full3d .sheet3d.mini{height:112px!important;overflow:hidden}
+.full3d .sheet3d.mini>*:not(.grab):not(#closeBtn){display:none}
+.full3d .sheet3d.mini #closeBtn{margin-top:4px}
+.full3d .sheet3d.mini .grab:after{content:'แตะเพื่อเลือกวัตถุดิบ';display:block;font-size:10px;color:#7a6248;margin-top:1px}
 .full3d .nut,.full3d .ic,.full3d .chips button:not(.on),.full3d .auto{background:rgba(255,252,245,.55);border-color:rgba(255,255,255,.75)}
 .full3d .ic.on{background:rgba(240,246,228,.72);border-color:var(--olive)}
 .full3d .quota span{background:rgba(238,241,228,.7)}
@@ -114,7 +120,8 @@ nav button .bd{position:absolute;top:4px;left:56%;background:var(--olive);color:
 .full3d .sheet3d{left:10px;right:10px;width:auto;max-width:460px;margin:0 auto;transform:none;bottom:calc(84px + env(safe-area-inset-bottom));height:44vh;border-radius:24px;border:1px solid rgba(255,255,255,.65);background:rgba(255,248,236,.34)}
 .full3d .nut .pz{background:linear-gradient(180deg,rgba(248,232,180,.85),rgba(236,214,150,.8));border-radius:14px;padding:6px 12px}
 .full3d .chips button{display:flex;align-items:center;gap:4px}
-.full3d .stage .hint{bottom:calc(44vh + 96px)}
+.full3d .stage .hint{bottom:calc(44vh + 96px);transition:bottom .35s}
+.full3d .stage.mini .hint{bottom:210px}
 body.b3d nav{bottom:calc(10px + env(safe-area-inset-bottom));width:calc(100% - 20px);max-width:460px;border-radius:24px;padding-bottom:0;background:rgba(255,250,240,.5);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.65);box-shadow:0 6px 20px rgba(120,80,30,.15)}
 .stage .fly{transition:transform .7s cubic-bezier(.5,-.3,.6,1),opacity .7s}
 .nut{margin:0 14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 14px;display:flex;align-items:center;gap:12px}
@@ -460,15 +467,21 @@ function build(){
   $('app').innerHTML = '<div class="screen full3d">' + demoBar() + hdr('จัดกล่องอาหารเอง 3D<small class="sub">เลือกวัตถุดิบสดใหม่ นับแคลให้อัตโนมัติ</small>', true, cartBtn()) +
     '<div class="btype">' + [1, 2].map(t => '<button class="' + (S.btype === t ? 'on' : '') + '" onclick="setBox(' + t + ')"><i class="ti ti-' + (t === 1 ? 'square' : 'layout-columns') + '"></i>' + SHOP.boxes[t].name + '</button>').join('') + '</div>' +
     '<div class="stage" id="stage"><div class="hint">ลากนิ้วเพื่อหมุนดู · ถ่างนิ้วเพื่อซูม</div></div>' +
-    '<div class="sheet3d"><div class="nut" id="nut"></div><div class="goal">เป้าของคุณ: ' + esc(goal().label) + ' · ' + goal().kcal + ' kcal/มื้อ · <a href="#goal">แก้เป้า</a></div>' +
+    '<div class="sheet3d' + (S.mini3d ? ' mini' : '') + '" id="sheet3d"><button class="grab" aria-label="ย่อ/ขยายแผง" onclick="toggleSheet()"></button><div class="nut" id="nut"></div><div class="goal">เป้าของคุณ: ' + esc(goal().label) + ' · ' + goal().kcal + ' kcal/มื้อ · <a href="#goal">แก้เป้า</a></div>' +
     '<div class="nudge" id="nudge" style="display:none"></div>' +
     '<h3 class="sec" style="margin-top:14px">แตะวัตถุดิบเพื่อใส่ลงกล่อง<button class="auto" onclick="autoFill()"><i class="ti ti-wand"></i>จัดให้เลย</button></h3>' +
     '<div class="chips">' + cats.map(c => '<button class="' + (c === S.icat ? 'on' : '') + '" onclick="S.icat=\'' + c + '\';build()"><i class="ti ' + (CAT_ICO[c] || 'ti-point') + '"></i>' + c + '</button>').join('') + '</div>' +
     '<div class="quota" id="quota"></div><div class="igrid" id="igrid"></div>' +
     '<button class="bigbtn gold" id="closeBtn" onclick="closeBox()"></button></div></div>';
-  drawBuilder();
+  drawBuilder(); sheetSwipe();
   if (window.Box3D) Box3D.mount($('stage'), S.btype, S.parts, SHOP.boxes[S.btype]); else window._pend3d = true;
 }
+// แผงล่าง: แตะขีดหรือปัดลงเพื่อย่อ ให้เห็นกล่องเต็มๆ · ปัดขึ้น/แตะอีกครั้งเพื่อขยาย
+function toggleSheet(v){ S.mini3d = v == null ? !S.mini3d : v; const el = $('sheet3d'); if (el) el.classList.toggle('mini', S.mini3d); if (window.Box3D) Box3D.sheet(S.mini3d); }
+function sheetSwipe(){ const el = $('sheet3d'); if (!el) return; let y0 = null;
+  el.addEventListener('touchstart', e => { y0 = el.scrollTop <= 0 || S.mini3d ? e.touches[0].clientY : null; }, { passive: true });
+  el.addEventListener('touchend', e => { if (y0 == null) return; const dy = e.changedTouches[0].clientY - y0; if (dy > 45 && !S.mini3d) toggleSheet(true); else if (dy < -45 && S.mini3d) toggleSheet(false); y0 = null; });
+  if (window.Box3D) Box3D.sheet(!!S.mini3d); }
 function setBox(t){
   if (S.btype === t) return;
   S.btype = t; const L = limits(t), u = {};
@@ -973,10 +986,12 @@ function loop(){
       a.im.instanceMatrix.needsUpdate = true; if (t >= a.d) { root.remove(a.o); return false; } return true; }
     const e = a.k === 'drop' ? ease(p) : 1 - Math.pow(1 - p, 3);
     a.o.position.y = a.from + (a.to - a.from) * e; if (p >= 1 && a.done) a.done(); return p < 1; });
+  const dt = Math.min(.1, (now - (loop.t || now)) / 1000); loop.t = now;
+  if (Math.abs(offTgt - offCur) > .001 && host && host.clientHeight > 400) { offCur += (offTgt - offCur) * Math.min(1, dt * 7); const w = host.clientWidth, h = host.clientHeight; cam.setViewOffset(w, h, 0, h * offCur, w, h); cam.updateProjectionMatrix(); }
   stepSteam(now); ctl.update(); R.render(scene, cam); pinLabels();
 }
 // ป้ายช่องลอยชี้ไปที่ช่องจริงในฉาก 3 มิติ (เฉพาะโหมดเต็มจอ)
-const _pv = new THREE.Vector3();
+const _pv = new THREE.Vector3(); let offCur = .19, offTgt = .19;
 function pinLabels(){
   if (!host || host.clientHeight < 400) return; const ls = host.querySelectorAll('.lbl'); if (!ls.length) return;
   const xs = type === 2 ? [(-W / 2 + -.55) / 2, (-.55 + W / 2) / 2] : [0], w = host.clientWidth, h = host.clientHeight;
@@ -985,7 +1000,7 @@ function pinLabels(){
 }
 function size(){ if (!host) return; const w = host.clientWidth, h = host.clientHeight; R.setSize(w, h, false); cam.aspect = w / h;
   // เต็มจอ: เลื่อนภาพให้กล่องอยู่ช่วงบนที่ไม่โดนแผงล่างบัง และถอยกล้องให้กล่องพอดีความกว้างจอ
-  if (h > 400) { cam.fov = 50; cam.setViewOffset(w, h, 0, h * .19, w, h); const hw = Math.tan(25 * Math.PI / 180) * cam.aspect, d = Math.min(15, Math.max(7.5, 2.55 / hw));
+  if (h > 400) { cam.fov = 50; cam.setViewOffset(w, h, 0, h * offCur, w, h); const hw = Math.tan(25 * Math.PI / 180) * cam.aspect, d = Math.min(15, Math.max(7.5, 2.55 / hw));
     ctl.maxDistance = d + 4; ctl.minDistance = Math.min(6, d * .7); cam.position.sub(ctl.target).setLength(d).add(ctl.target); } else { cam.fov = 38; cam.clearViewOffset(); ctl.maxDistance = 11; ctl.minDistance = 4.5; }
   cam.updateProjectionMatrix(); }
 function labelTex(name, kcal){
@@ -1032,6 +1047,7 @@ window.Box3D = {
     o.traverse(m => { if (m.material) { m.material = m.material.clone(); m.material.transparent = true; m.userData.op0 = m.material.opacity; } });
     anims.push({ o, t0: performance.now(), d: 650, from: o.position.y, to: o.position.y + 2.6, k: 'lift', r0: o.rotation.y, done: () => root.remove(o) }); break; } },
   pause(){ cancelAnimationFrame(raf); },
+  sheet(mini){ offTgt = mini ? .05 : .19; if (host) host.classList.toggle('mini', mini); },
   close(name, kcal, fin){
     const rest = lidRest != null ? lidRest : H + .05, topY = lidRest != null ? .16 : .04;
     lid.visible = true; lid.position.y = rest + 2.2;
