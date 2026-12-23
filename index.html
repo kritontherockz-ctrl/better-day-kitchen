@@ -98,7 +98,12 @@ nav button .bd{position:absolute;top:4px;left:56%;background:var(--olive);color:
 .full3d .sheet3d.mini{height:112px!important;overflow:hidden;padding:10px 0 0}
 .full3d .sheet3d.mini>*:not(.minibar):not(.grab){display:none}
 .minibar{display:none}
-.full3d .sheet3d.mini .minibar{display:flex;align-items:center;gap:14px;padding:10px 12px 0}
+.full3d #closeBtn{display:none}
+.full3d .sheet3d .minibar{display:flex;align-items:center;gap:14px;padding:8px 12px;position:sticky;bottom:-8px;margin-top:10px;background:rgba(250,238,215,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid rgba(255,255,255,.7)}
+.full3d .sheet3d.mini .minibar{padding:10px 12px 0;margin:0;background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;position:static}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.sheet3d.opening>.nut,.sheet3d.opening>.goal,.sheet3d.opening>.sec,.sheet3d.opening>.chips,.sheet3d.opening>.quota,.sheet3d.opening>.igrid{animation:rise .45s cubic-bezier(.2,1.2,.4,1) both}
+.sheet3d.opening>.goal{animation-delay:.05s}.sheet3d.opening>.sec{animation-delay:.1s}.sheet3d.opening>.chips{animation-delay:.14s}.sheet3d.opening>.quota{animation-delay:.18s}.sheet3d.opening>.igrid{animation-delay:.22s}
 .minibar .mb-info{flex:1;display:flex;align-items:center;gap:8px;border:0;background:none;text-align:left;color:#3e3224;font-size:13px;padding:8px 4px;min-width:0}
 .minibar .mb-info i{font-size:20px;color:var(--olive);flex:0 0 auto}
 .minibar .mb-info small{display:block;font-size:11px;color:#7a6248}
@@ -479,17 +484,21 @@ function build(){
   $('app').innerHTML = '<div class="screen full3d">' + demoBar() + hdr('จัดกล่องอาหารเอง 3D<small class="sub">เลือกวัตถุดิบสดใหม่ นับแคลให้อัตโนมัติ</small>', true, cartBtn()) +
     '<div class="btype">' + [1, 2].map(t => '<button class="' + (S.btype === t ? 'on' : '') + '" onclick="setBox(' + t + ')"><i class="ti ti-' + (t === 1 ? 'square' : 'layout-columns') + '"></i>' + SHOP.boxes[t].name + '</button>').join('') + '</div>' +
     '<div class="stage" id="stage"><div class="hint">ลากนิ้วเพื่อหมุนดู · ถ่างนิ้วเพื่อซูม</div></div>' +
-    '<div class="sheet3d' + (S.mini3d ? ' mini' : '') + '" id="sheet3d"><button class="grab" aria-label="ย่อ/ขยายแผง" onclick="toggleSheet()"></button><div class="minibar" id="minibar"></div><div class="nut" id="nut"></div><div class="goal">เป้าของคุณ: ' + esc(goal().label) + ' · ' + goal().kcal + ' kcal/มื้อ · <a href="#goal">แก้เป้า</a></div>' +
+    '<div class="sheet3d' + (S.mini3d ? ' mini' : '') + '" id="sheet3d"><button class="grab" aria-label="ย่อ/ขยายแผง" onclick="toggleSheet()"></button><div class="nut" id="nut"></div><div class="goal">เป้าของคุณ: ' + esc(goal().label) + ' · ' + goal().kcal + ' kcal/มื้อ · <a href="#goal">แก้เป้า</a></div>' +
     '<div class="nudge" id="nudge" style="display:none"></div>' +
     '<h3 class="sec" style="margin-top:14px">แตะวัตถุดิบเพื่อใส่ลงกล่อง<button class="auto" onclick="autoFill()"><i class="ti ti-wand"></i>จัดให้เลย</button></h3>' +
     '<div class="chips">' + cats.map(c => '<button class="' + (c === S.icat ? 'on' : '') + '" data-cat="' + c + '" onclick="setCat(\'' + c + '\')"><i class="ti ' + (CAT_ICO[c] || 'ti-point') + '"></i>' + c + '</button>').join('') + '</div>' +
     '<div class="quota" id="quota"></div><div class="igrid" id="igrid"></div>' +
-    '<button class="bigbtn gold" id="closeBtn" onclick="closeBox()"></button></div></div>';
+    '<button class="bigbtn gold" id="closeBtn" onclick="closeBox()"></button><div class="minibar" id="minibar"></div></div></div>';
   drawBuilder(); sheetSwipe();
   if (window.Box3D) Box3D.mount($('stage'), S.btype, S.parts, SHOP.boxes[S.btype]); else window._pend3d = true;
 }
 // แผงล่าง: แตะขีดหรือปัดลงเพื่อย่อ ให้เห็นกล่องเต็มๆ · ปัดขึ้น/แตะอีกครั้งเพื่อขยาย
-function toggleSheet(v){ S.mini3d = v == null ? !S.mini3d : v; const el = $('sheet3d'); if (el) el.classList.toggle('mini', S.mini3d); if (window.Box3D) Box3D.sheet(S.mini3d); }
+function toggleSheet(v){ S.mini3d = v == null ? !S.mini3d : v; const el = $('sheet3d');
+  if (el) { el.classList.toggle('mini', S.mini3d); el.classList.remove('opening');
+    // ขยาย: แผงยืดขึ้นจากแถบปิดกล่อง แล้วการ์ดข้างในค่อยๆ ลอยขึ้นทีละแถว
+    if (!S.mini3d) { el.scrollTop = 0; void el.offsetWidth; el.classList.add('opening'); clearTimeout(el._op); el._op = setTimeout(() => el.classList.remove('opening'), 900); } }
+  if (window.Box3D) Box3D.sheet(S.mini3d); drawBuilder(); }
 function sheetSwipe(){ const el = $('sheet3d'); if (!el) return; let y0 = null;
   el.addEventListener('touchstart', e => { y0 = el.scrollTop <= 0 || S.mini3d ? e.touches[0].clientY : null; }, { passive: true });
   // ปัดลงตอนแผงอยู่บนสุด: เราจัดการเอง ไม่ปล่อยให้ไลน์เอาไปปิดหน้าเว็บ
@@ -517,7 +526,7 @@ function drawBuilder(){
     return '<div class="ic' + (n ? ' on' : '') + (full && !n ? ' dis' : '') + '" onclick="addPart(\'' + k + '\')"><span class="th"' + bgs(g.img) + '>' + (g.img ? '' : '<i class="ti ' + (CAT_ICO[g.cat] || 'ti-point') + '"></i>') + '</span>' +
       '<div><b>' + k + '</b><small>' + g.portion + ' ' + esc(g.unit) + ' · ' + g.kcal + ' kcal<br>+' + g.price + ' ฿</small></div>' + (n ? '<span class="n">×' + n + '</span><button class="rm" onclick="event.stopPropagation();rmPart(\'' + k + '\')" aria-label="เอาออก">−</button>' : '') + '</div>'; }).join('') || '<p class="empty" style="grid-column:1/-1">ยังไม่มีวัตถุดิบในหมวดนี้</p>';
   // ไม่บังคับ: ลูกค้าเลือกได้อิสระ แค่ชวนเบาๆ ถ้ายังขาดโปรตีนหรือแคลยังน้อย (ราคาเริ่มต้นกันร้านขาดทุนอยู่แล้ว)
-  const mb = $('minibar'); if (mb) mb.innerHTML = '<button class="mb-info" onclick="toggleSheet(false)" aria-label="ขยายแผงเลือกวัตถุดิบ"><i class="ti ti-chevron-up"></i><span><b>' + bc.kcal + '</b> kcal · โปรตีน <b>' + bc.p + '</b>g<small>' + (S.parts.length ? 'แตะเพื่อเลือกวัตถุดิบเพิ่ม' : 'แตะเพื่อเลือกวัตถุดิบ') + '</small></span></button>' +
+  const mb = $('minibar'); if (mb) mb.innerHTML = '<button class="mb-info" onclick="toggleSheet()" aria-label="ย่อ/ขยายแผงเลือกวัตถุดิบ"><i class="ti ti-chevron-' + (S.mini3d ? 'up' : 'down') + '"></i><span><b>' + bc.kcal + '</b> kcal · โปรตีน <b>' + bc.p + '</b>g<small>' + (S.mini3d ? (S.parts.length ? 'แตะเพื่อเลือกวัตถุดิบเพิ่ม' : 'แตะเพื่อเลือกวัตถุดิบ') : 'แตะเพื่อย่อแผง ดูกล่องเต็มๆ') + '</small></span></button>' +
     '<button class="mb-close" onclick="closeBox()"' + (S.parts.length ? '' : ' disabled') + '><i class="ti ti-package"></i>ปิดกล่อง<b>' + baht(bc.price) + '.-</b></button>';
   const btn = $('closeBtn'); btn.disabled = !S.parts.length;
   btn.innerHTML = '<i class="ti ti-package"></i>' + (S.parts.length ? 'ปิดกล่อง ใส่ตะกร้า (' + baht(bc.price) + '.-)' : 'แตะวัตถุดิบเพื่อเริ่มจัดกล่อง');
