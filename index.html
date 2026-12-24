@@ -863,7 +863,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 // โมเดลกล่องจาก Blender (box-1.glb / box-2.glb) มีจุด SLOT_<หมวด>_<ลำดับ> บอกตำแหน่งวางของ ถ้าโหลดไม่ได้จะใช้กล่องที่วาดด้วยโค้ดแทน
 // โมเดลวัตถุดิบ 3D จาก Blender (ชื่อวัตถุดิบตรงกับคำในนี้ → ใช้โมเดลแทนก้อนสี)
-const ING_GLB = [[/ไรซ์เบอร์รี่/, 'ing-riceberry.glb'], [/อกไก่/, 'ing-chicken.glb'], [/บร[อ็]?กโค/, 'ing-broccoli.glb'], [/ไข่/, 'ing-egg.glb']], ingCache = {};
+const ING_GLB = [[/ไรซ์เบอร์รี่/, 'ing-riceberry.glb'], [/อกไก่/, 'ing-chicken.glb'], [/บร[อ็]?กโค/, 'ing-broccoli.glb'], [/ไข่/, 'ing-egg.glb'], [/ผักสลัด|สลัดรวม|ผักกาด|กรีนโอ๊ค/, 'ing-salad.glb']], ingCache = {};
 function ingModel(name){ const m = ING_GLB.find(x => x[0].test(name)); if (!m) return null;
   return ingCache[m[1]] = ingCache[m[1]] || new Promise((ok, no) => GL.load(m[1], g => ok(g.scene), undefined, no)); }
 const GL = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/')), glbCache = {}, SLOTKEY = { 'คาร์บ': 'carb', 'โปรตีน': 'protein', 'ผัก': 'veg', 'ซอส': 'sauce', 'ท็อปปิ้ง': 'top' };
@@ -990,9 +990,10 @@ function piece(g, idx, drop){
     const fill = g.cat === 'คาร์บ';  // ทั้งกล่อง 1 และ 2 ช่อง: ข้าวเต็มฝั่งซ้ายของกล่อง
     if (fill) { x = type === 2 ? (-W / 2 + T + (-.55)) / 2 : -W / 2 + T + .72; z = 0; }
     if (mp && /อกไก่/.test(g.name)) { blob.visible = false; mp.then(sc => chickenSlices(grp, sc, drop)).catch(() => { blob.visible = true; }); }
-    else if (mp) mp.then(sc => { const m = sc.clone(true); if (fill) m.scale.set(1.06, 2.15, 1.06); else m.scale.setScalar(g.cat === 'ผัก' ? 1.05 : /ไข่/.test(g.name) ? 1.25 : .55); m.rotation.y = fill ? -grp.rotation.y : 0; if (!fill) m.rotation.y = 0;
+    else if (mp) mp.then(sc => { const m = sc.clone(true); if (fill) m.scale.set(1.06, 2.15, 1.06); else m.scale.setScalar(/ผักสลัด|สลัดรวม/.test(g.name) ? 1.6 : g.cat === 'ผัก' ? 1.05 : /ไข่/.test(g.name) ? 1.6 : .55); m.rotation.y = fill ? -grp.rotation.y : 0; if (!fill) m.rotation.y = 0;
       m.userData.rice = true; cozify(m); grp.add(m);
-      if (/ไข่/.test(g.name)) { m.rotation.y = 0; m.position.x = -.36; const m2 = sc.clone(true); m2.scale.copy(m.scale); m2.position.x = .36; m2.rotation.y = Math.PI + .3; cozify(m2); grp.add(m2); }  // ไข่ 1 ฟอง = ผ่าครึ่ง 2 ซีก
+      if (/ไข่/.test(g.name)) { m.userData.isSlice = true; m.rotation.y = 0; m.position.x = -.44; const m2 = sc.clone(true); m2.scale.copy(m.scale); m2.position.x = .44; m2.userData.isSlice = true;  /* หยิบไข่ได้ทีละซีก */ m2.rotation.y = Math.PI + .3; cozify(m2); grp.add(m2); }  // ไข่ 1 ฟอง = ผ่าครึ่ง 2 ซีก
+      if (/ผักสลัด|สลัดรวม/.test(g.name)) [[-.34, .12, .8], [.32, -.1, 2.1], [.02, .26, 3.7], [-.1, -.28, 5.2]].forEach(([dx, dz, ry]) => { const c = sc.clone(true); c.scale.copy(m.scale).multiplyScalar(.85); c.position.set(dx, 0, dz); c.rotation.y = ry; cozify(c); grp.add(c); });  // ผักสลัด: กดทีเดียวได้ใบเยอะๆ
       blob.visible = false; relayoutCarbs(); if (g.cat === 'คาร์บ') steam(grp, fill ? 1.3 : s); }).catch(() => {});
     else if (g.img) {
       const put = tex => { const p = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: .05, roughness: .8 }));
@@ -1020,7 +1021,7 @@ function grabSetup(el){
     if (sl) o = sl;  // อกไก่: หยิบทีละชิ้น
     if (anims.some(a => a.o === o) || o.userData.air) return;
     e.stopImmediatePropagation(); e.preventDefault(); ctl.enabled = false; try { el.setPointerCapture(e.pointerId); } catch (_) {}
-    _ray.ray.intersectPlane(_pl, _hp); const lp = o.parent.worldToLocal(_hp.clone()); o.userData.air = true;
+    _ray.ray.intersectPlane(_pl, _hp); const lp = o.parent.worldToLocal(_hp.clone()); o.userData.air = true; o.userData.homeSide = root.worldToLocal(o.parent.localToWorld(o.position.clone())).x < -.55 ? -1 : 1;
     grab = { o, id: e.pointerId, home: o.position.clone(), off: new THREE.Vector3(o.position.x - lp.x, 0, o.position.z - lp.z), t0: performance.now() };
     if (navigator.vibrate) navigator.vibrate(10);
   }, { capture: true });
@@ -1034,11 +1035,17 @@ function grabSetup(el){
 function dropFree(o){
   const P = o.parent, wp = P.localToWorld(o.position.clone()), rp = root.worldToLocal(wp.clone()), m = .32;
   const cx = Math.max(-W / 2 + T + m, Math.min(W / 2 - T - m, rp.x)), cz = Math.max(-D / 2 + T + m, Math.min(D / 2 - T - m, rp.z));
-  const out = Math.abs(cx - rp.x) > .02 || Math.abs(cz - rp.z) > .02, tg = P.worldToLocal(root.localToWorld(new THREE.Vector3(cx, 0, cz)));
+  let cx2 = cx;
+  if (type === 2) { const dv = -.55, gap = m * .9, home = o.userData.homeSide ?? (root.worldToLocal(P.localToWorld(o.userData.home0 || o.position.clone())).x < dv ? -1 : 1);
+    // ช่องกล่องแข็ง: ข้ามผนังกั้นไม่ได้ ของจะชนแล้วเด้งกลับมาอยู่ฝั่งเดิมของมัน
+    if (home < 0 && cx2 > dv - gap) cx2 = dv - gap; if (home > 0 && cx2 < dv + gap) cx2 = dv + gap; }
+  const out = Math.abs(cx2 - rp.x) > .02 || Math.abs(cz - rp.z) > .02, tg = P.worldToLocal(root.localToWorld(new THREE.Vector3(cx2, 0, cz)));
   o.rotation.z = 0; anims.push({ k: 'free', o, t0: performance.now(), p0: o.position.clone(), tx: tg.x, tz: tg.z, vy: out ? 2.4 : 0, slice: !!o.userData.isSlice });
 }
 function stepGrab(){ if (!grab) return; const o = grab.o, k = .25;
-  if (grab.tx != null) { o.position.x += (grab.tx - o.position.x) * k; o.position.z += (grab.tz - o.position.z) * k; }
+  if (grab.tx != null) { o.position.x += (grab.tx - o.position.x) * k; o.position.z += (grab.tz - o.position.z) * k;
+    if (type === 2) { const P = o.parent, rp = root.worldToLocal(P.localToWorld(o.position.clone())), hs = o.userData.homeSide, lim = -.55 + hs * .26;
+      if ((hs < 0 && rp.x > lim) || (hs > 0 && rp.x < lim)) { rp.x = lim; const lp = P.worldToLocal(root.localToWorld(rp)); o.position.x = lp.x; } } }
   o.position.y += (grab.home.y + .7 - o.position.y) * .2; o.rotation.z = Math.sin(performance.now() / 160) * .05; }
 // คาร์บหลายอย่างในช่องเดียว: แบ่งช่องเป็นแถบวางข้างกัน · ใส่ซ้ำอย่างเดิม: กองเดิมพูนขึ้น (ไม่ซ้อนเป็นกองใหม่)
 function relayoutCarbs(bump){
