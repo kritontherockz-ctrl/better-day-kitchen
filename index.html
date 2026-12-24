@@ -863,7 +863,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 // โมเดลกล่องจาก Blender (box-1.glb / box-2.glb) มีจุด SLOT_<หมวด>_<ลำดับ> บอกตำแหน่งวางของ ถ้าโหลดไม่ได้จะใช้กล่องที่วาดด้วยโค้ดแทน
 // โมเดลวัตถุดิบ 3D จาก Blender (ชื่อวัตถุดิบตรงกับคำในนี้ → ใช้โมเดลแทนก้อนสี)
-const ING_GLB = [[/ไรซ์เบอร์รี่/, 'ing-riceberry.glb'], [/อกไก่/, 'ing-chicken.glb'], [/บร[อ็]?กโค/, 'ing-broccoli.glb'], [/ไข่/, 'ing-egg.glb'], [/ผักสลัด|สลัดรวม|ผักกาด|กรีนโอ๊ค/, 'ing-salad.glb']], ingCache = {};
+const ING_GLB = [[/ไรซ์เบอร์รี่/, 'ing-riceberry.glb'], [/อกไก่/, 'ing-chicken.glb'], [/บร[อ็]?กโค/, 'ing-broc.glb'], [/ไข่/, 'ing-egg.glb'], [/ผักสลัด|สลัดรวม|ผักกาด|กรีนโอ๊ค/, 'ing-leaf.glb']], ingCache = {};
 function ingModel(name){ const m = ING_GLB.find(x => x[0].test(name)); if (!m) return null;
   return ingCache[m[1]] = ingCache[m[1]] || new Promise((ok, no) => GL.load(m[1], g => ok(g.scene), undefined, no)); }
 const GL = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/')), glbCache = {}, SLOTKEY = { 'คาร์บ': 'carb', 'โปรตีน': 'protein', 'ผัก': 'veg', 'ซอส': 'sauce', 'ท็อปปิ้ง': 'top' };
@@ -973,17 +973,34 @@ function slotBox(cat){
 function sizeOf(g){ return { 'คาร์บ': type === 2 ? 1.25 : 1.3, 'โปรตีน': 1.15, 'ผัก': .85, 'ซอส': .5, 'ท็อปปิ้ง': .45 }[g.cat] || .8; }
 // ซอส: ไม่หล่นลงกล่อง มือแมวดันขวดมาวางข้างกล่อง (สลับแขนซ้าย/ขวา/หลัง ทุกครั้ง) · เอาออกก็มือแมวมาหยิบกลับไป
 let pawTurn = 0;
-const PAWS = [{ fur: 0xf2b97a, band: 0xe39a55 }, { fur: 0xf8f3ea, band: 0xeee5d6 }, { fur: 0xb4aa9c, band: 0x8a8073 }];  // ส้ม · ขาว · ลายสลิด
+// มือแมวปั้นตามภาพ: ขนสั้นนุ่มทำด้วยเปลือกซ้อนหลายชั้น · ส้ม / ขาว / ลายสลิด
+const PAWS = [{ a: 0xf4bd84, b: 0xcf6f2c, tip: 0xfff0dc, st: .85 }, { a: 0xffffff, b: 0xffffff, tip: 0xffffff, st: 0 }, { a: 0xb3a58e, b: 0x3a3029, tip: 0xb9a88f, st: .95 }], pawGeo = [];
+let pawP = null; const loadPaw = () => pawP = pawP || new Promise((ok, no) => GL.load('paw.glb', g => { let m; g.scene.traverse(o => { if (o.isMesh) m = o; }); ok(m.geometry); }, undefined, no));
+function pawGeometry(src, kind){
+  if (pawGeo[kind]) return pawGeo[kind];
+  const P = PAWS[kind], g = new THREE.BufferGeometry(); g.setAttribute('position', src.attributes.position.clone()); g.setIndex(src.index); g.computeVertexNormals();
+  const p = g.attributes.position, mk = src.attributes.color, n = p.count, out = new Float32Array(n * 3), len = new Float32Array(n), a = new THREE.Color(P.a), b = new THREE.Color(P.b), t = new THREE.Color(P.tip), pk = new THREE.Color(0xf0929a), c = new THREE.Color();
+  for (let i = 0; i < n; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), ao = mk.getX(i), pink = mk.getY(i), cream = mk.getZ(i);
+    const w = Math.sin(x * 19 + Math.sin(z * 6 + x * 2) * 1.1 + Math.sin(y * 9) * .5), top = THREE.MathUtils.smoothstep(y - x * .27, .02, .3);
+    c.copy(a).lerp(b, P.st * THREE.MathUtils.smoothstep(w, .25, .8) * THREE.MathUtils.smoothstep(x, .0, .2) * (.35 + .65 * top));
+    c.lerp(t, cream * .85).multiplyScalar(.28 + .72 * Math.pow(ao, 1.5)).lerp(pk, pink); c.toArray(out, i * 3); len[i] = (1 - pink) * (.45 + .55 * THREE.MathUtils.smoothstep(x, -.1, .5)); }
+  g.setAttribute('color', new THREE.BufferAttribute(out, 3)); g.setAttribute('furLen', new THREE.BufferAttribute(len, 1)); return pawGeo[kind] = g;
+}
+const FUR_N = 14; let furMat = null;
+function furMaterial(){
+  if (furMat) return furMat; furMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, emissive: 0xdfe6ff, emissiveIntensity: .1 });
+  furMat.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float furLen; varying vec3 vBp; varying float vH; varying float vL;')
+      .replace('#include <begin_vertex>', `float h = (float(gl_InstanceID) + 1.) / ${FUR_N}.; vBp = position; vH = h; vL = furLen;\n vec3 transformed = position + (normal * h + vec3(-.75, -.2, 0.) * h * h) * .026 * furLen;`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vBp; varying float vH; varying float vL;\nfloat hs(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }')
+      .replace('#include <color_fragment>', `#include <color_fragment>\n vec3 q = vBp * vec3(60., 95., 95.), id = floor(q); float r = hs(id); if (vL < .06 || vH > .25 + .75 * r || length(fract(q) - .5) > .74 * (1. - vH * .75)) discard; diffuseColor.rgb *= .8 + .3 * vH + .1 * (r - .5);`);
+  }; return furMat;
+}
 function makePaw(kind){
-  // มือแมวน่ารัก: แขนอ้วนๆ สั้นๆ อุ้งมือกลมแบน นิ้วกลมๆ 4 นิ้ว ถั่วชมพูใต้อุ้ง
-  const P = PAWS[kind % 3], g = new THREE.Group(), fur = new THREE.MeshStandardMaterial({ color: P.fur, roughness: .95 }), pink = new THREE.MeshStandardMaterial({ color: 0xf4a3a8, roughness: .6 });
-  const arm = new THREE.Mesh(new THREE.CylinderGeometry(.24, .29, 2.6, 20), fur); arm.rotation.z = Math.PI / 2; arm.position.set(1.45, .02, 0); g.add(arm);
-  if (kind % 3 === 2) { const bm = new THREE.MeshStandardMaterial({ color: P.band, roughness: .95 }); [.75, 1.3, 1.85, 2.4].forEach(x => { const b = new THREE.Mesh(new THREE.CylinderGeometry(.262 + x * .012, .262 + x * .012, .16, 20), bm); b.rotation.z = Math.PI / 2; b.position.set(x, .02, 0); g.add(b); }); }
-  const palm = new THREE.Mesh(new THREE.SphereGeometry(.32, 24, 16), fur); palm.scale.set(1.05, .62, 1.12); g.add(palm);
-  [[-.24, -.17], [-.29, -.06], [-.29, .06], [-.24, .17]].forEach(([x, z]) => { const t = new THREE.Mesh(new THREE.SphereGeometry(.105, 16, 12), fur); t.position.set(x, .03, z); t.scale.set(1, .78, 1); g.add(t); });
-  const bean = new THREE.Mesh(new THREE.SphereGeometry(.12, 16, 12), pink); bean.position.set(-.05, -.15, 0); bean.scale.set(.9, .35, 1.1); g.add(bean);
-  [[-.25, -.15], [-.3, -.05], [-.3, .05], [-.25, .15]].forEach(([x, z]) => { const t = new THREE.Mesh(new THREE.SphereGeometry(.045, 10, 8), pink); t.position.set(x, -.06, z); t.scale.set(1, .5, 1); g.add(t); });
-  cozify(g); g.scale.setScalar(1.05); return g;
+  const g = new THREE.Group(); g.scale.setScalar(1.6); g.rotation.order = 'YXZ'; g.rotation.y = .42;
+  loadPaw().then(src => { const geo = pawGeometry(src, kind % 3), base = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 })); base.castShadow = true; g.add(base);
+    const fur = new THREE.InstancedMesh(geo, furMaterial(), FUR_N), I = new THREE.Matrix4(); for (let i = 0; i < FUR_N; i++) fur.setMatrixAt(i, I); fur.frustumCulled = false; fur.receiveShadow = true; g.add(fur); }).catch(() => {});
+  return g;
 }
 // กระปุกซอสพลาสติกใสแบบร้านอาหาร: ถ้วยใส ฝาโดมใส เห็นซอสข้างใน
 function makeBottle(g){
@@ -993,24 +1010,25 @@ function makeBottle(g){
   const base = new THREE.Mesh(new THREE.CylinderGeometry(.21, .21, .015, 32), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .1, transparent: true, opacity: .4 })); base.position.y = .008; b.add(base);
   const sauce = new THREE.Mesh(new THREE.CylinderGeometry(.245, .212, .19, 32), new THREE.MeshStandardMaterial({ color: sc, roughness: .3 })); sauce.position.y = .105; b.add(sauce);
   const top = new THREE.Mesh(new THREE.CircleGeometry(.245, 32), new THREE.MeshStandardMaterial({ color: sc, roughness: .18 })); top.rotation.x = -Math.PI / 2; top.position.y = .201; b.add(top);
-  [[.06, .06], [-.08, .03], [.02, -.09]].forEach(([x, z]) => { const d = new THREE.Mesh(new THREE.SphereGeometry(.018, 8, 6), new THREE.MeshStandardMaterial({ color: 0xf6ecd2 })); d.position.set(x, .205, z); d.scale.y = .4; b.add(d); });  // งาโรยหน้า
+  const sg = new THREE.SphereGeometry(.013, 7, 5), sm = new THREE.MeshStandardMaterial({ color: 0xf3e2b8, roughness: .6 });
+  for (let i = 0; i < 34; i++) { const r = .15 * Math.pow(rnd(i * 2.3 + 1), 1.3), t = rnd(i * 5.1 + 3) * 6.283, d = new THREE.Mesh(sg, sm); d.position.set(Math.cos(t) * r, .204, Math.sin(t) * r); d.scale.set(1.5, .6, .9); d.rotation.y = rnd(i * 7.7) * 6.28; b.add(d); }  // งาโรยหน้า
   const rim = new THREE.Mesh(new THREE.TorusGeometry(.275, .016, 8, 32), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .1, transparent: true, opacity: .6 })); rim.rotation.x = Math.PI / 2; rim.position.y = .262; b.add(rim);
   const lid = new THREE.Mesh(new THREE.SphereGeometry(.28, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .05, transparent: true, opacity: .22, side: THREE.DoubleSide }));
   lid.scale.y = .35; lid.position.y = .265; b.add(lid);
   b.traverse(m => { if (m.isMesh) { m.receiveShadow = true; m.castShadow = !m.material.transparent; } }); return b;
 }
+const PAW_OFF = new THREE.Vector3(.3, .7, 0);  // อุ้งมือวางบนฝากระปุก
 function sauceIn(g, drop){
-  const grp = new THREE.Group(), i = food.filter(f => f.userData.sauce).length, tx = .9 + i * .6, tz = D / 2 + .42;  // วางบนผ้ารองหน้ากล่อง มุมขวา
-  const bt = makeBottle(g); bt.scale.setScalar(1.15); grp.add(bt); grp.userData = { name: g.name, ty: 0, g, sauce: true }; grp.position.set(tx, 0, tz); root.add(grp); food.push(grp);
-  if (!drop) return;
-  const turn = pawTurn++, side = 0, from = side === 0 ? new THREE.Vector3(tx + 3.2, 0, tz) : side === 1 ? new THREE.Vector3(tx + .3, 0, tz + 3) : new THREE.Vector3(tx + 2.4, 0, tz + 2.2);
-  const paw = makePaw(turn), dir = new THREE.Vector3().subVectors(from, grp.position).normalize(); paw.rotation.y = Math.atan2(-dir.z, dir.x); root.add(paw);
-  anims.push({ k: 'pawIn', o: grp, paw, from, to: grp.position.clone(), dir, t0: performance.now() });
+  const grp = new THREE.Group(), i = food.filter(f => f.userData.sauce).length, tx = .95 - i * 1.4, tz = D / 2 + .8;  // วางบนผ้ารองหน้ากล่อง
+  const bt = makeBottle(g); bt.scale.setScalar(2.3); grp.add(bt); grp.userData = { name: g.name, ty: 0, g, sauce: true }; grp.position.set(tx, 0, tz); root.add(grp); food.push(grp);
+  if (!drop) return; grp.position.x = tx + 4.6;
+  loadPaw().catch(() => {}).then(() => { if (!grp.parent) return; const paw = makePaw(pawTurn++); paw.position.set(tx + 4.6, .7, tz); root.add(paw);
+    anims.push({ k: 'pawIn', o: grp, paw, from: grp.position.clone(), to: new THREE.Vector3(tx, 0, tz), t0: performance.now() }); });
 }
 function sauceOut(o){
-  const tz = o.position.z, tx = o.position.x, turn = pawTurn++, side = 0, away = side === 0 ? new THREE.Vector3(tx + 3.2, 0, tz) : side === 1 ? new THREE.Vector3(tx + .3, 0, tz + 3) : new THREE.Vector3(tx + 2.4, 0, tz + 2.2);
-  const paw = makePaw(turn), dir = new THREE.Vector3().subVectors(away, o.position).normalize(); paw.rotation.y = Math.atan2(-dir.z, dir.x); root.add(paw);
-  anims.push({ k: 'pawOut', o, paw, away, at: o.position.clone(), dir, t0: performance.now() });
+  anims = anims.filter(a => { if (a.o === o && a.paw) { root.remove(a.paw); return false; } return true; });
+  const paw = makePaw(pawTurn++); paw.rotation.z = .16; const at = o.position.clone(); paw.position.set(at.x + 4.6, .8, at.z); root.add(paw);
+  anims.push({ k: 'pawOut', o, paw, at, t0: performance.now() });
 }
 function piece(g, idx, drop){
   if (g.cat === 'ซอส') return sauceIn(g, drop);
@@ -1031,11 +1049,9 @@ function piece(g, idx, drop){
     // ข้าวในกล่อง 2 ช่อง: เต็มช่องซ้ายทั้งช่อง · กล่อง 1 ช่อง: กองย่อส่วน
     const fill = g.cat === 'คาร์บ';  // ทั้งกล่อง 1 และ 2 ช่อง: ข้าวเต็มฝั่งซ้ายของกล่อง
     if (fill) { x = type === 2 ? (-W / 2 + T + (-.55)) / 2 : -W / 2 + T + .72; z = 0; }
-    if (mp && /อกไก่/.test(g.name)) { blob.visible = false; mp.then(sc => chickenSlices(grp, sc, drop)).catch(() => { blob.visible = true; }); }
-    else if (mp) mp.then(sc => { const m = sc.clone(true); if (fill) m.scale.set(1.06, 2.15, 1.06); else m.scale.setScalar(/ผักสลัด|สลัดรวม/.test(g.name) ? 1.2 : g.cat === 'ผัก' ? 1.05 : /ไข่/.test(g.name) ? 1.6 : .55); m.rotation.y = fill ? -grp.rotation.y : 0; if (!fill) m.rotation.y = 0;
-      m.userData.rice = true; cozify(m); grp.add(m);
-      if (/ไข่/.test(g.name)) { m.userData.isSlice = true; m.rotation.y = 0; m.position.x = -.44; const m2 = sc.clone(true); m2.scale.copy(m.scale); m2.position.x = .44; m2.userData.isSlice = true;  /* หยิบไข่ได้ทีละซีก */ m2.rotation.y = Math.PI + .3; cozify(m2); grp.add(m2); }  // ไข่ 1 ฟอง = ผ่าครึ่ง 2 ซีก
-      if (/ผักสลัด|สลัดรวม/.test(g.name)) [[-.34, .12, .8], [.32, -.1, 2.1], [.02, .26, 3.7], [-.1, -.28, 5.2]].forEach(([dx, dz, ry]) => { const c = sc.clone(true); c.scale.copy(m.scale).multiplyScalar(.85); c.position.set(dx, 0, dz); c.rotation.y = ry; cozify(c); grp.add(c); });  // ผักสลัด: กดทีเดียวได้ใบเยอะๆ
+    if (mp && SLICED.test(g.name)) { blob.visible = false; mp.then(sc => chickenSlices(grp, sc, drop)).catch(() => { blob.visible = true; }); }
+    else if (mp) mp.then(sc => { const m = sc.clone(true); if (fill) m.scale.set(1.06, 2.15, 1.06); else m.scale.setScalar(g.cat === 'ผัก' ? 1.05   : .55); m.rotation.y = fill ? -grp.rotation.y : 0; if (!fill) m.rotation.y = 0;
+      if (fill) m.userData.rice = true; cozify(m); grp.add(m);
       blob.visible = false; relayoutCarbs(); if (g.cat === 'คาร์บ') steam(grp, fill ? 1.3 : s); }).catch(() => {});
     else if (g.img) {
       const put = tex => { const p = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: .05, roughness: .8 }));
@@ -1045,8 +1061,10 @@ function piece(g, idx, drop){
     }
   }
   grp.rotation.y = rnd(n + 9) * Math.PI * 2; grp.userData = { name: g.name, ty: y, g };
-  const sl = !!(ingModel(g.name) && /อกไก่/.test(g.name));
-  if (sl) { grp.rotation.y = 0; grp.position.set(type === 2 ? .25 : x, 0, z - .02); root.add(grp); food.push(grp); return; }  // อกไก่: แต่ละชิ้นตกเองด้วยฟิสิกส์
+  const sl = !!(ingModel(g.name) && SLICED.test(g.name)), kk = food.filter(f => f.userData.name === g.name).length;
+  if (sl) { grp.rotation.y = 0; grp.userData.kk = kk;  // อกไก่/ไข่: แต่ละชิ้นตกเองด้วยฟิสิกส์
+    if (!/อกไก่/.test(g.name)) grp.position.set(0, 0, 0); else grp.position.set(type === 2 ? .25 : .35, 0, kk ? -.62 : .45);
+    root.add(grp); food.push(grp); return; }
   grp.position.set(x, drop ? 2.8 : y, z); root.add(grp); food.push(grp);
   // ข้าว/คาร์บ: ตกลงแบบนุ่ม มีแรงโน้มถ่วง แล้วยุบ-เด้งเหมือนก้อนนุ่มๆ · อย่างอื่น: เด้งปกติ
   if (drop) anims.push(g.cat === 'คาร์บ' ? { o: grp, t0: performance.now(), d: 1150, from: 2.8, to: y, k: 'soft' } : { o: grp, t0: performance.now(), d: 520, from: 2.8, to: y, k: 'drop' });
@@ -1075,25 +1093,39 @@ function grabSetup(el){
   el.addEventListener('pointerup', up, { capture: true }); el.addEventListener('pointercancel', up, { capture: true });
 }
 // ปล่อยแล้วตกลงตรงนั้นตามแรงโน้มถ่วง · ถ้าปล่อยนอกกล่อง กระเด็นกลับเข้ามาในกล่องเอง
+// ขอบเขตที่ของชิ้นนี้ขยับได้ คิดจากขนาดจริงของชิ้น จะได้ไม่โผล่ทะลุผนังด้านไหนเลย
+function boundsOf(o, side){
+  const b = new THREE.Box3().setFromObject(o, true), c = root.worldToLocal(o.parent.localToWorld(o.position.clone())), lo3 = root.worldToLocal(b.min.clone()), hi3 = root.worldToLocal(b.max.clone());
+  const X = 1.9, Z = 1.29; let x0 = -X, x1 = X; if (type === 2) { if (side < 0) x1 = -.62; else x0 = -.48; }
+  const fit = (a, b2, l, h) => { const lo = a + l, hi = b2 - h; return lo > hi ? [(lo + hi) / 2, (lo + hi) / 2] : [lo, hi]; };
+  return { x: fit(x0, x1, c.x - lo3.x, hi3.x - c.x), z: fit(-Z, Z, c.z - lo3.z, hi3.z - c.z), hx: (hi3.x - lo3.x) / 2, hz: (hi3.z - lo3.z) / 2, X, Z };
+}
+// บีบตำแหน่งให้อยู่ในกล่อง รวมมุมโค้งทั้งสี่มุม
+function clampIn(v, B){
+  v.x = Math.max(B.x[0], Math.min(B.x[1], v.x)); v.z = Math.max(B.z[0], Math.min(B.z[1], v.z));
+  const r = .5, sx = Math.sign(v.x), sz = Math.sign(v.z), sup = Math.sqrt((B.hx * B.hx + B.hz * B.hz) / 2), ov = (Math.abs(v.x) + Math.abs(v.z)) * .7071 + sup - ((B.X - r + B.Z - r) * .7071 + r);
+  if (ov > 0 && Math.abs(v.x) + B.hx * .7 > B.X - r && Math.abs(v.z) + B.hz * .7 > B.Z - r) { v.x -= sx * ov * .7071; v.z -= sz * ov * .7071; }
+  return v;
+}
+// ตอนวางลงแล้วชิ้นอาจเอียง ขนาดจริงเปลี่ยน เช็กกับผนังอีกรอบ
+function settle(o, rest){
+  const rx = o.rotation.x, rz = o.rotation.z; if (rest) { o.rotation.x = rest.pitch; o.rotation.z = rest.roll; } o.updateMatrixWorld(true);
+  const v = root.worldToLocal(o.parent.localToWorld(o.position.clone())), side = v.x < -.55 ? -1 : 1; clampIn(v, boundsOf(o, side)); const lp = o.parent.worldToLocal(root.localToWorld(v));
+  o.rotation.x = rx; o.rotation.z = rz; o.position.x = lp.x; o.position.z = lp.z; return lp;
+}
 function dropFree(o){
-  const P = o.parent, wp = P.localToWorld(o.position.clone()), rp = root.worldToLocal(wp.clone()), m = .32;
-  const cx = Math.max(-W / 2 + T + m, Math.min(W / 2 - T - m, rp.x)), cz = Math.max(-D / 2 + T + m, Math.min(D / 2 - T - m, rp.z));
-  let cx2 = cx;
-  if (type === 2) { const dv = -.55, gap = m * .9, home = o.userData.homeSide ?? (root.worldToLocal(P.localToWorld(o.userData.home0 || o.position.clone())).x < dv ? -1 : 1);
-    // ช่องกล่องแข็ง: ข้ามผนังกั้นไม่ได้ ของจะชนแล้วเด้งกลับมาอยู่ฝั่งเดิมของมัน
-    if (home < 0 && cx2 > dv - gap) cx2 = dv - gap; if (home > 0 && cx2 < dv + gap) cx2 = dv + gap; }
+  const P = o.parent, rp = root.worldToLocal(P.localToWorld(o.position.clone())), B = boundsOf(o, o.userData.homeSide ?? 1);
+  const cv = clampIn(rp.clone(), B), cx2 = cv.x, cz = cv.z;
   const out = Math.abs(cx2 - rp.x) > .02 || Math.abs(cz - rp.z) > .02, tg = P.worldToLocal(root.localToWorld(new THREE.Vector3(cx2, 0, cz)));
   o.rotation.z = 0; anims.push({ k: 'free', o, t0: performance.now(), p0: o.position.clone(), tx: tg.x, tz: tg.z, vy: out ? 2.4 : 0, slice: !!o.userData.isSlice });
 }
 function stepGrab(){ if (!grab) return; const o = grab.o, k = .25;
   if (grab.tx != null) { o.position.x += (grab.tx - o.position.x) * k; o.position.z += (grab.tz - o.position.z) * k;
     // ผนังรอบกล่องกับแผ่นกั้นแข็งทั้งหมด: ลากแล้วของชนผนังด้านใน ไม่ทะลุออกไปนอกกล่อง
-    const P = o.parent, rp = root.worldToLocal(P.localToWorld(o.position.clone())), mg = .3, x0 = rp.x, z0 = rp.z;
-    let lo = -W / 2 + T + mg, hi = W / 2 - T - mg;
-    if (type === 2) { const hs = o.userData.homeSide; if (hs < 0) hi = Math.min(hi, -.55 - .26); else lo = Math.max(lo, -.55 + .26); }
-    rp.x = Math.max(lo, Math.min(hi, rp.x)); rp.z = Math.max(-D / 2 + T + mg, Math.min(D / 2 - T - mg, rp.z));
+    const P = o.parent, rp = root.worldToLocal(P.localToWorld(o.position.clone())), x0 = rp.x, z0 = rp.z, B = grab.B = grab.B || boundsOf(o, o.userData.homeSide);
+    clampIn(rp, B);
     if (rp.x !== x0 || rp.z !== z0) { const lp = P.worldToLocal(root.localToWorld(rp)); o.position.x = lp.x; o.position.z = lp.z; } }
-  o.position.y += (grab.home.y + .7 - o.position.y) * .2; o.rotation.z = Math.sin(performance.now() / 160) * .05; }
+  o.position.y += (Math.min(grab.home.y + .45, Math.max(grab.home.y, .62)) - o.position.y) * .2; o.rotation.z = Math.sin(performance.now() / 160) * .05; }
 // คาร์บหลายอย่างในช่องเดียว: แบ่งช่องเป็นแถบวางข้างกัน · ใส่ซ้ำอย่างเดิม: กองเดิมพูนขึ้น (ไม่ซ้อนเป็นกองใหม่)
 function relayoutCarbs(bump){
   const cs = food.filter(f => f.userData.g.cat === 'คาร์บ'), names = [...new Set(cs.map(f => f.userData.name))], n = names.length; if (!n) return;
@@ -1110,23 +1142,34 @@ function landY(x, z, r){ const tg = [], busy = new Set(anims.map(a => a.o)); roo
   root.traverse(o => { delete o.userData._skip; }); return best; }
 // อกไก่หั่น 5 ชิ้น: กำหนดจุดปล่อยเรียงเป็นแถว แล้วให้แต่ละชิ้นตกเอง กระทบแล้วเอียงพาดทับของข้างล่าง
 const RC = new THREE.Raycaster(), DOWN = new THREE.Vector3(0, -1, 0), YAX = new THREE.Vector3(0, 1, 0);
-function landAt(w, grp){
+const BROC = /บรอกโคลี|บร็อคโคลี/, SLICED = /อกไก่|ไข่|บรอกโคลี|บร็อคโคลี|ผักสลัด|สลัดรวม|ผักกาด|กรีนโอ๊ค/, LEAF = /ผักสลัด|สลัดรวม|ผักกาด|กรีนโอ๊ค/;
+function landAt(w, grp){ const [lx, lz] = w.userData.ext || [.23, .54];
   const ex = new Set(); root.traverse(o => { if (o.userData.isSlice && (o.userData.air || o === w)) o.traverse(m => ex.add(m)); });
   const tg = []; root.traverse(o => { if (o.isMesh && !ex.has(o)) { let v = true, p = o; while (p) { if (!p.visible) { v = false; break; } p = p.parent; } if (v) tg.push(o); } });
   root.updateMatrixWorld(true);
-  const h = [[-.23, 0], [.23, 0], [0, -.54], [0, .54]].map(([px, pz]) => { const v = new THREE.Vector3(px, 0, pz).applyAxisAngle(YAX, w.rotation.y).add(w.position); grp.localToWorld(v); v.y = 3;
+  const h = [[-lx, 0], [lx, 0], [0, -lz], [0, lz]].map(([px, pz]) => { const v = new THREE.Vector3(px, 0, pz).applyAxisAngle(YAX, w.rotation.y).add(w.position); grp.localToWorld(v); { const q = root.worldToLocal(v.clone()); q.x = Math.max(-1.85, Math.min(1.85, q.x)); q.z = Math.max(-1.24, Math.min(1.24, q.z)); if (type === 2 && w.position.x + grp.position.x > -.55) q.x = Math.max(-.44, q.x); v.copy(root.localToWorld(q)); } v.y = 3;
     RC.set(v, DOWN); const hit = RC.intersectObjects(tg, false)[0]; return hit ? root.worldToLocal(hit.point.clone()).y : .05; });
   const cl = (a, m) => Math.max(-m, Math.min(m, a));
-  return { y: Math.max((h[0] + h[1]) / 2, (h[2] + h[3]) / 2) - .02, roll: cl(Math.atan2(h[1] - h[0], .46), .55), pitch: cl(Math.atan2(h[2] - h[3], 1.08), .4) };
+  const R0 = { y: Math.max((h[0] + h[1]) / 2, (h[2] + h[3]) / 2) - .02, roll: cl(Math.atan2(h[1] - h[0], lx * 2), .55), pitch: cl(Math.atan2(h[2] - h[3], lz * 2), .4) };
+  if (LEAF.test(grp.userData.name)) { R0.roll *= .7; R0.pitch *= .7;  // ใบผักวางทับด้านบนของอื่น ไม่เสียบทะลุ
+    for (let i = 0; i < 13; i++) { const q = i < 12 ? i / 12 * 6.283 : 0, k = i < 12 ? (i % 2 ? 1.05 : .6) : 0, px = Math.cos(q) * lx * k, pz = Math.sin(q) * lz * k, v = new THREE.Vector3(px, 0, pz).applyAxisAngle(YAX, w.rotation.y).add(w.position); grp.localToWorld(v); v.y = 3;
+      RC.set(v, DOWN); const hit = RC.intersectObjects(tg, false)[0]; if (hit) { const y = root.worldToLocal(hit.point.clone()).y; if (y < .8) R0.y = Math.max(R0.y, y - (Math.tan(R0.roll) * px - Math.tan(R0.pitch) * pz) - .05); } } }
+  if (BROC.test(grp.userData.name)) { R0.y = Math.min(R0.y, .36); R0.roll *= .5; R0.pitch *= .5; }  // วางบนใบผัก ใบยุบรับน้ำหนัก
+  return R0;
 }
+function leafOf(sc, i){ const ls = []; sc.traverse(o => { if (o.isMesh) ls.push(o); }); const src = ls[i % ls.length], m = new THREE.Mesh(src.geometry, leafOf.mat = leafOf.mat || new THREE.MeshStandardMaterial({ map: src.material.map, alphaTest: .5, roughness: .55, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: src.material.map, emissiveIntensity: .12 })), g = new THREE.Group(); g.add(m); return g; }
 function chickenSlices(grp, sc, drop){
-  if (!grp.parent) return; const N = 4, gap = .3, now = performance.now();
-  for (let i = 0; i < N; i++) {
-    const w = new THREE.Group(), m = sc.clone(true); m.rotation.y = Math.PI / 2; m.scale.setScalar(1.35); cozify(m); w.add(m);
-    w.userData.isSlice = true; w.position.set((i - (N - 1) / 2) * gap, 0, (rnd(i * 3.3 + 1) - .5) * .08); w.rotation.y = (rnd(i * 7.1 + 2) - .5) * .14; grp.add(w);
-    if (drop) { w.userData.air = true; w.position.y = 2.6; anims.push({ k: 'phys', o: w, grp, t0: now + i * 150, y0: 2.6 }); }
-    else { const r = landAt(w, grp); w.position.y = r.y; w.rotation.x = r.pitch; w.rotation.z = r.roll; }
-  }
+  if (!grp.parent) return; const now = performance.now(), egg = /ไข่/.test(grp.userData.name), leaf = LEAF.test(grp.userData.name), broc = BROC.test(grp.userData.name), kk = grp.userData.kk || 0;
+  // ไข่ 1 ฟอง = 2 ซีก วางเรียงฝั่งขวาของช่อง
+  // ผักสลัด 1 ที่ = ใบใหญ่ 5 ใบ ร่วงลงมาทีละใบ เหลื่อมกันไปทางด้านหลังช่อง
+  const at = broc ? [[-.1, -.85, .3], [.55, -.9, .1], [1.2, -.85, -.3], [.25, -.3, .25]].map(([x, z, r]) => [x + (kk ? .35 : 0), z + (kk ? .4 : 0), r + kk]) : leaf ? [[.05, -.72, 1.95], [1.4, -.72, 1.15], [.74, -.78, 1.6], [.3, -.36, 2.0], [1.12, -.34, 1.2]].map(([x, z, r]) => [x + (kk ? .06 : 0), z + (kk ? .25 : 0), r + kk * 1.1]) : egg ? (grp.userData.kk ? [[1.42, -.82, .2], [.5, -.88, -.3]] : [[1.42, .72, -.15], [1.42, -.06, .25]]) : [0, 1, 2, 3].map(i => [(i - 1.5) * .3, (rnd(i * 3.3 + 1) - .5) * .08, (rnd(i * 7.1 + 2) - .5) * .14]);
+  at.forEach(([x, z, ry], i) => {
+    // ขนาดอยู่ที่ตัวโมเดลข้างใน ส่วนกล่องนอก (w) เป็น 1 เสมอ แอนิเมชันจะได้ไม่ทำให้ของหด
+    const w = new THREE.Group(), m = leaf ? leafOf(sc, i + kk * 2) : sc.clone(true); if (broc) { m.traverse(q => { if (q.isMesh) { q.material.metalness = 0; q.material.roughness = .55; } }); m.rotation.set([-.55, -.3, -.6, -.75][i], i * 1.7, [.25, -.1, -.3, .15][i], 'XYZ'); m.position.y = [.1, .04, .1, .12][i]; } else if (leaf) { m.rotation.z = .2 + .06 * (i % 3); } else if (!egg && !leaf) m.rotation.y = Math.PI / 2; m.scale.setScalar(broc ? .8 - (i % 2) * .07 : leaf ? 1.04 + rnd(i * 2.9 + kk) * .12 : egg ? 1.6 : 1.35); cozify(m); w.add(m);
+    w.userData.isSlice = true; w.userData.ext = broc ? [.2, .2] : leaf ? [.42, .34] : egg ? [.3, .22] : [.23, .54]; w.position.set(x, 0, z); w.rotation.y = ry; grp.add(w);
+      settle(w); if (drop) { w.userData.air = true; w.position.y = 2.6; anims.push({ k: 'phys', o: w, grp, t0: now + i * (leaf ? 170 : 150), y0: 2.6, leaf, ry }); }
+    else { settle(w); const r = landAt(w, grp); settle(w, r); w.position.y = r.y; w.rotation.x = r.pitch; w.rotation.z = r.roll; }
+  });
 }
 // ไอร้อนลอยขึ้นจากข้าว (สไปรต์ควันจางๆ วนซ้ำ)
 let puffTex, steams = [];
@@ -1156,20 +1199,21 @@ function loop(){
       if (p >= 1) { a.o.scale.set(1, 1, 1); if (a.done) a.done(); } return p < 1; }
     if (a.k === 'lift') { const e = p * p * (3 - 2 * p); a.o.position.y = a.from + (a.to - a.from) * e; 
       a.o.traverse(m => { if (m.material) m.material.opacity = (m.userData.op0 ?? 1) * (1 - p); }); if (p >= 1 && a.done) a.done(); return p < 1; }
-    if (a.k === 'pawIn' || a.k === 'pawOut') { const t = (now - a.t0) / 1000, ez = q => q < 0 ? 0 : q > 1 ? 1 : 1 - Math.pow(1 - q, 3), P = a.paw;
-      const tip = (pos, off) => P.position.copy(pos).addScaledVector(a.dir, .45 + off);
-      if (a.k === 'pawIn') { const q = ez(t / .7); a.o.position.lerpVectors(a.from, a.to, q); a.o.rotation.z = Math.sin(t * 18) * .06 * (1 - q);
-        if (t < .7) tip(a.o.position, 0); else if (t < 1.05) { const w = Math.sin((t - .7) / .35 * Math.PI); tip(a.to, -.05 * w); P.position.y = .25 * w; a.o.scale.set(1 + .04 * w, 1 - .06 * w, 1 + .04 * w); }
-        else { a.o.scale.set(1, 1, 1); const r = ez((t - 1.05) / .6); P.position.copy(a.to).addScaledVector(a.dir, .45 + r * 3.4); P.position.y = 0; if (t > 1.7) { root.remove(P); return false; } }
-        P.position.y = Math.max(P.position.y, .22); return true; }
-      const qi = ez(t / .55); if (t < .55) { P.position.copy(a.at).addScaledVector(a.dir, .45 + (1 - qi) * 3.4); P.position.y = .22; return true; }
-      if (t < .85) { a.o.rotation.z = -.15 * Math.sin((t - .55) / .3 * Math.PI); P.position.copy(a.at).addScaledVector(a.dir, .45); P.position.y = .22; return true; }
-      const r = ez((t - .85) / .7); a.o.position.lerpVectors(a.at, a.away, r); P.position.copy(a.o.position).addScaledVector(a.dir, .45); P.position.y = .22;
-      if (t > 1.6) { root.remove(P); root.remove(a.o); return false; } return true; }
+    if (a.k === 'pawIn' || a.k === 'pawOut') { const t = (now - a.t0) / 1000, P = a.paw, sm = q => { q = Math.max(0, Math.min(1, q)); return q * q * (3 - 2 * q); };
+      const put = (base, dx, dy) => P.position.set(base.x + PAW_OFF.x + dx, PAW_OFF.y + dy, base.z + PAW_OFF.z);
+      if (a.k === 'pawIn') { const q = 1 - Math.pow(1 - Math.min(1, t / .9), 3); a.o.position.lerpVectors(a.from, a.to, q);
+        if (t < .95) { put(a.o.position, 0, 0); P.rotation.z = .16 + .02 * Math.sin(t * 12); return true; }
+        if (t < 1.65) { const u = (t - .95) / .7, w = Math.abs(Math.sin(u * Math.PI * 2)); put(a.to, .03 * w, .2 * w); P.rotation.z = .16 - .14 * w; const k = Math.max(0, .12 - w) * 3 * (1 - u); a.o.scale.set(1 + k * .2, 1 - k * .3, 1 + k * .2); return true; }  // ตบเบาๆ 2 ที
+        a.o.scale.set(1, 1, 1); const r = sm((t - 1.65) / .75); put(a.to, r * 4.8, Math.sin(r * Math.PI) * .25 + r * .1); P.rotation.z = .16 - .1 * Math.sin(r * Math.PI);
+        if (t > 2.4) { root.remove(P); return false; } return true; }
+      if (t < .7) { const r = 1 - sm(t / .7); put(a.at, r * 4.8, r * .3 + Math.sin(r * Math.PI) * .2); return true; }
+      if (t < .95) { const w = Math.sin((t - .7) / .25 * Math.PI); put(a.at, 0, 0); a.o.scale.set(1 + .04 * w, 1 - .07 * w, 1 + .04 * w); return true; }
+      const u = Math.min(1, (t - .95) / .85); a.o.scale.set(1, 1, 1); a.o.position.x = a.at.x + 4.9 * u * u; put(a.o.position, 0, 0);
+      if (t > 1.85) { root.remove(P); root.remove(a.o); return false; } return true; }
     if (a.k === 'free') { const o = a.o; if (!o.parent) return false; const t = (now - a.t0) / 1000;
       if (!a.land) { const e = 1 - Math.pow(1 - Math.min(1, t / .45), 3); o.position.x = a.p0.x + (a.tx - a.p0.x) * e; o.position.z = a.p0.z + (a.tz - a.p0.z) * e;
         const y = a.p0.y + a.vy * t - 7 * t * t, vy = a.vy - 14 * t;
-        if (!a.rest && e > .98) { if (a.slice) a.rest = landAt(o, o.parent); else { const rp = root.worldToLocal(o.parent.localToWorld(o.position.clone())); const ly = landY(rp.x, rp.z, .2); a.rest = { y: Math.max(.05, (ly == null ? .05 : ly) - .04) - (o.parent === root ? 0 : o.parent.position.y), roll: 0, pitch: 0 }; } }
+        if (!a.rest && e > .98) { if (a.slice) { a.rest = landAt(o, o.parent); const lp = settle(o, a.rest); a.tx = lp.x; a.tz = lp.z; } else { const rp = root.worldToLocal(o.parent.localToWorld(o.position.clone())); const ly = landY(rp.x, rp.z, .2); a.rest = { y: Math.max(.05, (ly == null ? .05 : ly) - .04) - (o.parent === root ? 0 : o.parent.position.y), roll: 0, pitch: 0 }; } }
         if (a.rest && vy < 0 && y <= a.rest.y) { a.land = now; o.position.y = a.rest.y; } else o.position.y = Math.max(y, a.rest ? a.rest.y : -1); return true; }
       const q = Math.min(1, (now - a.land) / 480), w = Math.exp(-6 * q) * Math.sin(q * 15), e = 1 - Math.pow(1 - q, 3);
       o.position.y = a.rest.y + Math.max(0, w) * .05; o.scale.set(1 + .05 * w, 1 - .12 * w, 1 + .05 * w);
@@ -1180,11 +1224,12 @@ function loop(){
       if (q >= 1) { a.o.position.copy(a.home); a.o.rotation.z = 0; return false; } return true; }
     if (a.k === 'phys') { const t = (now - a.t0) / 1000, o = a.o; if (t < 0) return true;
       if (!o.parent || !a.grp.parent) return false;
-      if (!a.land) { const y = a.y0 - 7 * t * t;
-        if (!a.rest && y < 1.3) a.rest = landAt(o, a.grp);
+      if (!a.land) { const y = a.y0 - (a.leaf ? 1.1 * t + 2.2 * t * t : 7 * t * t);  // ใบผักเบา ค่อยๆ ร่อนลง
+        if (a.leaf) { o.rotation.z = Math.sin(t * 7 + a.ry) * .32; o.rotation.x = Math.cos(t * 6 + a.ry) * .22; a.z0 = o.rotation.z; a.x0 = o.rotation.x; }
+        if (!a.rest && y < 1.3) { a.rest = landAt(o, a.grp); settle(o, a.rest); }
         if (a.rest && y <= a.rest.y) { a.land = now; o.userData.air = false; o.position.y = a.rest.y; } else o.position.y = y; return true; }
       const q = Math.min(1, (now - a.land) / 480), w = Math.exp(-6 * q) * Math.sin(q * 15), e = 1 - Math.pow(1 - q, 3);
-      o.position.y = a.rest.y + Math.max(0, w) * .05; o.rotation.x = a.rest.pitch * e; o.rotation.z = a.rest.roll * e; o.scale.set(1 + .05 * w, 1 - .12 * w, 1 + .05 * w);
+      o.position.y = a.rest.y + Math.max(0, w) * .05; o.rotation.x = (a.x0 || 0) * (1 - e) + a.rest.pitch * e; o.rotation.z = (a.z0 || 0) * (1 - e) + a.rest.roll * e; o.scale.set(1 + .05 * w, 1 - .12 * w, 1 + .05 * w);
       if (q >= 1) { o.scale.set(1, 1, 1); return false; } return true; }
     if (a.k === 'grains') { const t = now - a.t0, M = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), ps = new THREE.Vector3();
       a.mound.scale.y = a.sy * Math.max(0, 1 - t / (a.d * .8)); a.mound.position.y = 0;
@@ -1240,7 +1285,7 @@ window.Box3D = {
     // หมุนกล่องด้วยนิ้ว: กันไม่ให้ไลน์มองว่าเป็นการปัดลงเพื่อปิดหน้า
     if (!R.domElement._noPull) { R.domElement._noPull = true; R.domElement.addEventListener('touchmove', e => e.preventDefault(), { passive: false }); grabSetup(R.domElement); }
     food.forEach(f => root.remove(f)); food = []; anims = []; root.position.set(0, 0, 0); root.scale.setScalar(1); el.classList.remove('fly'); el.style.transform = ''; el.style.opacity = '';
-    makeTray(t);
+    makeTray(t); loadPaw().catch(() => {});
     el.querySelectorAll('.lbl').forEach(x => x.remove());
     (c.slots || []).forEach((s, i, a) => { const d = document.createElement('div'); d.className = 'lbl'; d.textContent = 'ช่อง' + (a.length > 1 ? (i ? 'ขวา' : 'ซ้าย') : '') + ': ' + s.label;
       d.style[i ? 'right' : 'left'] = '12px'; if (el.closest('.full3d')) d.textContent = a.length > 1 ? (i ? 'ช่องขวา' : 'ช่องซ้าย') : 'กล่องของคุณ'; el.appendChild(d); });
