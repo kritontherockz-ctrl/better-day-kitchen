@@ -975,13 +975,15 @@ function sizeOf(g){ return { 'คาร์บ': type === 2 ? 1.25 : 1.3, 'โป
 let pawTurn = 0;
 const PAWS = [{ fur: 0xf2b97a, band: 0xe39a55 }, { fur: 0xf8f3ea, band: 0xeee5d6 }, { fur: 0xb4aa9c, band: 0x8a8073 }];  // ส้ม · ขาว · ลายสลิด
 function makePaw(kind){
-  const P = PAWS[kind % 3], g = new THREE.Group(), fur = new THREE.MeshStandardMaterial({ color: P.fur, roughness: .9 }), cream = new THREE.MeshStandardMaterial({ color: 0xfbe8cc, roughness: .9 }), pink = new THREE.MeshStandardMaterial({ color: 0xf4a3a8, roughness: .6 });
-  const arm = new THREE.Mesh(new THREE.CapsuleGeometry(.17, 2.2, 6, 14), fur); arm.rotation.z = Math.PI / 2; arm.position.x = 1.3; g.add(arm);
-  if (kind % 3 === 2) { const bm = new THREE.MeshStandardMaterial({ color: P.band, roughness: .9 }); [.55, 1.05, 1.55, 2.05].forEach(x => { const b = new THREE.Mesh(new THREE.CylinderGeometry(.176, .176, .14, 18), bm); b.rotation.z = Math.PI / 2; b.position.x = x; g.add(b); }); }
-  const pad = new THREE.Mesh(new THREE.SphereGeometry(.27, 20, 14), cream); pad.scale.set(1.1, .8, 1.05); g.add(pad); g.scale.setScalar(1.2);
-  const bean = new THREE.Mesh(new THREE.SphereGeometry(.09, 12, 10), pink); bean.position.set(-.2, -.02, 0); bean.scale.set(.5, .8, 1.1); g.add(bean);
-  [-.13, 0, .13].forEach(z => { const t = new THREE.Mesh(new THREE.SphereGeometry(.048, 10, 8), pink); t.position.set(-.22, .1, z); t.scale.set(.5, .8, .8); g.add(t); });
-  cozify(g); return g;
+  // มือแมวน่ารัก: แขนอ้วนๆ สั้นๆ อุ้งมือกลมแบน นิ้วกลมๆ 4 นิ้ว ถั่วชมพูใต้อุ้ง
+  const P = PAWS[kind % 3], g = new THREE.Group(), fur = new THREE.MeshStandardMaterial({ color: P.fur, roughness: .95 }), pink = new THREE.MeshStandardMaterial({ color: 0xf4a3a8, roughness: .6 });
+  const arm = new THREE.Mesh(new THREE.CylinderGeometry(.24, .29, 2.6, 20), fur); arm.rotation.z = Math.PI / 2; arm.position.set(1.45, .02, 0); g.add(arm);
+  if (kind % 3 === 2) { const bm = new THREE.MeshStandardMaterial({ color: P.band, roughness: .95 }); [.75, 1.3, 1.85, 2.4].forEach(x => { const b = new THREE.Mesh(new THREE.CylinderGeometry(.262 + x * .012, .262 + x * .012, .16, 20), bm); b.rotation.z = Math.PI / 2; b.position.set(x, .02, 0); g.add(b); }); }
+  const palm = new THREE.Mesh(new THREE.SphereGeometry(.32, 24, 16), fur); palm.scale.set(1.05, .62, 1.12); g.add(palm);
+  [[-.24, -.17], [-.29, -.06], [-.29, .06], [-.24, .17]].forEach(([x, z]) => { const t = new THREE.Mesh(new THREE.SphereGeometry(.105, 16, 12), fur); t.position.set(x, .03, z); t.scale.set(1, .78, 1); g.add(t); });
+  const bean = new THREE.Mesh(new THREE.SphereGeometry(.12, 16, 12), pink); bean.position.set(-.05, -.15, 0); bean.scale.set(.9, .35, 1.1); g.add(bean);
+  [[-.25, -.15], [-.3, -.05], [-.3, .05], [-.25, .15]].forEach(([x, z]) => { const t = new THREE.Mesh(new THREE.SphereGeometry(.045, 10, 8), pink); t.position.set(x, -.06, z); t.scale.set(1, .5, 1); g.add(t); });
+  cozify(g); g.scale.setScalar(1.05); return g;
 }
 // กระปุกซอสพลาสติกใสแบบร้านอาหาร: ถ้วยใส ฝาโดมใส เห็นซอสข้างใน
 function makeBottle(g){
@@ -1001,12 +1003,12 @@ function sauceIn(g, drop){
   const grp = new THREE.Group(), i = food.filter(f => f.userData.sauce).length, tx = .9 + i * .6, tz = D / 2 + .42;  // วางบนผ้ารองหน้ากล่อง มุมขวา
   const bt = makeBottle(g); bt.scale.setScalar(1.15); grp.add(bt); grp.userData = { name: g.name, ty: 0, g, sauce: true }; grp.position.set(tx, 0, tz); root.add(grp); food.push(grp);
   if (!drop) return;
-  const turn = pawTurn++, side = turn % 3, from = side === 0 ? new THREE.Vector3(tx + 3.2, 0, tz) : side === 1 ? new THREE.Vector3(tx + .3, 0, tz + 3) : new THREE.Vector3(tx + 2.4, 0, tz + 2.2);
+  const turn = pawTurn++, side = 0, from = side === 0 ? new THREE.Vector3(tx + 3.2, 0, tz) : side === 1 ? new THREE.Vector3(tx + .3, 0, tz + 3) : new THREE.Vector3(tx + 2.4, 0, tz + 2.2);
   const paw = makePaw(turn), dir = new THREE.Vector3().subVectors(from, grp.position).normalize(); paw.rotation.y = Math.atan2(-dir.z, dir.x); root.add(paw);
   anims.push({ k: 'pawIn', o: grp, paw, from, to: grp.position.clone(), dir, t0: performance.now() });
 }
 function sauceOut(o){
-  const tz = o.position.z, tx = o.position.x, turn = pawTurn++, side = turn % 3, away = side === 0 ? new THREE.Vector3(tx + 3.2, 0, tz) : side === 1 ? new THREE.Vector3(tx + .3, 0, tz + 3) : new THREE.Vector3(tx + 2.4, 0, tz + 2.2);
+  const tz = o.position.z, tx = o.position.x, turn = pawTurn++, side = 0, away = side === 0 ? new THREE.Vector3(tx + 3.2, 0, tz) : side === 1 ? new THREE.Vector3(tx + .3, 0, tz + 3) : new THREE.Vector3(tx + 2.4, 0, tz + 2.2);
   const paw = makePaw(turn), dir = new THREE.Vector3().subVectors(away, o.position).normalize(); paw.rotation.y = Math.atan2(-dir.z, dir.x); root.add(paw);
   anims.push({ k: 'pawOut', o, paw, away, at: o.position.clone(), dir, t0: performance.now() });
 }
@@ -1085,8 +1087,12 @@ function dropFree(o){
 }
 function stepGrab(){ if (!grab) return; const o = grab.o, k = .25;
   if (grab.tx != null) { o.position.x += (grab.tx - o.position.x) * k; o.position.z += (grab.tz - o.position.z) * k;
-    if (type === 2) { const P = o.parent, rp = root.worldToLocal(P.localToWorld(o.position.clone())), hs = o.userData.homeSide, lim = -.55 + hs * .26;
-      if ((hs < 0 && rp.x > lim) || (hs > 0 && rp.x < lim)) { rp.x = lim; const lp = P.worldToLocal(root.localToWorld(rp)); o.position.x = lp.x; } } }
+    // ผนังรอบกล่องกับแผ่นกั้นแข็งทั้งหมด: ลากแล้วของชนผนังด้านใน ไม่ทะลุออกไปนอกกล่อง
+    const P = o.parent, rp = root.worldToLocal(P.localToWorld(o.position.clone())), mg = .3, x0 = rp.x, z0 = rp.z;
+    let lo = -W / 2 + T + mg, hi = W / 2 - T - mg;
+    if (type === 2) { const hs = o.userData.homeSide; if (hs < 0) hi = Math.min(hi, -.55 - .26); else lo = Math.max(lo, -.55 + .26); }
+    rp.x = Math.max(lo, Math.min(hi, rp.x)); rp.z = Math.max(-D / 2 + T + mg, Math.min(D / 2 - T - mg, rp.z));
+    if (rp.x !== x0 || rp.z !== z0) { const lp = P.worldToLocal(root.localToWorld(rp)); o.position.x = lp.x; o.position.z = lp.z; } }
   o.position.y += (grab.home.y + .7 - o.position.y) * .2; o.rotation.z = Math.sin(performance.now() / 160) * .05; }
 // คาร์บหลายอย่างในช่องเดียว: แบ่งช่องเป็นแถบวางข้างกัน · ใส่ซ้ำอย่างเดิม: กองเดิมพูนขึ้น (ไม่ซ้อนเป็นกองใหม่)
 function relayoutCarbs(bump){
