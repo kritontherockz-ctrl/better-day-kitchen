@@ -973,26 +973,6 @@ function slotBox(cat){
 function sizeOf(g){ return { 'คาร์บ': type === 2 ? 1.25 : 1.3, 'โปรตีน': 1.15, 'ผัก': .85, 'ซอส': .5, 'ท็อปปิ้ง': .45 }[g.cat] || .8; }
 // ซอส: ไม่หล่นลงกล่อง มือแมวดันขวดมาวางข้างกล่อง (สลับแขนซ้าย/ขวา/หลัง ทุกครั้ง) · เอาออกก็มือแมวมาหยิบกลับไป
 let pawTurn = 0;
-// มือแมวแบบของเล่น อ้วนกลม ผิวเรียบ มีอุ้งเนื้อ · ส้มลาย / ขาว / เทาลาย
-const PAWS = [{ a: 0xf4b26c, b: 0xd0702a, pad: 0xff9aa6, st: 1 }, { a: 0xffffff, b: 0xffffff, pad: 0xff8f9a, st: 0 }, { a: 0xb8ab99, b: 0x5b4d42, pad: 0xe9939c, st: 1 }], pawGeo = [];
-let pawP = null; const loadPaw = () => pawP = pawP || new Promise((ok, no) => GL.load('paw-toy.glb', g => { let m; g.scene.traverse(o => { if (o.isMesh) m = o; }); ok(m.geometry); }, undefined, no));
-function pawGeometry(src, kind){
-  if (pawGeo[kind]) return pawGeo[kind];
-  const P = PAWS[kind], g = src.clone(), p = g.attributes.position, mk = src.attributes.color, n = p.count, out = new Float32Array(n * 3), a = new THREE.Color(P.a), pk = new THREE.Color(P.pad), c = new THREE.Color();
-  for (let i = 0; i < n; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), ao = mk.getX(i), pad = mk.getY(i);
-    c.copy(a).multiplyScalar(.45 + .55 * Math.pow(ao, .8));if (pad > .5) c.copy(pk).multiplyScalar(ao); c.toArray(out, i * 3); }
-  g.setAttribute('color', new THREE.BufferAttribute(out, 3)); return pawGeo[kind] = g;
-}
-function makePaw(kind){
-  const g = new THREE.Group(); g.scale.setScalar(1.55); g.rotation.order = 'YXZ'; g.rotation.y = .42;
-  loadPaw().then(src => { const P = PAWS[kind % 3], mt = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6, metalness: 0, emissive: 0xdfe6ff, emissiveIntensity: kind % 3 === 1 ? .12 : 0 });
-    // ลายที่แขนวาดในเชเดอร์ ขอบลายจึงเรียบ (ไม่ทับอุ้งเนื้อด้านล่าง)
-    if (P.st) mt.onBeforeCompile = sh => { sh.uniforms.uB = { value: new THREE.Color(P.b) };
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBp = position;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vBp; uniform vec3 uB;').replace('#include <color_fragment>', '#include <color_fragment>\nfloat bend = 5. * vBp.z * vBp.z, wd = sin((vBp.x + bend * .35) * 21.), k = smoothstep(.3, .5, wd) * smoothstep(.16, .2, vBp.x) * smoothstep(.13, .19, vBp.y - max(0., vBp.x - .2) * .2); diffuseColor.rgb = mix(diffuseColor.rgb, uB, k);'); };
-    const m = new THREE.Mesh(pawGeometry(src, kind % 3), mt); m.castShadow = true; m.receiveShadow = true; g.add(m); }).catch(() => {});
-  return g;
-}
 // กระปุกซอสพลาสติกใสแบบร้านอาหาร: ถ้วยใส ฝาโดมใส เห็นซอสข้างใน
 function makeBottle(g){
   const b = new THREE.Group(), sc = /งา/.test(g.name) ? 0xd9a35a : 0xe8b04a;
@@ -1008,18 +988,16 @@ function makeBottle(g){
   lid.scale.y = .35; lid.position.y = .265; b.add(lid);
   b.traverse(m => { if (m.isMesh) { m.receiveShadow = true; m.castShadow = !m.material.transparent; } }); return b;
 }
-const PAW_OFF = new THREE.Vector3(.3, .7, 0);  // อุ้งมือวางบนฝากระปุก
 function sauceIn(g, drop){
   const grp = new THREE.Group(), i = food.filter(f => f.userData.sauce).length, tx = .95 - i * 1.4, tz = D / 2 + .8;  // วางบนผ้ารองหน้ากล่อง
   const bt = makeBottle(g); bt.scale.setScalar(2.3); grp.add(bt); grp.userData = { name: g.name, ty: 0, g, sauce: true }; grp.position.set(tx, 0, tz); root.add(grp); food.push(grp);
-  if (!drop) return; grp.position.x = tx + 4.6;
-  loadPaw().catch(() => {}).then(() => { if (!grp.parent) return; const paw = makePaw(pawTurn++); paw.position.set(tx + 4.6, .7, tz); root.add(paw);
-    anims.push({ k: 'pawIn', o: grp, paw, from: grp.position.clone(), to: new THREE.Vector3(tx, 0, tz), t0: performance.now() }); });
+  if (!drop) return; grp.position.x = tx + 3.2;
+  anims.push({ k: 'hop', o: grp, x0: tx + 3.2, x1: tx, n: 4, t0: performance.now() });
 }
+// เอาซอสออก: กระปุกเด้งดึ๋งๆ กลับออกไปทางขวาเอง
 function sauceOut(o){
-  anims = anims.filter(a => { if (a.o === o && a.paw) { root.remove(a.paw); return false; } return true; });
-  const paw = makePaw(pawTurn++); paw.rotation.z = .16; const at = o.position.clone(); paw.position.set(at.x + 4.6, .8, at.z); root.add(paw);
-  anims.push({ k: 'pawOut', o, paw, at, t0: performance.now() });
+  anims = anims.filter(a => a.o !== o); o.position.y = 0;
+  anims.push({ k: 'hop', o, x0: o.position.x, x1: o.position.x + 3.6, n: 3, out: true, t0: performance.now() });
 }
 function piece(g, idx, drop){
   if (g.cat === 'ซอส') return sauceIn(g, drop);
@@ -1191,19 +1169,17 @@ function loop(){
       if (p >= 1) { a.o.scale.set(1, 1, 1); if (a.done) a.done(); } return p < 1; }
     if (a.k === 'lift') { const e = p * p * (3 - 2 * p); a.o.position.y = a.from + (a.to - a.from) * e; 
       a.o.traverse(m => { if (m.material) m.material.opacity = (m.userData.op0 ?? 1) * (1 - p); }); if (p >= 1 && a.done) a.done(); return p < 1; }
-    if (a.k === 'pawIn' || a.k === 'pawOut') { const t = (now - a.t0) / 1000, P = a.paw, sm = q => { q = Math.max(0, Math.min(1, q)); return q * q * (3 - 2 * q); };
-      const put = (base, dx, dy) => P.position.set(base.x + PAW_OFF.x + dx, PAW_OFF.y + dy, base.z + PAW_OFF.z);
-      if (a.k === 'pawIn') { const q = 1 - Math.pow(1 - Math.min(1, t / .9), 3); a.o.position.lerpVectors(a.from, a.to, q);
-        if (t < .95) { put(a.o.position, 0, 0); P.rotation.z = .16 + .02 * Math.sin(t * 12); return true; }
-        if (t < 1.65) { const u = (t - .95) / .7, w = Math.abs(Math.sin(u * Math.PI * 2)); put(a.to, .03 * w, .2 * w); P.rotation.z = .16 - .14 * w; const k = Math.max(0, .12 - w) * 3 * (1 - u); a.o.scale.set(1 + k * .2, 1 - k * .3, 1 + k * .2); return true; }  // ตบเบาๆ 2 ที
-        // ยกมือขึ้น หงายอุ้งเนื้อให้ดู โบก 2 ที แล้วดึงกลับทางขวา
-        a.o.scale.set(1, 1, 1); const f = sm((t - 1.65) / .45), r = sm((t - 2.95) / .7), wv = t > 2.1 && t < 2.95 ? Math.sin((t - 2.1) / .85 * Math.PI * 4) : 0;
-        P.rotation.x = -2.3 * f; P.rotation.z = .16 - .43 * f; P.rotation.y = .42 - .1 * f + .16 * wv; put(a.to, .25 * f + r * 4.8, .75 * f);
-        if (t > 3.7) { root.remove(P); return false; } return true; }
-      if (t < .7) { const r = 1 - sm(t / .7); put(a.at, r * 4.8, r * .3 + Math.sin(r * Math.PI) * .2); return true; }
-      if (t < .95) { const w = Math.sin((t - .7) / .25 * Math.PI); put(a.at, 0, 0); a.o.scale.set(1 + .04 * w, 1 - .07 * w, 1 + .04 * w); return true; }
-      const u = Math.min(1, (t - .95) / .85); a.o.scale.set(1, 1, 1); a.o.position.x = a.at.x + 4.9 * u * u; put(a.o.position, 0, 0);
-      if (t > 1.85) { root.remove(P); root.remove(a.o); return false; } return true; }
+    // กระปุกซอสกระโดดเด้งเอง: ย่อ-ยืดตัวทุกครั้งที่แตะพื้น ลูกสุดท้ายเตี้ยลงแล้วสั่นนุ่มๆ จนนิ่ง
+    if (a.k === 'hop') { const T = .34, sq = .11, st = T + sq, t = (now - a.t0) / 1000, i = Math.floor(t / st), o = a.o;
+      if (!o.parent) return false;
+      const set = (y, r) => { o.position.y = y; o.scale.set(1 / Math.sqrt(r), r, 1 / Math.sqrt(r)); };
+      if (i < a.n) { const u = t - i * st, h = a.out ? .55 + .12 * i : .8 - .17 * i, at = q => a.x0 + (a.x1 - a.x0) * q / a.n;
+        if (u < sq) { o.position.x = at(i); o.rotation.z = 0; set(0, 1 - .24 * Math.sin(u / sq * Math.PI)); }
+        else { const q = (u - sq) / T; o.position.x = at(i + q); o.rotation.z = (a.out ? -1 : 1) * .13 * Math.sin(q * Math.PI * 2); set(4 * h * q * (1 - q), 1 + .13 * Math.abs(1 - 2 * q)); }
+        return true; }
+      if (a.out) { root.remove(o); return false; }
+      const v = t - a.n * st; o.position.x = a.x1; o.rotation.z = 0; set(0, 1 - .26 * Math.exp(-6 * v) * Math.sin(v * 17));
+      if (v > .8) { set(0, 1); return false; } return true; }
     if (a.k === 'free') { const o = a.o; if (!o.parent) return false; const t = (now - a.t0) / 1000;
       if (!a.land) { const e = 1 - Math.pow(1 - Math.min(1, t / .45), 3); o.position.x = a.p0.x + (a.tx - a.p0.x) * e; o.position.z = a.p0.z + (a.tz - a.p0.z) * e;
         const y = a.p0.y + a.vy * t - 7 * t * t, vy = a.vy - 14 * t;
@@ -1279,7 +1255,7 @@ window.Box3D = {
     // หมุนกล่องด้วยนิ้ว: กันไม่ให้ไลน์มองว่าเป็นการปัดลงเพื่อปิดหน้า
     if (!R.domElement._noPull) { R.domElement._noPull = true; R.domElement.addEventListener('touchmove', e => e.preventDefault(), { passive: false }); grabSetup(R.domElement); }
     food.forEach(f => root.remove(f)); food = []; anims = []; root.position.set(0, 0, 0); root.scale.setScalar(1); el.classList.remove('fly'); el.style.transform = ''; el.style.opacity = '';
-    makeTray(t); loadPaw().catch(() => {});
+    makeTray(t);
     el.querySelectorAll('.lbl').forEach(x => x.remove());
     (c.slots || []).forEach((s, i, a) => { const d = document.createElement('div'); d.className = 'lbl'; d.textContent = 'ช่อง' + (a.length > 1 ? (i ? 'ขวา' : 'ซ้าย') : '') + ': ' + s.label;
       d.style[i ? 'right' : 'left'] = '12px'; if (el.closest('.full3d')) d.textContent = a.length > 1 ? (i ? 'ช่องขวา' : 'ช่องซ้าย') : 'กล่องของคุณ'; el.appendChild(d); });
