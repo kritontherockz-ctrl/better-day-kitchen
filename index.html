@@ -863,7 +863,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 // โมเดลกล่องจาก Blender (box-1.glb / box-2.glb) มีจุด SLOT_<หมวด>_<ลำดับ> บอกตำแหน่งวางของ ถ้าโหลดไม่ได้จะใช้กล่องที่วาดด้วยโค้ดแทน
 // โมเดลวัตถุดิบ 3D จาก Blender (ชื่อวัตถุดิบตรงกับคำในนี้ → ใช้โมเดลแทนก้อนสี)
-const ING_GLB = [[/ไรซ์เบอร์รี่/, 'ing-riceberry.glb'], [/อกไก่/, 'ing-chicken.glb'], [/บร[อ็]?กโค/, 'ing-broc.glb'], [/ไข่/, 'ing-egg.glb'], [/ผักสลัด|สลัดรวม|ผักกาด|กรีนโอ๊ค/, 'ing-leaf.glb']], ingCache = {};
+const ING_GLB = [[/ไรซ์เบอร์รี่/, 'ing-riceberry.glb'], [/อกไก่/, 'ing-chicken.glb'], [/บร[อ็]?กโค/, 'ing-broc.glb'], [/ไข่/, 'ing-egg.glb'], [/แครอท|แครอต/, 'ing-carrot.glb'], [/ผักสลัด|สลัดรวม|ผักกาด|กรีนโอ๊ค/, 'ing-leaf.glb']], ingCache = {};
 function ingModel(name){ const m = ING_GLB.find(x => x[0].test(name)); if (!m) return null;
   return ingCache[m[1]] = ingCache[m[1]] || new Promise((ok, no) => GL.load(m[1], g => ok(g.scene), undefined, no)); }
 const GL = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/')), glbCache = {}, SLOTKEY = { 'คาร์บ': 'carb', 'โปรตีน': 'protein', 'ผัก': 'veg', 'ซอส': 'sauce', 'ท็อปปิ้ง': 'top' };
@@ -973,33 +973,24 @@ function slotBox(cat){
 function sizeOf(g){ return { 'คาร์บ': type === 2 ? 1.25 : 1.3, 'โปรตีน': 1.15, 'ผัก': .85, 'ซอส': .5, 'ท็อปปิ้ง': .45 }[g.cat] || .8; }
 // ซอส: ไม่หล่นลงกล่อง มือแมวดันขวดมาวางข้างกล่อง (สลับแขนซ้าย/ขวา/หลัง ทุกครั้ง) · เอาออกก็มือแมวมาหยิบกลับไป
 let pawTurn = 0;
-// มือแมวปั้นตามภาพ: ขนสั้นนุ่มทำด้วยเปลือกซ้อนหลายชั้น · ส้ม / ขาว / ลายสลิด
-const PAWS = [{ a: 0xf4bd84, b: 0xcf6f2c, tip: 0xfff0dc, st: .85 }, { a: 0xffffff, b: 0xffffff, tip: 0xffffff, st: 0 }, { a: 0xb3a58e, b: 0x3a3029, tip: 0xb9a88f, st: .95 }], pawGeo = [];
-let pawP = null; const loadPaw = () => pawP = pawP || new Promise((ok, no) => GL.load('paw.glb', g => { let m; g.scene.traverse(o => { if (o.isMesh) m = o; }); ok(m.geometry); }, undefined, no));
+// มือแมวแบบของเล่น อ้วนกลม ผิวเรียบ มีอุ้งเนื้อ · ส้มลาย / ขาว / เทาลาย
+const PAWS = [{ a: 0xf4b26c, b: 0xd0702a, pad: 0xff9aa6, st: 1 }, { a: 0xffffff, b: 0xffffff, pad: 0xff8f9a, st: 0 }, { a: 0xb8ab99, b: 0x5b4d42, pad: 0xe9939c, st: 1 }], pawGeo = [];
+let pawP = null; const loadPaw = () => pawP = pawP || new Promise((ok, no) => GL.load('paw-toy.glb', g => { let m; g.scene.traverse(o => { if (o.isMesh) m = o; }); ok(m.geometry); }, undefined, no));
 function pawGeometry(src, kind){
   if (pawGeo[kind]) return pawGeo[kind];
-  const P = PAWS[kind], g = new THREE.BufferGeometry(); g.setAttribute('position', src.attributes.position.clone()); g.setIndex(src.index); g.computeVertexNormals();
-  const p = g.attributes.position, mk = src.attributes.color, n = p.count, out = new Float32Array(n * 3), len = new Float32Array(n), a = new THREE.Color(P.a), b = new THREE.Color(P.b), t = new THREE.Color(P.tip), pk = new THREE.Color(0xf0929a), c = new THREE.Color();
-  for (let i = 0; i < n; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), ao = mk.getX(i), pink = mk.getY(i), cream = mk.getZ(i);
-    const w = Math.sin(x * 19 + Math.sin(z * 6 + x * 2) * 1.1 + Math.sin(y * 9) * .5), top = THREE.MathUtils.smoothstep(y - x * .27, .02, .3);
-    c.copy(a).lerp(b, P.st * THREE.MathUtils.smoothstep(w, .25, .8) * THREE.MathUtils.smoothstep(x, .0, .2) * (.35 + .65 * top));
-    c.lerp(t, cream * .85).multiplyScalar(.28 + .72 * Math.pow(ao, 1.5)).lerp(pk, pink); c.toArray(out, i * 3); len[i] = (1 - pink) * (.45 + .55 * THREE.MathUtils.smoothstep(x, -.1, .5)); }
-  g.setAttribute('color', new THREE.BufferAttribute(out, 3)); g.setAttribute('furLen', new THREE.BufferAttribute(len, 1)); return pawGeo[kind] = g;
-}
-const FUR_N = 14; let furMat = null;
-function furMaterial(){
-  if (furMat) return furMat; furMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, emissive: 0xdfe6ff, emissiveIntensity: .1 });
-  furMat.onBeforeCompile = sh => {
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float furLen; varying vec3 vBp; varying float vH; varying float vL;')
-      .replace('#include <begin_vertex>', `float h = (float(gl_InstanceID) + 1.) / ${FUR_N}.; vBp = position; vH = h; vL = furLen;\n vec3 transformed = position + (normal * h + vec3(-.75, -.2, 0.) * h * h) * .026 * furLen;`);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vBp; varying float vH; varying float vL;\nfloat hs(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }')
-      .replace('#include <color_fragment>', `#include <color_fragment>\n vec3 q = vBp * vec3(60., 95., 95.), id = floor(q); float r = hs(id); if (vL < .06 || vH > .25 + .75 * r || length(fract(q) - .5) > .74 * (1. - vH * .75)) discard; diffuseColor.rgb *= .8 + .3 * vH + .1 * (r - .5);`);
-  }; return furMat;
+  const P = PAWS[kind], g = src.clone(), p = g.attributes.position, mk = src.attributes.color, n = p.count, out = new Float32Array(n * 3), a = new THREE.Color(P.a), pk = new THREE.Color(P.pad), c = new THREE.Color();
+  for (let i = 0; i < n; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), ao = mk.getX(i), pad = mk.getY(i);
+    c.copy(a).multiplyScalar(.45 + .55 * Math.pow(ao, .8));if (pad > .5) c.copy(pk).multiplyScalar(ao); c.toArray(out, i * 3); }
+  g.setAttribute('color', new THREE.BufferAttribute(out, 3)); return pawGeo[kind] = g;
 }
 function makePaw(kind){
-  const g = new THREE.Group(); g.scale.setScalar(1.6); g.rotation.order = 'YXZ'; g.rotation.y = .42;
-  loadPaw().then(src => { const geo = pawGeometry(src, kind % 3), base = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 })); base.castShadow = true; g.add(base);
-    const fur = new THREE.InstancedMesh(geo, furMaterial(), FUR_N), I = new THREE.Matrix4(); for (let i = 0; i < FUR_N; i++) fur.setMatrixAt(i, I); fur.frustumCulled = false; fur.receiveShadow = true; g.add(fur); }).catch(() => {});
+  const g = new THREE.Group(); g.scale.setScalar(1.55); g.rotation.order = 'YXZ'; g.rotation.y = .42;
+  loadPaw().then(src => { const P = PAWS[kind % 3], mt = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6, metalness: 0, emissive: 0xdfe6ff, emissiveIntensity: kind % 3 === 1 ? .12 : 0 });
+    // ลายที่แขนวาดในเชเดอร์ ขอบลายจึงเรียบ (ไม่ทับอุ้งเนื้อด้านล่าง)
+    if (P.st) mt.onBeforeCompile = sh => { sh.uniforms.uB = { value: new THREE.Color(P.b) };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBp = position;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vBp; uniform vec3 uB;').replace('#include <color_fragment>', '#include <color_fragment>\nfloat bend = 5. * vBp.z * vBp.z, wd = sin((vBp.x + bend * .35) * 21.), k = smoothstep(.3, .5, wd) * smoothstep(.16, .2, vBp.x) * smoothstep(.13, .19, vBp.y - max(0., vBp.x - .2) * .2); diffuseColor.rgb = mix(diffuseColor.rgb, uB, k);'); };
+    const m = new THREE.Mesh(pawGeometry(src, kind % 3), mt); m.castShadow = true; m.receiveShadow = true; g.add(m); }).catch(() => {});
   return g;
 }
 // กระปุกซอสพลาสติกใสแบบร้านอาหาร: ถ้วยใส ฝาโดมใส เห็นซอสข้างใน
@@ -1142,7 +1133,7 @@ function landY(x, z, r){ const tg = [], busy = new Set(anims.map(a => a.o)); roo
   root.traverse(o => { delete o.userData._skip; }); return best; }
 // อกไก่หั่น 5 ชิ้น: กำหนดจุดปล่อยเรียงเป็นแถว แล้วให้แต่ละชิ้นตกเอง กระทบแล้วเอียงพาดทับของข้างล่าง
 const RC = new THREE.Raycaster(), DOWN = new THREE.Vector3(0, -1, 0), YAX = new THREE.Vector3(0, 1, 0);
-const BROC = /บรอกโคลี|บร็อคโคลี/, SLICED = /อกไก่|ไข่|บรอกโคลี|บร็อคโคลี|ผักสลัด|สลัดรวม|ผักกาด|กรีนโอ๊ค/, LEAF = /ผักสลัด|สลัดรวม|ผักกาด|กรีนโอ๊ค/;
+const CARR = /แครอท|แครอต/, BROC = /บรอกโคลี|บร็อคโคลี/, SLICED = /อกไก่|ไข่|แครอท|แครอต|บรอกโคลี|บร็อคโคลี|ผักสลัด|สลัดรวม|ผักกาด|กรีนโอ๊ค/, LEAF = /ผักสลัด|สลัดรวม|ผักกาด|กรีนโอ๊ค/;
 function landAt(w, grp){ const [lx, lz] = w.userData.ext || [.23, .54];
   const ex = new Set(); root.traverse(o => { if (o.userData.isSlice && (o.userData.air || o === w)) o.traverse(m => ex.add(m)); });
   const tg = []; root.traverse(o => { if (o.isMesh && !ex.has(o)) { let v = true, p = o; while (p) { if (!p.visible) { v = false; break; } p = p.parent; } if (v) tg.push(o); } });
@@ -1151,7 +1142,7 @@ function landAt(w, grp){ const [lx, lz] = w.userData.ext || [.23, .54];
     RC.set(v, DOWN); const hit = RC.intersectObjects(tg, false)[0]; return hit ? root.worldToLocal(hit.point.clone()).y : .05; });
   const cl = (a, m) => Math.max(-m, Math.min(m, a));
   const R0 = { y: Math.max((h[0] + h[1]) / 2, (h[2] + h[3]) / 2) - .02, roll: cl(Math.atan2(h[1] - h[0], lx * 2), .55), pitch: cl(Math.atan2(h[2] - h[3], lz * 2), .4) };
-  if (LEAF.test(grp.userData.name)) { R0.roll *= .7; R0.pitch *= .7;  // ใบผักวางทับด้านบนของอื่น ไม่เสียบทะลุ
+  if (LEAF.test(grp.userData.name) || CARR.test(grp.userData.name)) { R0.roll *= .7; R0.pitch *= .7;  // ใบผักวางทับด้านบนของอื่น ไม่เสียบทะลุ
     for (let i = 0; i < 13; i++) { const q = i < 12 ? i / 12 * 6.283 : 0, k = i < 12 ? (i % 2 ? 1.05 : .6) : 0, px = Math.cos(q) * lx * k, pz = Math.sin(q) * lz * k, v = new THREE.Vector3(px, 0, pz).applyAxisAngle(YAX, w.rotation.y).add(w.position); grp.localToWorld(v); v.y = 3;
       RC.set(v, DOWN); const hit = RC.intersectObjects(tg, false)[0]; if (hit) { const y = root.worldToLocal(hit.point.clone()).y; if (y < .8) R0.y = Math.max(R0.y, y - (Math.tan(R0.roll) * px - Math.tan(R0.pitch) * pz) - .05); } } }
   if (BROC.test(grp.userData.name)) { R0.y = Math.min(R0.y, .36); R0.roll *= .5; R0.pitch *= .5; }  // วางบนใบผัก ใบยุบรับน้ำหนัก
@@ -1159,14 +1150,15 @@ function landAt(w, grp){ const [lx, lz] = w.userData.ext || [.23, .54];
 }
 function leafOf(sc, i){ const ls = []; sc.traverse(o => { if (o.isMesh) ls.push(o); }); const src = ls[i % ls.length], m = new THREE.Mesh(src.geometry, leafOf.mat = leafOf.mat || new THREE.MeshStandardMaterial({ map: src.material.map, alphaTest: .5, roughness: .55, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: src.material.map, emissiveIntensity: .12 })), g = new THREE.Group(); g.add(m); return g; }
 function chickenSlices(grp, sc, drop){
-  if (!grp.parent) return; const now = performance.now(), egg = /ไข่/.test(grp.userData.name), leaf = LEAF.test(grp.userData.name), broc = BROC.test(grp.userData.name), kk = grp.userData.kk || 0;
+  if (!grp.parent) return; const now = performance.now(), egg = /ไข่/.test(grp.userData.name), leaf = LEAF.test(grp.userData.name), broc = BROC.test(grp.userData.name), carr = CARR.test(grp.userData.name), kk = grp.userData.kk || 0;
   // ไข่ 1 ฟอง = 2 ซีก วางเรียงฝั่งขวาของช่อง
   // ผักสลัด 1 ที่ = ใบใหญ่ 5 ใบ ร่วงลงมาทีละใบ เหลื่อมกันไปทางด้านหลังช่อง
-  const at = broc ? [[-.1, -.85, .3], [.55, -.9, .1], [1.2, -.85, -.3], [.25, -.3, .25]].map(([x, z, r]) => [x + (kk ? .35 : 0), z + (kk ? .4 : 0), r + kk]) : leaf ? [[.05, -.72, 1.95], [1.4, -.72, 1.15], [.74, -.78, 1.6], [.3, -.36, 2.0], [1.12, -.34, 1.2]].map(([x, z, r]) => [x + (kk ? .06 : 0), z + (kk ? .25 : 0), r + kk * 1.1]) : egg ? (grp.userData.kk ? [[1.42, -.82, .2], [.5, -.88, -.3]] : [[1.42, .72, -.15], [1.42, -.06, .25]]) : [0, 1, 2, 3].map(i => [(i - 1.5) * .3, (rnd(i * 3.3 + 1) - .5) * .08, (rnd(i * 7.1 + 2) - .5) * .14]);
+  // แครอท 1 ที่ = 5 แว่น เรียงเหลื่อมกันเป็นแถว
+  const at = carr ? [[.36, -.42, 0], [.6, -.46, 1], [.84, -.48, 2], [1.08, -.52, 3], [1.32, -.58, 4]].map(([x, z, r]) => [x - (kk ? .2 : 0), z - (kk ? .5 : 0), r + kk]) : broc ? [[-.1, -.85, .3], [.55, -.9, .1], [1.2, -.85, -.3], [.25, -.3, .25]].map(([x, z, r]) => [x + (kk ? .35 : 0), z + (kk ? .4 : 0), r + kk]) : leaf ? [[.05, -.72, 1.95], [1.4, -.72, 1.15], [.74, -.78, 1.6], [.3, -.36, 2.0], [1.12, -.34, 1.2]].map(([x, z, r]) => [x + (kk ? .06 : 0), z + (kk ? .25 : 0), r + kk * 1.1]) : egg ? (grp.userData.kk ? [[1.42, -.82, .2], [.5, -.88, -.3]] : [[1.42, .72, -.15], [1.42, -.06, .25]]) : [0, 1, 2, 3].map(i => [(i - 1.5) * .3, (rnd(i * 3.3 + 1) - .5) * .08, (rnd(i * 7.1 + 2) - .5) * .14]);
   at.forEach(([x, z, ry], i) => {
     // ขนาดอยู่ที่ตัวโมเดลข้างใน ส่วนกล่องนอก (w) เป็น 1 เสมอ แอนิเมชันจะได้ไม่ทำให้ของหด
-    const w = new THREE.Group(), m = leaf ? leafOf(sc, i + kk * 2) : sc.clone(true); if (broc) { m.traverse(q => { if (q.isMesh) { q.material.metalness = 0; q.material.roughness = .55; } }); m.rotation.set([-.55, -.3, -.6, -.75][i], i * 1.7, [.25, -.1, -.3, .15][i], 'XYZ'); m.position.y = [.1, .04, .1, .12][i]; } else if (leaf) { m.rotation.z = .2 + .06 * (i % 3); } else if (!egg && !leaf) m.rotation.y = Math.PI / 2; m.scale.setScalar(broc ? .8 - (i % 2) * .07 : leaf ? 1.04 + rnd(i * 2.9 + kk) * .12 : egg ? 1.6 : 1.35); cozify(m); w.add(m);
-    w.userData.isSlice = true; w.userData.ext = broc ? [.2, .2] : leaf ? [.42, .34] : egg ? [.3, .22] : [.23, .54]; w.position.set(x, 0, z); w.rotation.y = ry; grp.add(w);
+    const w = new THREE.Group(), m = leaf ? leafOf(sc, i + kk * 2) : sc.clone(true); if (carr) { m.traverse(q => { if (q.isMesh) { q.material.metalness = 0; q.material.roughness = .5; } }); m.position.y = .07; } else if (broc) { m.traverse(q => { if (q.isMesh) { q.material.metalness = 0; q.material.roughness = .55; } }); m.rotation.set([-.55, -.3, -.6, -.75][i], i * 1.7, [.25, -.1, -.3, .15][i], 'XYZ'); m.position.y = [.1, .04, .1, .12][i]; } else if (leaf) { m.rotation.z = .2 + .06 * (i % 3); } else if (!egg && !leaf) m.rotation.y = Math.PI / 2; m.scale.setScalar(carr ? 1.12 + rnd(i * 3.7 + kk) * .1 : broc ? .8 - (i % 2) * .07 : leaf ? 1.04 + rnd(i * 2.9 + kk) * .12 : egg ? 1.6 : 1.35); cozify(m); w.add(m);
+    w.userData.isSlice = true; w.userData.ext = carr ? [.2, .2] : broc ? [.2, .2] : leaf ? [.42, .34] : egg ? [.3, .22] : [.23, .54]; w.position.set(x, 0, z); w.rotation.y = ry; grp.add(w);
       settle(w); if (drop) { w.userData.air = true; w.position.y = 2.6; anims.push({ k: 'phys', o: w, grp, t0: now + i * (leaf ? 170 : 150), y0: 2.6, leaf, ry }); }
     else { settle(w); const r = landAt(w, grp); settle(w, r); w.position.y = r.y; w.rotation.x = r.pitch; w.rotation.z = r.roll; }
   });
@@ -1204,8 +1196,10 @@ function loop(){
       if (a.k === 'pawIn') { const q = 1 - Math.pow(1 - Math.min(1, t / .9), 3); a.o.position.lerpVectors(a.from, a.to, q);
         if (t < .95) { put(a.o.position, 0, 0); P.rotation.z = .16 + .02 * Math.sin(t * 12); return true; }
         if (t < 1.65) { const u = (t - .95) / .7, w = Math.abs(Math.sin(u * Math.PI * 2)); put(a.to, .03 * w, .2 * w); P.rotation.z = .16 - .14 * w; const k = Math.max(0, .12 - w) * 3 * (1 - u); a.o.scale.set(1 + k * .2, 1 - k * .3, 1 + k * .2); return true; }  // ตบเบาๆ 2 ที
-        a.o.scale.set(1, 1, 1); const r = sm((t - 1.65) / .75); put(a.to, r * 4.8, Math.sin(r * Math.PI) * .25 + r * .1); P.rotation.z = .16 - .1 * Math.sin(r * Math.PI);
-        if (t > 2.4) { root.remove(P); return false; } return true; }
+        // ยกมือขึ้น หงายอุ้งเนื้อให้ดู โบก 2 ที แล้วดึงกลับทางขวา
+        a.o.scale.set(1, 1, 1); const f = sm((t - 1.65) / .45), r = sm((t - 2.95) / .7), wv = t > 2.1 && t < 2.95 ? Math.sin((t - 2.1) / .85 * Math.PI * 4) : 0;
+        P.rotation.x = -2.3 * f; P.rotation.z = .16 - .43 * f; P.rotation.y = .42 - .1 * f + .16 * wv; put(a.to, .25 * f + r * 4.8, .75 * f);
+        if (t > 3.7) { root.remove(P); return false; } return true; }
       if (t < .7) { const r = 1 - sm(t / .7); put(a.at, r * 4.8, r * .3 + Math.sin(r * Math.PI) * .2); return true; }
       if (t < .95) { const w = Math.sin((t - .7) / .25 * Math.PI); put(a.at, 0, 0); a.o.scale.set(1 + .04 * w, 1 - .07 * w, 1 + .04 * w); return true; }
       const u = Math.min(1, (t - .95) / .85); a.o.scale.set(1, 1, 1); a.o.position.x = a.at.x + 4.9 * u * u; put(a.o.position, 0, 0);
