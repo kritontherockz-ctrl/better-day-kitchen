@@ -193,6 +193,14 @@ body.b3d nav{bottom:calc(10px + env(safe-area-inset-bottom));width:calc(100% - 2
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tot div{display:flex;justify-content:space-between;padding:3px 0;font-size:14px}.tot .g{font-size:18px;font-weight:700;border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
 .err{color:var(--red);font-size:13px;margin-top:6px}
+/* cutlery */
+.cutc{display:flex;align-items:center;gap:12px;width:calc(100% - 28px);text-align:left;color:var(--ink);cursor:pointer;transition:background .3s,border-color .3s}
+.cutc .ic{width:44px;height:44px;border-radius:14px;background:#f1ebdc;color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none;transition:background .3s,color .3s}
+.cutc .t{flex:1;min-width:0}.cutc b{display:block;font-size:15px}.cutc small{display:block;color:var(--muted);font-size:13px;margin-top:1px}
+.cutc .sw{position:relative;width:50px;height:30px;border-radius:15px;background:#d6cfbd;flex:none;transition:background .3s}
+.cutc .sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.cutc.on .ic{background:var(--olive-l);color:var(--olive)}.cutc.on .sw{background:var(--olive)}.cutc.on .sw i{transform:translateX(20px)}
+.cutc.fl{animation:cutf .7s}@keyframes cutf{30%{background:var(--olive-l)}}
 /* pay */
 .qrbox{display:flex;gap:12px;align-items:center}
 #qr{width:140px;height:140px;background:#fff;border-radius:10px;padding:6px;border:1px solid var(--line);flex:0 0 140px}#qr img,#qr canvas{width:100%;height:100%}
@@ -627,6 +635,7 @@ function cart(){
       '<label>หมายเหตุการส่ง</label><input id="snote" placeholder="เช่น ฝากป้อม รปภ. โทรก่อนส่ง" value="' + esc(P.shipNote || '') + '" oninput="S.prof.shipNote=this.value;save()">'
       : '<p style="font-size:14px;color:#6b6858;margin:10px 0 0"><i class="ti ti-map-pin"></i> รับที่ร้าน Better Day Kitchen เสาธงหิน · ' +
         (SHOP.settings.lat ? '<a target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + SHOP.settings.lat + ',' + SHOP.settings.lng + '">ดูแผนที่</a>' : '') + '</p>') + '</div>' +
+    '<button type="button" role="switch" class="card cutc' + (wantCut() ? ' on' : '') + '" id="cutc" aria-checked="' + wantCut() + '" onclick="tgCut(this)"><span class="ic"><i class="ti ti-tools-kitchen-2"></i></span><span class="t"><b>รับช้อนส้อม</b><small>' + cutTxt() + '</small></span><span class="sw"><i></i></span></button>' +
     '<div class="card"><h4><i class="ti ti-user"></i>ข้อมูลผู้รับ</h4><div class="row2"><div><label>ชื่อ</label><input id="nm" value="' + esc(P.name || '') + '" oninput="S.prof.name=this.value;save()"></div>' +
     '<div><label>เบอร์โทร</label><input id="ph" inputmode="tel" value="' + esc(P.phone || '') + '" oninput="S.prof.phone=this.value;save()"></div></div></div>' +
     '<div class="card tot" id="tot"></div><div id="cerr" class="err" style="margin:0 14px"></div>' +
@@ -635,6 +644,13 @@ function cart(){
   drawTot();
 }
 function boxQty(i, d){ const b = S.cart.boxes[i]; b.qty += d; if (b.qty <= 0) S.cart.boxes.splice(i, 1); save(); cart(); drawNav('cart'); }
+// ช้อนส้อม: จำค่าที่เลือกไว้ในเครื่อง ค่าเริ่มต้น = รับ
+const wantCut = () => S.prof.cutlery !== false, cutTxt = () => wantCut() ? 'ใส่ให้ 1 ชุดต่อกล่อง' : 'ไม่ใส่ ช่วยลดขยะ ขอบคุณครับ';
+function tgCut(b){
+  S.prof.cutlery = !wantCut(); save(); const on = wantCut();
+  b.classList.toggle('on', on); b.setAttribute('aria-checked', on); b.querySelector('small').textContent = cutTxt();
+  b.classList.remove('fl'); void b.offsetWidth; b.classList.add('fl'); if (navigator.vibrate) navigator.vibrate(8);
+}
 function setDeliv(d){ S.deliv = d; save(); cart(); }
 function drawTot(){
   const t = cartTotals();
@@ -703,7 +719,7 @@ function pay(){
       '<button class="locbtn" onclick="saveQR()"><i class="ti ti-download"></i>บันทึกรูป QR</button><p style="font-size:12px;color:var(--muted);margin:8px 0 0">บันทึกรูป QR (หรือกดค้างที่ QR) แล้วเปิดแอปธนาคาร เลือกสแกนจากรูป ยอดเงินจะขึ้นอัตโนมัติ</p>'
       : '<p class="err">ร้านยังไม่ได้ตั้งค่าพร้อมเพย์ กรุณาติดต่อร้าน</p>') + '</div>' +
     '<div class="card"><h4><i class="ti ti-receipt"></i>แนบสลิปโอนเงิน</h4><label class="upl" id="upl"><input type="file" accept="image/*" style="display:none" onchange="pickSlip(this.files[0])"><i class="ti ti-upload" style="font-size:26px"></i><br>แตะเพื่ออัปโหลดสลิป</label></div>' +
-    '<div class="card tot"><div><span>รอบส่ง</span><span>' + esc(S.round) + '</span></div><div><span>วิธีรับ</span><span>' + (S.deliv === 'home' ? 'ส่งถึงบ้าน' + (t.km != null ? ' (' + t.km.toFixed(1) + ' กม.)' : '') : 'รับเองที่ร้าน') + '</span></div>' +
+    '<div class="card tot"><div><span>รอบส่ง</span><span>' + esc(S.round) + '</span></div><div><span>วิธีรับ</span><span>' + (S.deliv === 'home' ? 'ส่งถึงบ้าน' + (t.km != null ? ' (' + t.km.toFixed(1) + ' กม.)' : '') : 'รับเองที่ร้าน') + '</span></div><div><span>ช้อนส้อม</span><span>' + (wantCut() ? 'รับ' : 'ไม่รับ') + '</span></div>' +
     '<div><span>ค่าอาหาร</span><span>' + baht(t.food) + '</span></div><div><span>ค่าส่ง</span><span>' + (S.deliv === 'pickup' ? 'ไม่มี (รับเอง)' : t.ship ? baht(t.ship) : 'ฟรี') + '</span></div><div class="g"><span>ยอดโอน</span><span>' + baht(t.total) + ' บาท</span></div></div>' +
     '<div id="perr" class="err" style="margin:0 14px"></div><button class="bigbtn" id="sendBtn" disabled onclick="sendOrder(this)"><i class="ti ti-send"></i>ส่งสลิปและยืนยันออร์เดอร์</button></div>';
   if (st.promptpay && window.qrcode) $('qr').innerHTML = '<img src="' + qrCanvas(false).toDataURL('image/png') + '" alt="QR พร้อมเพย์" style="width:100%;display:block;-webkit-touch-callout:default">';
@@ -754,7 +770,7 @@ async function sendOrder(btn){
   btn.disabled = true; btn.innerHTML = '<span class="spin" style="width:18px;height:18px;border-width:2px;border-top-color:#fff"></span> กำลังส่งออร์เดอร์...';
   const P = S.prof;
   const order = { name: P.name, phone: P.phone, delivery: S.deliv, lat: P.lat, lng: P.lng, address: P.address, shipNote: P.shipNote, round: S.round,
-    items: Object.keys(S.cart.items).map(k => ({ menu: k, qty: S.cart.items[k] })), boxes: S.cart.boxes, slip: S.slip };
+    items: Object.keys(S.cart.items).map(k => ({ menu: k, qty: S.cart.items[k] })), boxes: S.cart.boxes, slip: S.slip, cutlery: wantCut() };
   try {
     const r = await api('order', { order });
     const snap = { id: r.id, round: r.round, total: r.total, date: new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }), cart: JSON.parse(JSON.stringify(S.cart)), n: cartCount() };
