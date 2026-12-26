@@ -62,7 +62,7 @@ h3.sec a{font-size:13px;color:var(--olive);font-weight:400;text-decoration:none}
 .stp{display:flex;align-items:center;gap:6px}.stp button{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--olive);font-size:16px;display:flex;align-items:center;justify-content:center}
 .stp button.p{background:var(--olive);color:#fff;border-color:var(--olive)}.stp span{min-width:18px;text-align:center;font-weight:700}
 .tagp{position:absolute;top:8px;left:8px;background:rgba(255,255,255,.92);color:var(--olive);border-radius:10px;padding:1px 8px;font-size:11px;font-weight:700}
-.cbar{position:fixed;left:50%;transform:translateX(-50%);bottom:78px;width:calc(100% - 28px);max-width:452px;background:var(--olive);color:#fff;border-radius:16px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;z-index:25;box-shadow:0 8px 20px rgba(40,50,20,.3);border:0;font-size:15px;animation:cbin .28s ease}
+.cbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom));width:calc(100% - 28px);max-width:452px;background:var(--olive);color:#fff;border-radius:16px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;z-index:25;box-shadow:0 8px 20px rgba(40,50,20,.3);border:0;font-size:15px;animation:cbin .28s ease}
 @keyframes cbin{from{transform:translate(-50%,24px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
 .noanim .screen{animation:none}
 .cbar.still{animation:none}
@@ -88,10 +88,14 @@ nav button .bd{position:absolute;top:4px;left:56%;background:var(--olive);color:
 /* เลือกรส */
 .flb{display:flex;align-items:center;width:100%;text-align:left;font-family:inherit;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:8px;color:var(--ink)}.flb span{flex:1}.flb b{display:block;font-size:16px}.flb small{color:var(--muted);font-size:13px}.flb i{color:var(--olive);font-size:20px}.flb.on{border-color:var(--olive);background:#f0f4e4}
 .flc{display:inline-block;margin-top:3px;background:var(--olive);color:#fff;border-radius:9px;padding:1px 8px;font-size:11.5px;font-weight:700}.flc.no{background:#eaf0da;color:var(--olive)}
+/* อกไก่แต่ละรส: การ์ดของตัวเอง สีไม่เหมือนกัน */
+.full3d .ic.fv{align-items:center;border-color:var(--fb);background:linear-gradient(135deg,var(--fa),rgba(255,252,245,.75))}.full3d .ic.fv.on{border-color:var(--olive);background:linear-gradient(135deg,var(--fa),rgba(240,246,228,.9))}
+.full3d .ic.fv{flex-direction:column;align-items:stretch;gap:6px;padding:0 0 8px;overflow:visible}.ic.fv .th{width:100%;height:66px;flex:0 0 66px;border-radius:12px 12px 0 0;background-size:auto 118%;background-repeat:no-repeat}.fv.classic .th{background-color:#fbe6b9}.fv.chili .th{background-color:#fcdccf}.fv.pepper .th{background-color:#e6e0d4}.fv.ginger .th{background-color:#faedb8}.ic.fv>div{padding:0 9px}.ic.fv b{font-size:13px;display:flex;align-items:center;gap:4px;color:var(--fc)}.ic.fv b i{font-size:15px;flex:none}
+.fv.classic{--fa:#fbe3b0;--fb:#eec778;--fc:#8f6413}.fv.chili{--fa:#fbd3c6;--fb:#ee9f88;--fc:#b03a1e}.fv.pepper{--fa:#dcd5ca;--fb:#a89d8f;--fc:#453c33}.fv.ginger{--fa:#f8efad;--fb:#dfcd5c;--fc:#75640c}
 /* เลือกกล่องก่อนเริ่มจัด */
 .pkb{display:block;overflow:hidden;width:calc(100% - 28px);margin:12px 14px 0;padding:0;border:1.5px solid var(--line);border-radius:22px;background:#fff;text-align:left;font-family:inherit;color:var(--ink);animation:rise .45s cubic-bezier(.2,1.2,.4,1) both}
 .pkb+.pkb{animation-delay:.08s}.pkb:active{border-color:var(--olive);transform:scale(.985)}
-.pkb .ph{display:block;width:100%;height:172px;background:#e7c898 center/cover}.pkb .tx{padding:12px 16px 15px}.pkb b{display:block;font-size:18px}.pkb p{margin:3px 0 8px;font-size:13px;color:var(--muted);line-height:1.45}
+.pkb .ph{display:block;width:100%;height:172px;height:clamp(84px,calc((100svh - 212px)/2 - 104px),172px);background:#e7c898 center/cover}.pkb .tx{padding:9px 14px 11px}.pkb b{display:block;font-size:17px}.pkb p{margin:1px 0 6px;font-size:13px;color:var(--muted);line-height:1.45}
 .pkm{display:inline-flex;align-items:center;gap:5px;border-radius:12px;padding:3px 10px;font-size:13px;font-weight:700;background:#eaf0da;color:var(--olive)}.pkm.no{background:#f8e7df;color:#a8452c}
 .pkh{margin:18px 18px 0;font-size:15px;color:var(--muted)}
 .bnote{position:relative;z-index:5;width:max-content;max-width:calc(100% - 28px);margin:6px auto 0;padding:3px 12px;border-radius:12px;font-size:12px;font-weight:600;background:rgba(255,250,240,.72);color:var(--olive);text-align:center}.bnote.no{color:#a8452c}
@@ -520,8 +524,8 @@ function caps(type){ return SHOP.boxes[type].slots.map(sl => { const cs = Object
   return Math.max(cs.reduce((a, c) => a + sl.cats[c] * (UW[c] || 1), 0), 2 * Math.max(...cs.map(c => UW[c] || 1))); }); }
 function loads(type, parts){ const ld = SHOP.boxes[type].slots.map(() => 0);
   (parts || S.parts).forEach(x => { const g = ingBy(x.ing); if (g) ld[slotOf(type, g.cat)] += x.portions * (UW[g.cat] || 1); }); return ld; }
-function roomFor(g, type, parts){ type = type || S.btype; parts = parts || S.parts; const x = parts.find(p => p.ing === g.name);
-  if (x && x.portions >= MAXP) return 'max'; const i = slotOf(type, g.cat); return loads(type, parts)[i] + (UW[g.cat] || 1) <= caps(type)[i] + 1e-9 ? '' : 'full'; }
+function roomFor(g, type, parts){ type = type || S.btype; parts = parts || S.parts; const n = parts.reduce((a, p) => a + (p.ing === g.name ? p.portions : 0), 0);
+  if (n >= MAXP) return 'max'; const i = slotOf(type, g.cat); return loads(type, parts)[i] + (UW[g.cat] || 1) <= caps(type)[i] + 1e-9 ? '' : 'full'; }
 function slotFilled(){ const u = used(); return SHOP.boxes[S.btype].slots.map(sl => Object.keys(sl.cats).some(c => u[c])); }
 function used(){ const u = {}; S.parts.forEach(x => { const g = ingBy(x.ing); if (g) u[g.cat] = (u[g.cat] || 0) + x.portions; }); return u; }
 // กล่องกลมไม่มีช่องข้าว: เช็กจากการตั้งค่ากล่องของร้าน
@@ -570,7 +574,7 @@ function setCat(c){ S.icat = c; document.querySelectorAll('.chips [data-cat]').f
 function setBox(t){
   if (S.btype === t) return;
   S.btype = t; const kept = [], L = limits(t), cut = S.parts.some(x => L[ingBy(x.ing).cat] == null);
-  S.parts.forEach(x => { const g = ingBy(x.ing); if (L[g.cat] == null) return; let k = 0; for (let i = 0; i < x.portions; i++) { const tmp = kept.concat(k ? [{ ing: x.ing, portions: k }] : []); if (!roomFor(g, t, tmp)) k++; } if (k) kept.push({ ing: x.ing, portions: k }); });
+  S.parts.forEach(x => { const g = ingBy(x.ing); if (L[g.cat] == null) return; let k = 0; for (let i = 0; i < x.portions; i++) { const tmp = kept.concat(k ? [{ ing: x.ing, portions: k }] : []); if (!roomFor(g, t, tmp)) k++; } if (k) kept.push(x.fl ? { ing: x.ing, portions: k, fl: x.fl } : { ing: x.ing, portions: k }); });
   S.parts = kept; S.picked = true;
   build(); if (cut) toast('เอาข้าวออกให้แล้ว เพราะกล่องกลมใส่ข้าวไม่ได้');
 }
@@ -584,9 +588,12 @@ function drawBuilder(){
   const cp = caps(S.btype), ld = loads(S.btype), sls = SHOP.boxes[S.btype].slots;
   $('quota').innerHTML = sls.map((sl, i) => { const pct = Math.min(100, Math.round(ld[i] / cp[i] * 100));
     return '<div class="meter' + (pct >= 100 ? ' full' : '') + '"><em>' + (sls.length > 1 ? (i ? 'ช่องขวา' : 'ช่องซ้าย') : 'พื้นที่ในกล่อง') + '</em><span><i style="width:' + pct + '%"></i></span><b>' + (pct >= 100 ? 'เต็ม' : pct + '%') + '</b></div>'; }).join('');
-  $('igrid').innerHTML = SHOP.ings.filter(g => g.cat === S.icat).map(g => { const x = S.parts.find(p => p.ing === g.name), n = x ? x.portions : 0, rf = roomFor(g), full = !!rf, k = esc(g.name);
+  $('igrid').innerHTML = SHOP.ings.filter(g => g.cat === S.icat).flatMap(g => flOf(g.name) ? flOf(g.name).map(f => ({ g, f })) : [{ g }]).map(({ g, f }) => { const x = S.parts.find(p => p.ing === g.name && (!f || p.fl === f.n)), n = x ? x.portions : 0, rf = roomFor(g), full = !!rf, k = esc(g.name);
+    if (f) { const a = '\'' + k + '\',\'' + esc(f.n) + '\'', q = flKey(f.n);
+      return '<div class="ic fv ' + q + (n ? ' on' : '') + (full && !n ? ' dis' : '') + '" onclick="addPart(' + a + ')"><span class="th" style="background-image:url(pic-ck-' + q + '.jpg)"></span><div><b><i class="ti ' + FLI[q] + '"></i>' + k + esc(f.n) + '</b><small>' + g.portion + ' ' + esc(g.unit) + ' · ' + g.kcal + ' kcal<br>+' + g.price + ' ฿</small></div>' +
+        (n ? '<span class="n">×' + n + '</span><button class="rm" onclick="event.stopPropagation();rmPart(' + a + ')" aria-label="เอาออก">−</button>' : '') + '</div>'; }
     return '<div class="ic' + (n ? ' on' : '') + (full && !n ? ' dis' : '') + '" onclick="addPart(\'' + k + '\')"><span class="th"' + bgs(g.img) + '>' + (g.img ? '' : '<i class="ti ' + (CAT_ICO[g.cat] || 'ti-point') + '"></i>') + '</span>' +
-      '<div><b>' + k + '</b><small>' + g.portion + ' ' + esc(g.unit) + ' · ' + g.kcal + ' kcal<br>+' + g.price + ' ฿</small>' + (x && x.fl ? '<span class="flc" onclick="event.stopPropagation();pickFl(\'' + k + '\')">' + esc(x.fl) + ' <i class="ti ti-pencil"></i></span>' : !x && flOf(g.name) ? '<span class="flc no">เลือกได้ ' + flOf(g.name).length + ' รส</span>' : '') + '</div>' + (n ? '<span class="n">×' + n + (n >= MAXP ? ' สูงสุด' : '') + '</span><button class="rm" onclick="event.stopPropagation();rmPart(\'' + k + '\')" aria-label="เอาออก">−</button>' : '') + '</div>'; }).join('') || '<p class="empty" style="grid-column:1/-1">ยังไม่มีวัตถุดิบในหมวดนี้</p>';
+      '<div><b>' + k + '</b><small>' + g.portion + ' ' + esc(g.unit) + ' · ' + g.kcal + ' kcal<br>+' + g.price + ' ฿</small>' + '</div>' + (n ? '<span class="n">×' + n + (n >= MAXP ? ' สูงสุด' : '') + '</span><button class="rm" onclick="event.stopPropagation();rmPart(\'' + k + '\')" aria-label="เอาออก">−</button>' : '') + '</div>'; }).join('') || '<p class="empty" style="grid-column:1/-1">ยังไม่มีวัตถุดิบในหมวดนี้</p>';
   // ไม่บังคับ: ลูกค้าเลือกได้อิสระ แค่ชวนเบาๆ ถ้ายังขาดโปรตีนหรือแคลยังน้อย (ราคาเริ่มต้นกันร้านขาดทุนอยู่แล้ว)
   const mb = $('minibar'); if (mb) mb.innerHTML = '<button class="mb-info" onclick="toggleSheet()" aria-label="ย่อ/ขยายแผงเลือกวัตถุดิบ"><i class="ti ti-chevron-' + (S.mini3d ? 'up' : 'down') + '"></i><span><b>' + bc.kcal + '</b> kcal · โปรตีน <b>' + bc.p + '</b>g<small>' + (S.mini3d ? (S.parts.length ? 'แตะเพื่อเลือกวัตถุดิบเพิ่ม' : 'แตะเพื่อเลือกวัตถุดิบ') : 'แตะเพื่อย่อแผง ดูกล่องเต็มๆ') + '</small></span></button>' +
     '<button class="mb-close" onclick="closeBox()"' + (S.parts.length ? '' : ' disabled') + '><i class="ti ti-package"></i>ปิดกล่อง<b>' + baht(bc.price) + '.-</b></button>';
@@ -597,30 +604,26 @@ function drawBuilder(){
   $('nudge').innerHTML = nudge; $('nudge').style.display = nudge ? '' : 'none';
   const sf = slotFilled(); document.querySelectorAll('#stage .lbl').forEach((l, i) => l.classList.toggle('empty', !sf[i]));
 }
-// รสอกไก่: แตะไก่ครั้งแรกให้เลือกรสก่อน · กล่องละ 1 รส เปลี่ยนทีหลังได้
+// รสอกไก่: แต่ละรสเป็นการ์ดของตัวเอง ใส่คนละรสในกล่องเดียวกันได้ (รวมกันไม่เกิน 2 ที่)
+const flKey = n => /พริกไทย/.test(n) ? 'pepper' : /ขิง/.test(n) ? 'ginger' : /ใส่พริก/.test(n) ? 'chili' : 'classic';
+const FLI = { classic: 'ti-star', chili: 'ti-pepper', pepper: 'ti-grain', ginger: 'ti-leaf' };
 const flOf = name => (SHOP.flavors || {})[name] || null;
 const partTxt = p => p.ing + (p.fl ? ' ' + p.fl : '');
-function pickFl(name){
-  const x = S.parts.find(p => p.ing === name), k = esc(name);
-  $('sbx').innerHTML = '<div class="pad"><h2 style="margin:0">เลือกรส' + k + '</h2><p style="margin:2px 0 10px;color:var(--muted);font-size:13px">ราคาเท่ากันทุกรส</p>' + flOf(name).map((f, i) =>
-    '<button class="flb' + (x && x.fl === f.n ? ' on' : '') + '" onclick="setFl(\'' + k + '\',' + i + ')"><span><b>' + esc(f.n) + '</b><small>' + esc(f.d || '') + '</small></span><i class="ti ti-' + (x && x.fl === f.n ? 'circle-check-filled' : 'chevron-right') + '"></i></button>').join('') + '</div>';
-  $('sheet').classList.add('on');
-}
-function setFl(name, i){ const f = flOf(name)[i].n, x = S.parts.find(p => p.ing === name); closeSheet(); if (x) { x.fl = f; drawBuilder(); toast('เปลี่ยนเป็นรส' + f); } else addPart(name, f); }
 function addPart(name, fl){
+  if (flOf(name) && !fl) fl = flOf(name)[0].n;
   const g = ingBy(name), L = limits(S.btype), u = used();
   const why = roomFor(g); const sl = SHOP.boxes[S.btype].slots;
   if (why === 'max') return toast(g.name + ' ใส่ได้สูงสุด ' + MAXP + ' เท่า');
   if (why === 'full') return toast((sl.length > 1 ? (slotOf(S.btype, g.cat) ? 'ช่องขวา' : 'ช่องซ้าย') : 'กล่อง') + 'เต็มแล้ว ลองเอาบางอย่างออกก่อนนะ');
-  const x = S.parts.find(p => p.ing === name); if (!x && flOf(name) && !fl) return pickFl(name);
+  const x = S.parts.find(p => p.ing === name && (p.fl || '') === (fl || ''));
   if (x) x.portions++; else S.parts.push(fl ? { ing: name, portions: 1, fl } : { ing: name, portions: 1 });
   if (navigator.vibrate) navigator.vibrate(12);
-  drawBuilder(); if (window.Box3D) Box3D.add(g);
+  drawBuilder(); if (window.Box3D) Box3D.add(g, fl);
 }
-function rmPart(name){
-  const x = S.parts.find(p => p.ing === name); if (!x) return;
+function rmPart(name, fl){
+  const x = S.parts.find(p => p.ing === name && (!fl || p.fl === fl)); if (!x) return;
   x.portions--; if (!x.portions) S.parts = S.parts.filter(p => p !== x);
-  drawBuilder(); if (window.Box3D) Box3D.remove(name);
+  drawBuilder(); if (window.Box3D) Box3D.remove(name, fl);
 }
 // ปุ่ม "จัดให้เลย": เติมหมวดที่ยังว่างให้ครบมื้อ แล้วเลือกโปรตีนให้ใกล้เป้าโปรตีนที่สุด
 function autoFill(){
@@ -678,7 +681,7 @@ function cart(){
     '<div class="card"><h4><i class="ti ti-truck-delivery"></i>วิธีรับอาหาร</h4>' + (areaTxt() ? '<p style="margin:-4px 0 10px;font-size:13px;color:var(--muted)">' + areaTxt() + '</p>' : '') + '<div class="seg"><button class="' + (S.deliv === 'home' ? 'on' : '') + '" onclick="setDeliv(\'home\')">ส่งถึงบ้าน</button><button class="' + (S.deliv === 'pickup' ? 'on' : '') + '" onclick="setDeliv(\'pickup\')">รับเองที่ร้าน</button></div>' +
     (S.deliv === 'home' ? '<button class="locbtn" onclick="useLoc(this)"><i class="ti ti-current-location"></i>ใช้ตำแหน่งปัจจุบัน</button><div id="map"></div><div class="dist" id="dist"></div>' +
       '<label>ที่อยู่ (บ้านเลขที่ ซอย หมู่บ้าน)</label><textarea id="addr" rows="2" oninput="S.prof.address=this.value;save()">' + esc(P.address || '') + '</textarea>' +
-      '<label>หมายเหตุการส่ง</label><input id="snote" placeholder="เช่น ฝากป้อม รปภ. โทรก่อนส่ง" value="' + esc(P.shipNote || '') + '" oninput="S.prof.shipNote=this.value;save()">'
+      '<label>หมายเหตุการส่ง</label><input id="snote" placeholder="เช่น ฝากป้อม รปภ. โทรก่อนส่ง" value="' + esc(cleanTx(P.shipNote || '')) + '" oninput="S.prof.shipNote=this.value;save()">'
       : '<p style="font-size:14px;color:#6b6858;margin:10px 0 0"><i class="ti ti-map-pin"></i> รับที่ร้าน Better Day Kitchen เสาธงหิน · ' +
         (SHOP.settings.lat ? '<a target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + SHOP.settings.lat + ',' + SHOP.settings.lng + '">ดูแผนที่</a>' : '') + '</p>') + '</div>' +
     '<button type="button" role="switch" class="card cutc' + (wantCut() ? ' on' : '') + '" id="cutc" aria-checked="' + wantCut() + '" onclick="tgCut(this)"><span class="ic"><i class="ti ti-tools-kitchen-2"></i></span><span class="t"><b>รับช้อนส้อม</b><small>' + cutTxt() + '</small></span><span class="sw"><i></i></span></button>' +
@@ -811,10 +814,12 @@ function pickSlip(f){
     $('sendBtn').disabled = false; }; im.src = fr.result; };
   fr.readAsDataURL(f);
 }
+// ตัดสระ/วรรณยุกต์ที่หลุดมาอยู่หน้าข้อความ (พิมพ์พลาด) เช่น "ืทดสอบ"
+const cleanTx = s => String(s).replace(/(^|\s)[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]+/g, '$1').trim();
 async function sendOrder(btn){
   if (!S.slip) return toast('แนบสลิปก่อน');
   btn.disabled = true; btn.innerHTML = '<span class="spin" style="width:18px;height:18px;border-width:2px;border-top-color:#fff"></span> กำลังส่งออร์เดอร์...';
-  const P = S.prof;
+  const P = S.prof; ['name', 'address', 'shipNote'].forEach(k => { if (P[k]) P[k] = cleanTx(P[k]); });
   const order = { name: P.name, phone: P.phone, delivery: S.deliv, lat: P.lat, lng: P.lng, address: P.address, shipNote: P.shipNote, round: S.round,
     items: Object.keys(S.cart.items).map(k => ({ menu: k, qty: S.cart.items[k] })), boxes: S.cart.boxes.map(b => ({ type: b.type, parts: b.parts, qty: b.qty, img: b.img || '' })), slip: S.slip, cutlery: wantCut() };
   try {
@@ -1266,6 +1271,19 @@ function rebed(wait){
   ot.forEach(o => root.remove(o)); food = food.filter(f => ot.indexOf(f) < 0); anims = anims.filter(a => ot.indexOf(a.o) < 0 && ot.indexOf(a.grp) < 0);
   ot.forEach((o, i) => piece(o.userData.g, 0, true, wait + i * 160));
 }
+// หน้าตาอกไก่แต่ละรส: ต้นตำรับสีทองเรียบ · ใส่พริกมีเกล็ดพริกแดง · พริกไทยดำมีเม็ดพริกไทย · หมักขิงมีเส้นขิงโรย
+const FLAV = { classic: { c: 0xfff0cf }, chili: { c: 0xffdcc2, n: 15, col: [0xd42a1a, 0xe8472a, 0xb81f14, 0xf6cf7a] }, pepper: { c: 0xefe3d2, n: 22, col: [0x241d19, 0x3a2f28, 0x55473b] }, ginger: { c: 0xfff3c4, n: 9, col: [0xffe14d, 0xfff2a8, 0xf5cb2e] } }, flMat = {}, flPts = [];
+const flGeo = { chili: () => new THREE.SphereGeometry(.021, 8, 6), pepper: () => new THREE.DodecahedronGeometry(.0165), ginger: () => new THREE.CapsuleGeometry(.014, .12, 3, 8).rotateZ(Math.PI / 2) }, flG = {};
+function flavour(m, sc, fl, seed){
+  const k = window.flKeyOf(fl), F = FLAV[k];
+  m.traverse(q => { if (q.isMesh) { if (!flMat[k]) { flMat[k] = q.material.clone(); flMat[k].color = new THREE.Color(F.c); } q.material = flMat[k]; } }); if (!F.n) return;
+  if (!flPts.length) { const ms = []; sc.updateMatrixWorld(true); sc.traverse(q => { if (q.isMesh) ms.push(q); }); const rc = new THREE.Raycaster();
+    for (let i = 0; i < 160; i++) { rc.set(new THREE.Vector3((rnd(i * 1.37 + 2) - .5) * .86, 1, .025 + (rnd(i * 2.91 + 7) - .5) * .37), DOWN); const h = rc.intersectObjects(ms, false)[0]; if (h && h.point.y > .112) flPts.push(h.point); } }
+  const g = flG[k] = flG[k] || flGeo[k](), im = new THREE.InstancedMesh(g, flMat[k + '_t'] = flMat[k + '_t'] || new THREE.MeshStandardMaterial({ roughness: k === 'ginger' ? .45 : .6 }), F.n), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), C = new THREE.Color();
+  for (let i = 0; i < F.n; i++) { const p = flPts[(seed * 29 + i * 7) % flPts.length], r = rnd(seed * 3.1 + i * 1.7), z = .75 + r * .6; E.set(0, r * 6.28, k === 'ginger' ? (rnd(i + seed) - .5) * .2 : 0);
+    M.compose(new THREE.Vector3(p.x, p.y + .006, p.z), Q.setFromEuler(E), k === 'chili' ? new THREE.Vector3(1.5 * z, .5, z) : k === 'ginger' ? new THREE.Vector3(.8 + r * .5, 1, 1) : new THREE.Vector3(z, z, z)); im.setMatrixAt(i, M); im.setColorAt(i, C.set(F.col[i % F.col.length])); }
+  im.castShadow = false; im.receiveShadow = true; m.add(im);
+}
 function chickenSlices(grp, sc, drop){
   if (!grp.parent) return; const now = performance.now(), egg = /ไข่/.test(grp.userData.name), leaf = LEAF.test(grp.userData.name), broc = BROC.test(grp.userData.name), carr = CARR.test(grp.userData.name), tom = TOM.test(grp.userData.name), kk = grp.userData.kk || 0;
   // ไข่ 1 ฟอง = 2 ซีก วางเรียงฝั่งขวาของช่อง
@@ -1278,7 +1296,7 @@ function chickenSlices(grp, sc, drop){
   const K = rd ? { x: tom ? 1.3 : carr ? 1.35 : broc ? 1.12 : leaf ? 1.24 : egg ? 1.25 : 1.5 }.x : egg || leaf ? 1.06 : tom || carr || broc ? 1.08 : 1.06;
   (at2 || at).forEach(([x, z, ry], i) => {
     // ขนาดอยู่ที่ตัวโมเดลข้างใน ส่วนกล่องนอก (w) เป็น 1 เสมอ แอนิเมชันจะได้ไม่ทำให้ของหด
-    const w = new THREE.Group(), m = leaf ? leafOf(sc, i + kk * 2) : sc.clone(true); if (tom) { m.traverse(q => { if (q.isMesh) { q.material.metalness = 0; q.material.roughness = .32; } }); if (i === 2 || i === 4) { m.rotation.set(Math.PI, 0, 0); m.position.y = .03; } else { m.rotation.set(.2, 0, (i % 3 - 1) * .1); m.position.y = .16; } } else if (carr) { m.traverse(q => { if (q.isMesh) { q.material.metalness = 0; q.material.roughness = .5; } }); m.position.y = .07; } else if (broc) { m.traverse(q => { if (q.isMesh) { q.material.metalness = 0; q.material.roughness = .55; } }); m.rotation.set([-.55, -.3, -.6, -.75][i], i * 1.7, [.25, -.1, -.3, .15][i], 'XYZ'); m.position.y = [.1, .04, .1, .12][i]; } else if (leaf) { m.rotation.z = .2 + .06 * (i % 3); } else if (!egg && !leaf) m.rotation.y = Math.PI / 2; m.scale.setScalar(tom ? .86 + rnd(i * 2.7 + kk) * .08 : carr ? 1.12 + rnd(i * 3.7 + kk) * .1 : broc ? .8 - (i % 2) * .07 : leaf ? 1.04 + rnd(i * 2.9 + kk) * .12 : egg ? 1.6 : 1.35); m.scale.multiplyScalar(K); m.position.y *= K; cozify(m); w.add(m);
+    const w = new THREE.Group(), m = leaf ? leafOf(sc, i + kk * 2) : sc.clone(true); if (tom) { m.traverse(q => { if (q.isMesh) { q.material.metalness = 0; q.material.roughness = .32; } }); if (i === 2 || i === 4) { m.rotation.set(Math.PI, 0, 0); m.position.y = .03; } else { m.rotation.set(.2, 0, (i % 3 - 1) * .1); m.position.y = .16; } } else if (carr) { m.traverse(q => { if (q.isMesh) { q.material.metalness = 0; q.material.roughness = .5; } }); m.position.y = .07; } else if (broc) { m.traverse(q => { if (q.isMesh) { q.material.metalness = 0; q.material.roughness = .55; } }); m.rotation.set([-.55, -.3, -.6, -.75][i], i * 1.7, [.25, -.1, -.3, .15][i], 'XYZ'); m.position.y = [.1, .04, .1, .12][i]; } else if (leaf) { m.rotation.z = .2 + .06 * (i % 3); } else if (!egg && !leaf) m.rotation.y = Math.PI / 2; m.scale.setScalar(tom ? .86 + rnd(i * 2.7 + kk) * .08 : carr ? 1.12 + rnd(i * 3.7 + kk) * .1 : broc ? .8 - (i % 2) * .07 : leaf ? 1.04 + rnd(i * 2.9 + kk) * .12 : egg ? 1.6 : 1.35); m.scale.multiplyScalar(K); m.position.y *= K; cozify(m); w.add(m); if (grp.userData.g.fl) flavour(m, sc, grp.userData.g.fl, i + kk * 5);
     w.userData.isSlice = true; w.userData.ext = tom ? [.16, .1] : carr ? [.2, .2] : broc ? [.2, .2] : leaf ? [.42, .34] : egg ? [.3, .22] : [.23, .54]; if (K !== 1) w.userData.ext = w.userData.ext.map(v => v * K); w.position.set(x, 0, z); w.rotation.y = ry; grp.add(w);
       if (!rd && leaf) w.userData.fix = { y: i < 11 ? .32 + (i % 2) * .05 : .14, roll: i < 11 ? -.5 : 0, pitch: 0 }; else if (rd && leaf) w.userData.fix = { y: i < 14 ? .4 + (i % 2) * .05 : .22 + (i - 14) * .04, roll: i < 14 ? -.5 : -.08, pitch: 0 }; else settle(w); if (drop) { w.userData.air = true; w.position.y = 2.6; anims.push({ k: 'phys', o: w, grp, t0: now + (grp.userData.wait || 0) + i * (leaf ? (rd ? 90 : 130) : tom ? 90 : 130), y0: 2.6, leaf, ry }); }
     else { const r = w.userData.fix || landAt(w, grp); if (!w.userData.fix) { settle(w); settle(w, r); } w.position.y = r.y; w.rotation.x = r.pitch; w.rotation.z = r.roll; }
@@ -1409,14 +1427,14 @@ window.Box3D = {
     if (el.closest('.full3d')) { const ls = el.querySelectorAll('.lbl');
       if (this._lblType === t) ls.forEach(l => l.style.display = 'none');
       else { this._lblType = t; clearTimeout(this._lblT); this._lblT = setTimeout(() => host && host.querySelectorAll('.lbl').forEach(l => l.classList.add('gone')), 3000); } }
-    parts.slice().sort((a, b) => LEAF.test(b.ing) - LEAF.test(a.ing)).forEach(p => { const g = window.SHOP_ING(p.ing); if (g) for (let k = 0; k < p.portions; k++) piece(g, k, false); }); relayoutCarbs();
+    parts.slice().sort((a, b) => LEAF.test(b.ing) - LEAF.test(a.ing)).forEach(p => { const g = window.SHOP_ING(p.ing); if (g) for (let k = 0; k < p.portions; k++) piece(p.fl ? Object.assign({}, g, { fl: p.fl }) : g, k, false); }); relayoutCarbs();
     size(); cancelAnimationFrame(raf); loop();
     if (window.drawBuilder && document.getElementById('closeBtn')) drawBuilder();
     if (!this._rs) { this._rs = true; window.addEventListener('resize', size); }
   },
-  add(g){ piece(g, food.filter(f => f.userData.name === g.name).length, true); if (LEAF.test(g.name)) rebed(1500); relayoutCarbs(g.cat === 'คาร์บ' ? g.name : null); },
+  add(g, fl){ if (fl) g = Object.assign({}, g, { fl }); piece(g, food.filter(f => f.userData.name === g.name).length, true); if (LEAF.test(g.name)) rebed(1500); relayoutCarbs(g.cat === 'คาร์บ' ? g.name : null); },
   // เอาออก: ลอยขึ้นจากกล่อง หมุนเบาๆ แล้วจางหายไป
-  remove(name){ for (let i = food.length - 1; i >= 0; i--) if (food[i].userData.name === name) { const o = food[i]; food.splice(i, 1); if (LEAF.test(name)) rebed(250); o.visible = true; setTimeout(relayoutCarbs, 0);
+  remove(name, fl){ for (let i = food.length - 1; i >= 0; i--) if (food[i].userData.name === name && (!fl || food[i].userData.g.fl === fl)) { const o = food[i]; food.splice(i, 1); if (LEAF.test(name)) rebed(250); o.visible = true; setTimeout(relayoutCarbs, 0);
     if (o.userData.sauce) { sauceOut(o); break; }
     let rice = null; o.traverse(m => { if (m.userData.rice) rice = m; });
     if (rice) { riceOut(o, rice); break; }
@@ -1449,6 +1467,7 @@ window.Box3D = {
     } });
   }
 };
+window.flKeyOf = flKey;
 window.SHOP_ING = n => SHOP.ings.find(g => g.name === n);
 if (window._pend3d && document.getElementById('stage')) { window._pend3d = false; Box3D.mount(document.getElementById('stage'), S.btype, S.parts, SHOP.boxes[S.btype]); }
 </script>
