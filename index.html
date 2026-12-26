@@ -814,7 +814,7 @@ async function sendOrder(btn){
   btn.disabled = true; btn.innerHTML = '<span class="spin" style="width:18px;height:18px;border-width:2px;border-top-color:#fff"></span> กำลังส่งออร์เดอร์...';
   const P = S.prof;
   const order = { name: P.name, phone: P.phone, delivery: S.deliv, lat: P.lat, lng: P.lng, address: P.address, shipNote: P.shipNote, round: S.round,
-    items: Object.keys(S.cart.items).map(k => ({ menu: k, qty: S.cart.items[k] })), boxes: S.cart.boxes.map(b => ({ type: b.type, parts: b.parts, qty: b.qty })), slip: S.slip, cutlery: wantCut() };
+    items: Object.keys(S.cart.items).map(k => ({ menu: k, qty: S.cart.items[k] })), boxes: S.cart.boxes.map(b => ({ type: b.type, parts: b.parts, qty: b.qty, img: b.img || '' })), slip: S.slip, cutlery: wantCut() };
   try {
     const r = await api('order', { order });
     const snap = { id: r.id, round: r.round, total: r.total, date: new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }), cart: JSON.parse(JSON.stringify(S.cart)), n: cartCount() };
