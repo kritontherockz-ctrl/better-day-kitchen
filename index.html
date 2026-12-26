@@ -241,6 +241,7 @@ body.b3d nav{bottom:calc(10px + env(safe-area-inset-bottom));width:calc(100% - 2
 .steps div.on{color:var(--olive);font-weight:700}.steps div.on span{background:var(--olive);border-color:var(--olive)}.steps div.on:before{background:var(--olive)}
 .hist{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0ead9;font-size:14px}.hist:last-child{border:0}
 .hist button{border:1px solid var(--olive);color:var(--olive);background:#fff;border-radius:10px;padding:4px 10px;font-size:13px}
+.trk0{text-align:center;padding:10px 24px 14px}.trk0 img{width:min(78%,300px);border-radius:28px;display:block;margin:0 auto 18px}.trk0 h2{color:var(--olive);margin:0 0 6px;font-size:24px}.trk0 p{margin:0;color:var(--muted);font-size:16px}
 .empty{text-align:center;color:var(--muted);padding:30px 20px}
 .empty i{font-size:44px;color:#cfc5ab;display:block;margin-bottom:6px}
 .sheet{position:fixed;inset:0;background:rgba(40,40,20,.4);display:none;align-items:flex-end;justify-content:center;z-index:70}
@@ -386,8 +387,8 @@ function route(){
   if (r !== 'build' && window.Box3D) Box3D.pause();
   window.scrollTo(0, 0); if (r !== 'menu') { const cb = document.querySelector('.cbar'); if (cb) cb.remove(); }
   still('');
-  ({ home, menu: menuPage, build, cart, pay, done, goal: goalPage, me }[r] || home)();
-  document.body.dataset.p = r; drawNav(r);
+  ({ home, menu: menuPage, build, cart, pay, done, goal: goalPage, me, track }[r] || home)();
+  document.body.dataset.p = r; drawNav(r === 'track' ? 'me' : r);
 }
 // วาดหน้าเดิมซ้ำ (เช่น กดเพิ่มจำนวน) ไม่ต้องเล่นเอฟเฟกต์เปิดหน้าใหม่ จะได้ไม่แวบ
 function still(p){ document.body.classList.toggle('noanim', !!p && document.body.dataset.p === p); }
@@ -911,6 +912,10 @@ async function me(){
     '<div class="card"><h4>ประวัติการสั่ง</h4>' + (S.orders.length ? S.orders.slice(0, 10).map((o, i) => '<div class="hist"><span>' + esc(o.date || '') + ' · ' + o.n + ' กล่อง · ' + baht(o.total) + '.-<br><small style="color:var(--muted)">#' + esc(o.id) + '</small>' + (hasPic(o) ? '<br><a href="javascript:void 0" onclick="viewCard(\'' + esc(o.id) + '\')" style="font-size:13px;color:var(--olive)"><i class="ti ti-photo"></i> ดูรูปออร์เดอร์</a>' : '') + '</span><button onclick="reorder(' + i + ')">สั่งซ้ำ</button></div>').join('')
       : '<p style="color:var(--muted);margin:0">ยังไม่มีประวัติ</p>') + '</div>' +
     (P.name || S.orders.length ? '<button class="link" onclick="forget()">ลบข้อมูลของฉันออกจากเครื่องนี้</button>' : '') + '</div>';
+  loadCur();
+}
+// ออร์เดอร์ที่กำลังมา (ใช้ทั้งหน้าฉันและหน้าติดตามสถานะ)
+async function loadCur(){
   if (!S.orders.length) return;
   try {
     const st = await api('status', { ids: S.orders.slice(0, 5).map(o => o.id) });
@@ -922,9 +927,17 @@ async function me(){
       : '<p style="color:var(--muted);margin:0">ไม่มีออร์เดอร์ที่กำลังมา</p>');
   } catch (e) { $('upc').innerHTML = '<h4>ออร์เดอร์ที่กำลังมา</h4><p class="err">โหลดสถานะไม่ได้ ลองใหม่ภายหลัง</p>'; }
 }
+// ===== หน้าติดตามสถานะ (ปุ่มใน LINE) =====
+function track(){
+  const has = S.orders.length;
+  $('app').innerHTML = '<div class="screen">' + hdr('ติดตามสถานะ', false) + (has ? '<div class="card" id="upc"><h4>ออร์เดอร์ที่กำลังมา</h4><div class="load" style="padding:14px"><span class="spin"></span></div></div>' +
+      '<button class="bigbtn ghost" onclick="go(\'menu\')">สั่งเพิ่ม</button>'
+    : '<div class="trk0"><img src="pic-empty.jpg" alt=""><h2>ยังไม่มีออร์เดอร์นะ</h2><p>สั่งกล่องแรกแล้วติดตามได้ที่นี่</p></div><button class="bigbtn" onclick="go(\'menu\')"><i class="ti ti-tools-kitchen-2"></i>สั่งกล่องแรก</button><button class="bigbtn ghost" onclick="go(\'build\')"><i class="ti ti-box"></i>จัดกล่องเอง 3D</button>') + '</div>';
+  if (has) loadCur();
+}
 async function gotIt(id, btn){
   btn.disabled = true; btn.innerHTML = '<span class="spin" style="width:16px;height:16px;border-width:2px;border-top-color:#fff"></span>';
-  try { await api('received', { id, phone: S.prof.phone }); toast('ขอบคุณครับ ทานให้อร่อยนะ'); me(); }
+  try { await api('received', { id, phone: S.prof.phone }); toast('ขอบคุณครับ ทานให้อร่อยนะ'); route(); }
   catch (e) { toast(e.message); btn.disabled = false; btn.innerHTML = 'ลองอีกครั้ง'; }
 }
 function reorder(i){
