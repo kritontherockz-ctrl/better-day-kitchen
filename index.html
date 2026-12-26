@@ -81,6 +81,13 @@ nav button .bd{position:absolute;top:4px;left:56%;background:var(--olive);color:
 .stage .lbl.empty:after{content:' · ยังไม่ได้เลือก'}
 @keyframes blink{50%{opacity:.45}}
 .stage .lbl{position:absolute;top:8px;z-index:2;max-width:calc(50% - 18px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;background:rgba(255,250,240,.9);border:1px dashed #d4b98a;border-radius:10px;padding:2px 8px;color:#7a6248;pointer-events:none}
+/* เลือกกล่องก่อนเริ่มจัด */
+.pkb{display:flex;gap:14px;align-items:center;width:calc(100% - 28px);margin:14px 14px 0;padding:16px;border:1.5px solid var(--line);border-radius:22px;background:#fff;text-align:left;font-family:inherit;color:var(--ink);animation:rise .45s cubic-bezier(.2,1.2,.4,1) both}
+.pkb+.pkb{animation-delay:.08s}.pkb:active{border-color:var(--olive);transform:scale(.985)}
+.pkb svg{flex:0 0 112px;width:112px;height:92px}.pkb b{display:block;font-size:18px}.pkb p{margin:3px 0 8px;font-size:13px;color:var(--muted);line-height:1.45}
+.pkm{display:inline-flex;align-items:center;gap:5px;border-radius:12px;padding:3px 10px;font-size:13px;font-weight:700;background:#eaf0da;color:var(--olive)}.pkm.no{background:#f8e7df;color:#a8452c}
+.pkh{margin:18px 18px 0;font-size:15px;color:var(--muted)}
+.bnote{position:relative;z-index:5;width:max-content;max-width:calc(100% - 28px);margin:6px auto 0;padding:3px 12px;border-radius:12px;font-size:12px;font-weight:600;background:rgba(255,250,240,.72);color:var(--olive);text-align:center}.bnote.no{color:#a8452c}
 /* จัดกล่อง 3D เต็มจอ + การ์ดใส (กระจกฝ้า) */
 .full3d .stage{position:fixed;inset:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;height:100vh;height:100dvh;margin:0;border-radius:0;z-index:0;box-shadow:none}
 .full3d .top{background:rgba(255,250,240,.38);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.5)}
@@ -296,8 +303,8 @@ const DEMO = {
     { name: 'มะเขือเทศเชอรี่', cat: 'ผัก', img: '', portion: 60, unit: 'กรัม', price: 15, kcal: 11, p: 0.5, c: 2.3, f: 0.1 },
     { name: 'แครอท', cat: 'ผัก', img: '', portion: 60, unit: 'กรัม', price: 8, kcal: 25, p: 0.5, c: 5.8, f: 0.1 },
     { name: 'น้ำสลัดงาญี่ปุ่น', cat: 'ซอส', img: '', portion: 30, unit: 'มล.', price: 13, kcal: 120, p: 0.6, c: 4.2, f: 11 }],
-  boxes: { 1: { name: 'กล่อง 1 ช่อง', slots: [{ label: 'ชามรวม', cats: { 'คาร์บ': 1, 'โปรตีน': 1, 'ผัก': 3, 'ซอส': 1, 'ท็อปปิ้ง': 2 } }] },
-    2: { name: 'กล่อง 2 ช่อง', slots: [{ label: 'ฐาน (คาร์บ)', cats: { 'คาร์บ': 1 } }, { label: 'โปรตีน + ผัก', cats: { 'โปรตีน': 1, 'ผัก': 3, 'ซอส': 1, 'ท็อปปิ้ง': 2 } }] } }
+  boxes: { 1: { name: 'กล่องกลม', slots: [{ label: 'ชามรวม', cats: { 'โปรตีน': 1, 'ผัก': 3, 'ซอส': 1, 'ท็อปปิ้ง': 2 } }] },
+    2: { name: 'กล่องเหลี่ยม 2 ช่อง', slots: [{ label: 'ฐาน (คาร์บ)', cats: { 'คาร์บ': 1 } }, { label: 'โปรตีน + ผัก', cats: { 'โปรตีน': 1, 'ผัก': 3, 'ซอส': 1, 'ท็อปปิ้ง': 2 } }] } }
 };
 
 // ===== สถานะแอป =====
@@ -505,11 +512,26 @@ function roomFor(g, type, parts){ type = type || S.btype; parts = parts || S.par
   if (x && x.portions >= MAXP) return 'max'; const i = slotOf(type, g.cat); return loads(type, parts)[i] + (UW[g.cat] || 1) <= caps(type)[i] + 1e-9 ? '' : 'full'; }
 function slotFilled(){ const u = used(); return SHOP.boxes[S.btype].slots.map(sl => Object.keys(sl.cats).some(c => u[c])); }
 function used(){ const u = {}; S.parts.forEach(x => { const g = ingBy(x.ing); if (g) u[g.cat] = (u[g.cat] || 0) + x.portions; }); return u; }
+// กล่องกลมไม่มีช่องข้าว: เช็กจากการตั้งค่ากล่องของร้าน
+const riceOk = t => limits(t)['คาร์บ'] != null;
+const boxFits = b => b.parts.every(p => { const g = ingBy(p.ing); return g && limits(b.type)[g.cat] != null; });
+const PK_SVG = { 2: '<svg viewBox="0 0 112 92"><rect x="6" y="14" width="100" height="66" rx="11" fill="#c8a272"/><rect x="12" y="20" width="40" height="54" rx="7" fill="#efe2c6"/><rect x="57" y="20" width="43" height="54" rx="7" fill="#efe2c6"/><rect x="16" y="24" width="32" height="46" rx="9" fill="#6b4560"/><circle cx="71" cy="36" r="10" fill="#8db25a"/><circle cx="87" cy="34" r="9" fill="#76a04f"/><rect x="63" y="46" width="30" height="9" rx="4.5" fill="#d9a468"/><rect x="65" y="58" width="29" height="9" rx="4.5" fill="#e2b47c"/><circle cx="92" cy="47" r="5" fill="#d8432f"/></svg>',
+  1: '<svg viewBox="0 0 112 92"><circle cx="56" cy="47" r="41" fill="#c8a272"/><circle cx="56" cy="47" r="35" fill="#efe2c6"/><circle cx="42" cy="34" r="13" fill="#8db25a"/><circle cx="62" cy="29" r="12" fill="#76a04f"/><circle cx="76" cy="42" r="11" fill="#9cbf6e"/><circle cx="37" cy="54" r="11" fill="#76a04f"/><rect x="43" y="42" width="33" height="9" rx="4.5" fill="#d9a468"/><rect x="45" y="54" width="33" height="9" rx="4.5" fill="#e2b47c"/><ellipse cx="54" cy="71" rx="9" ry="7" fill="#fff"/><circle cx="54" cy="71" r="4" fill="#f0b63c"/><circle cx="74" cy="67" r="5" fill="#d8432f"/><circle cx="31" cy="42" r="5" fill="#d8432f"/></svg>' };
+function pickBox(){
+  if (window.Box3D) Box3D.pause();
+  const card = (t, d) => '<button class="pkb" onclick="choose(' + t + ')">' + PK_SVG[t] + '<div><b>' + SHOP.boxes[t].name + '</b><p>' + d + '</p>' +
+    (riceOk(t) ? '<span class="pkm"><i class="ti ti-check"></i>สำหรับเมนูที่มีข้าว</span>' : '<span class="pkm no"><i class="ti ti-x"></i>ใส่ข้าวไม่ได้</span>') + '</div></button>';
+  $('app').innerHTML = '<div class="screen">' + demoBar() + hdr('จัดกล่องอาหารเอง 3D', true, cartBtn()) + '<div class="pkh">เลือกกล่องก่อน แล้วค่อยใส่วัตถุดิบ</div>' +
+    card(2, 'ข้าวอยู่ช่องซ้าย โปรตีนกับผักอยู่ช่องขวา') + card(1, 'สลัดหรือโปรตีนล้วน รวมกันในกล่องเดียว') + '</div>';
+}
+function choose(t){ S.btype = t; S.picked = true; build(); window.scrollTo(0, 0); }
 function build(){
+  if (!S.picked && !S.parts.length) return pickBox();
   const cats = Object.keys(limits(S.btype)).filter(c => SHOP.ings.some(g => g.cat === c));
   if (cats.indexOf(S.icat) < 0) S.icat = cats[0];
   $('app').innerHTML = '<div class="screen full3d">' + demoBar() + hdr('จัดกล่องอาหารเอง 3D<small class="sub">เลือกวัตถุดิบสดใหม่ นับแคลให้อัตโนมัติ</small>', true, cartBtn()) +
-    '<div class="btype">' + [1, 2].map(t => '<button class="' + (S.btype === t ? 'on' : '') + '" onclick="setBox(' + t + ')"><i class="ti ti-' + (t === 1 ? 'square' : 'layout-columns') + '"></i>' + SHOP.boxes[t].name + '</button>').join('') + '</div>' +
+    '<div class="btype">' + [1, 2].map(t => '<button class="' + (S.btype === t ? 'on' : '') + '" onclick="setBox(' + t + ')"><i class="ti ti-' + (t === 1 ? 'circle' : 'layout-columns') + '"></i>' + (t === 1 ? 'กล่องกลม' : 'กล่องเหลี่ยม') + '</button>').join('') + '</div>' +
+    '<div class="bnote' + (riceOk(S.btype) ? '' : ' no') + '">' + (riceOk(S.btype) ? 'สำหรับเมนูที่มีข้าว' : 'ใส่ข้าวไม่ได้ ถ้าอยากได้ข้าวเลือกกล่องเหลี่ยม') + '</div>' +
     '<div class="stage" id="stage"><div class="hint">ลากนิ้วเพื่อหมุนดู · ถ่างนิ้วเพื่อซูม</div></div>' +
     '<div class="sheet3d' + (S.mini3d ? ' mini' : '') + '" id="sheet3d"><button class="grab" aria-label="ย่อ/ขยายแผง" onclick="toggleSheet()"></button><div class="nut" id="nut"></div><div class="goal">เป้าของคุณ: ' + esc(goal().label) + ' · ' + goal().kcal + ' kcal/มื้อ · <a href="#goal">แก้เป้า</a></div>' +
     '<div class="nudge" id="nudge" style="display:none"></div>' +
@@ -537,10 +559,10 @@ function setCat(c){ S.icat = c; document.querySelectorAll('.chips [data-cat]').f
   const g = $('igrid'); if (g) { g.style.animation = 'none'; drawBuilder(); g.offsetWidth; g.style.animation = 'fade .18s ease'; } }
 function setBox(t){
   if (S.btype === t) return;
-  S.btype = t; const kept = [];
-  S.parts.forEach(x => { const g = ingBy(x.ing); let k = 0; for (let i = 0; i < x.portions; i++) { const tmp = kept.concat(k ? [{ ing: x.ing, portions: k }] : []); if (!roomFor(g, t, tmp)) k++; } if (k) kept.push({ ing: x.ing, portions: k }); });
-  S.parts = kept;
-  build();
+  S.btype = t; const kept = [], L = limits(t), cut = S.parts.some(x => L[ingBy(x.ing).cat] == null);
+  S.parts.forEach(x => { const g = ingBy(x.ing); if (L[g.cat] == null) return; let k = 0; for (let i = 0; i < x.portions; i++) { const tmp = kept.concat(k ? [{ ing: x.ing, portions: k }] : []); if (!roomFor(g, t, tmp)) k++; } if (k) kept.push({ ing: x.ing, portions: k }); });
+  S.parts = kept; S.picked = true;
+  build(); if (cut) toast('เอาข้าวออกให้แล้ว เพราะกล่องกลมใส่ข้าวไม่ได้');
 }
 function drawBuilder(){
   const L = limits(S.btype), u = used(), bc = boxCalc(S.btype, S.parts), G = goal();
@@ -609,7 +631,7 @@ function closeBox(){
   };
   if (window.Box3D) Box3D.close(nm, bc.kcal, fin); else fin();
 }
-function doneGo(r){ $('done6').classList.remove('on'); S.parts = []; go(r); }
+function doneGo(r){ $('done6').classList.remove('on'); S.parts = []; S.picked = false; go(r); }
 
 // ===== ตะกร้า =====
 let MAP = null, PIN = null;
@@ -626,7 +648,7 @@ function cart(){
       return '<div class="ci"><span class="th"' + bgs(m.img) + '>' + (m.img ? '' : '<i class="ti ti-salad"></i>') + '</span><div class="t"><b>' + e + '</b><small>' + baht(m.price) + ' บาท' + (m.kcal ? ' · ' + m.kcal + ' kcal' : '') + '</small></div>' +
         '<span class="stp"><button onclick="addItem(\'' + e + '\',-1);cart()">−</button><span>' + S.cart.items[k] + '</span><button class="p" onclick="addItem(\'' + e + '\',1);cart()">+</button></span></div>'; }).join('') +
     S.cart.boxes.map((b, i) => { const c = boxCalc(b.type, b.parts);
-      return '<div class="ci"><span class="th"><i class="ti ti-box"></i></span><div class="t"><b>กล่องจัดเอง 3D · ' + b.type + ' ช่อง</b><small>' + b.parts.map(p => esc(p.ing) + (p.portions > 1 ? '×' + p.portions : '')).join(' + ') + '</small><small>' + baht(c.price) + ' บาท · ' + c.kcal + ' kcal · P ' + c.p + 'g</small></div>' +
+      return '<div class="ci"><span class="th"><i class="ti ti-box"></i></span><div class="t"><b>' + SHOP.boxes[b.type].name + ' จัดเอง</b><small>' + b.parts.map(p => esc(p.ing) + (p.portions > 1 ? '×' + p.portions : '')).join(' + ') + '</small><small>' + baht(c.price) + ' บาท · ' + c.kcal + ' kcal · P ' + c.p + 'g</small></div>' +
         '<span class="stp"><button onclick="boxQty(' + i + ',-1)">−</button><span>' + b.qty + '</span><button class="p" onclick="boxQty(' + i + ',1)">+</button></span></div>'; }).join('') + '</div>' +
     '<div class="card"><h4><i class="ti ti-calendar-event"></i>เลือกรอบส่ง</h4><p style="margin:-4px 0 6px;font-size:13px;color:var(--muted)">เราทำสดและส่งเป็นรอบ สัปดาห์ละ 2 รอบ</p><div id="rp">' + rpHtml(rounds) + '</div></div>' +
     '<div class="card"><h4><i class="ti ti-truck-delivery"></i>วิธีรับอาหาร</h4>' + (areaTxt() ? '<p style="margin:-4px 0 10px;font-size:13px;color:var(--muted)">' + areaTxt() + '</p>' : '') + '<div class="seg"><button class="' + (S.deliv === 'home' ? 'on' : '') + '" onclick="setDeliv(\'home\')">ส่งถึงบ้าน</button><button class="' + (S.deliv === 'pickup' ? 'on' : '') + '" onclick="setDeliv(\'pickup\')">รับเองที่ร้าน</button></div>' +
@@ -865,7 +887,7 @@ function forget(){ if (!confirm('ลบชื่อ เบอร์ ที่อ
   catch (e) { $('app').innerHTML = '<div class="empty"><i class="ti ti-wifi-off"></i>โหลดร้านไม่ได้<br><small>' + esc(e.message) + '</small><br><br><button class="bigbtn" onclick="location.reload()">ลองใหม่</button></div>'; return; }
   // ตัดของในตะกร้าที่ร้านเลิกขายแล้ว
   Object.keys(S.cart.items).forEach(k => { if (!menuBy(k)) delete S.cart.items[k]; });
-  S.cart.boxes = S.cart.boxes.filter(b => b.parts.every(p => ingBy(p.ing)));
+  S.cart.boxes = S.cart.boxes.filter(boxFits);
   route();
 })();
 </script>
@@ -948,9 +970,24 @@ function setup(){
   ctl = new OrbitControls(cam, R.domElement); ctl.enablePan = false; ctl.enableDamping = true; ctl.minDistance = 4.5; ctl.maxDistance = 11; ctl.maxPolarAngle = Math.PI * .47; ctl.target.set(0, .2, 0);
   root = new THREE.Group(); scene.add(root);
 }
+// กล่องกลม: ชามกระดาษคราฟท์ ปากม้วน ฝาใสทรงกลม
+const RB = 1.86, RF = 1.6;
+function makeBowl(){
+  const g = new THREE.Group(), prof = [[0, 0], [RF, 0], [RB, H]].map(p => new THREE.Vector2(p[0], p[1])), inn = [[RB - .04, H], [RF - .02, .05], [0, .05]].map(p => new THREE.Vector2(p[0], p[1]));
+  const ko = KRAFT.clone(), ki = KRAFT_IN.clone(); ko.side = ki.side = THREE.DoubleSide;
+  g.add(new THREE.Mesh(new THREE.LatheGeometry(prof, 72), ko), new THREE.Mesh(new THREE.LatheGeometry(inn, 72), ki));
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(RB, .05, 12, 72), KRAFT_IN); rim.rotation.x = Math.PI / 2; rim.position.y = H; g.add(rim); return g;
+}
+function makeRoundLid(){
+  const g = new THREE.Group(), lm = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: .24, roughness: .05, clearcoat: 1, side: THREE.DoubleSide });
+  g.add(new THREE.Mesh(new THREE.CylinderGeometry(RB + .06, RB + .06, .05, 72), lm));
+  const sk = new THREE.Mesh(new THREE.CylinderGeometry(RB + .08, RB + .08, .22, 72, 1, true), lm); sk.position.y = -.1; g.add(sk);
+  const r = new THREE.Mesh(new THREE.TorusGeometry(RB + .07, .025, 8, 72), lm); r.rotation.x = Math.PI / 2; r.position.y = .02; g.add(r); return g;
+}
 const box = (w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); return o; };
 function makeTray(t){
   if (tray) root.remove(tray);
+  if (t === 1) { tray = makeBowl(); cozify(tray); root.add(tray); if (lid) root.remove(lid); lid = makeRoundLid(); lid.position.y = 4; lid.visible = false; root.add(lid); slots = {}; lidRest = null; glbOn = false; return; }
   tray = new THREE.Group();
   tray.add(box(W, T, D, KRAFT_IN, 0, 0, 0));
   tray.add(box(W, H, T, KRAFT, 0, H / 2, D / 2)); tray.add(box(W, H, T, KRAFT, 0, H / 2, -D / 2));
@@ -984,7 +1021,7 @@ function makeTray(t){
 function rnd(i){ const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); }
 function slotBox(cat){
   if (type === 2) return cat === 'คาร์บ' ? [-W / 2 + .2, -.75, -D / 2 + .2, D / 2 - .2] : [-.35, W / 2 - .2, -D / 2 + .2, D / 2 - .2];
-  return [-W / 2 + .2, W / 2 - .2, -D / 2 + .2, D / 2 - .2];
+  return [-1.1, 1.1, -1.1, 1.1];
 }
 function sizeOf(g){ return { 'คาร์บ': type === 2 ? 1.25 : 1.3, 'โปรตีน': 1.15, 'ผัก': .85, 'ซอส': .5, 'ท็อปปิ้ง': .45 }[g.cat] || .8; }
 // ซอส: ไม่หล่นลงกล่อง มือแมวดันขวดมาวางข้างกล่อง (สลับแขนซ้าย/ขวา/หลัง ทุกครั้ง) · เอาออกก็มือแมวมาหยิบกลับไป
@@ -1005,7 +1042,7 @@ function makeBottle(g){
   b.traverse(m => { if (m.isMesh) { m.receiveShadow = true; m.castShadow = !m.material.transparent; } }); return b;
 }
 function sauceIn(g, drop){
-  const grp = new THREE.Group(), i = food.filter(f => f.userData.sauce).length, tx = .95 - i * 1.4, tz = D / 2 + .8;  // วางบนผ้ารองหน้ากล่อง
+  const grp = new THREE.Group(), i = food.filter(f => f.userData.sauce).length, tx = .95 - i * 1.4, tz = type === 1 ? 2.45 : D / 2 + .8;  // วางบนผ้ารองหน้ากล่อง
   const bt = makeBottle(g); bt.scale.setScalar(2.3); grp.add(bt); grp.userData = { name: g.name, ty: 0, g, sauce: true }; grp.position.set(tx, 0, tz); root.add(grp); food.push(grp);
   if (!drop) return; grp.position.x = tx + 3.2;
   anims.push({ k: 'hop', o: grp, x0: tx + 3.2, x1: tx, n: 4, t0: performance.now() });
@@ -1048,7 +1085,7 @@ function piece(g, idx, drop){
   grp.rotation.y = rnd(n + 9) * Math.PI * 2; grp.userData = { name: g.name, ty: y, g };
   const sl = !!(ingModel(g.name) && SLICED.test(g.name)), kk = food.filter(f => f.userData.name === g.name).length;
   if (sl) { grp.rotation.y = 0; grp.userData.kk = kk;  // อกไก่/ไข่: แต่ละชิ้นตกเองด้วยฟิสิกส์
-    if (!/อกไก่/.test(g.name)) grp.position.set(0, 0, 0); else grp.position.set(type === 2 ? .25 : .35, 0, kk ? -.62 : .45);
+    if (!/อกไก่/.test(g.name)) grp.position.set(type === 1 ? -.76 : 0, 0, type === 1 ? .1 : 0); else grp.position.set(type === 1 ? -.3 : .25, 0, kk ? -.62 : .45);
     root.add(grp); food.push(grp); return; }
   grp.position.set(x, drop ? 2.8 : y, z); root.add(grp); food.push(grp);
   // ข้าว/คาร์บ: ตกลงแบบนุ่ม มีแรงโน้มถ่วง แล้วยุบ-เด้งเหมือนก้อนนุ่มๆ · อย่างอื่น: เด้งปกติ
@@ -1081,12 +1118,14 @@ function grabSetup(el){
 // ขอบเขตที่ของชิ้นนี้ขยับได้ คิดจากขนาดจริงของชิ้น จะได้ไม่โผล่ทะลุผนังด้านไหนเลย
 function boundsOf(o, side){
   const b = new THREE.Box3().setFromObject(o, true), c = root.worldToLocal(o.parent.localToWorld(o.position.clone())), lo3 = root.worldToLocal(b.min.clone()), hi3 = root.worldToLocal(b.max.clone());
+  if (type === 1) return { r: 1.62, hx: (hi3.x - lo3.x) / 2, hz: (hi3.z - lo3.z) / 2 };
   const X = 1.9, Z = 1.29; let x0 = -X, x1 = X; if (type === 2) { if (side < 0) x1 = -.62; else x0 = -.48; }
   const fit = (a, b2, l, h) => { const lo = a + l, hi = b2 - h; return lo > hi ? [(lo + hi) / 2, (lo + hi) / 2] : [lo, hi]; };
   return { x: fit(x0, x1, c.x - lo3.x, hi3.x - c.x), z: fit(-Z, Z, c.z - lo3.z, hi3.z - c.z), hx: (hi3.x - lo3.x) / 2, hz: (hi3.z - lo3.z) / 2, X, Z };
 }
 // บีบตำแหน่งให้อยู่ในกล่อง รวมมุมโค้งทั้งสี่มุม
 function clampIn(v, B){
+  if (B.r) { const m = Math.max(0, B.r - Math.max(B.hx, B.hz)), l = Math.hypot(v.x, v.z); if (l > m) { v.x *= m / l; v.z *= m / l; } return v; }  // กล่องกลม
   v.x = Math.max(B.x[0], Math.min(B.x[1], v.x)); v.z = Math.max(B.z[0], Math.min(B.z[1], v.z));
   const r = .5, sx = Math.sign(v.x), sz = Math.sign(v.z), sup = Math.sqrt((B.hx * B.hx + B.hz * B.hz) / 2), ov = (Math.abs(v.x) + Math.abs(v.z)) * .7071 + sup - ((B.X - r + B.Z - r) * .7071 + r);
   if (ov > 0 && Math.abs(v.x) + B.hx * .7 > B.X - r && Math.abs(v.z) + B.hz * .7 > B.Z - r) { v.x -= sx * ov * .7071; v.z -= sz * ov * .7071; }
@@ -1132,7 +1171,7 @@ function landAt(w, grp){ const [lx, lz] = w.userData.ext || [.23, .54];
   const ex = new Set(); root.traverse(o => { if (o.userData.isSlice && (o.userData.air || o === w)) o.traverse(m => ex.add(m)); });
   const tg = []; root.traverse(o => { if (o.isMesh && !ex.has(o)) { let v = true, p = o; while (p) { if (!p.visible) { v = false; break; } p = p.parent; } if (v) tg.push(o); } });
   root.updateMatrixWorld(true);
-  const h = [[-lx, 0], [lx, 0], [0, -lz], [0, lz]].map(([px, pz]) => { const v = new THREE.Vector3(px, 0, pz).applyAxisAngle(YAX, w.rotation.y).add(w.position); grp.localToWorld(v); { const q = root.worldToLocal(v.clone()); q.x = Math.max(-1.85, Math.min(1.85, q.x)); q.z = Math.max(-1.24, Math.min(1.24, q.z)); if (type === 2 && w.position.x + grp.position.x > -.55) q.x = Math.max(-.44, q.x); v.copy(root.localToWorld(q)); } v.y = 3;
+  const h = [[-lx, 0], [lx, 0], [0, -lz], [0, lz]].map(([px, pz]) => { const v = new THREE.Vector3(px, 0, pz).applyAxisAngle(YAX, w.rotation.y).add(w.position); grp.localToWorld(v); { const q = root.worldToLocal(v.clone()); if (type === 1) { const l = Math.hypot(q.x, q.z); if (l > 1.55) { q.x *= 1.55 / l; q.z *= 1.55 / l; } } else { q.x = Math.max(-1.85, Math.min(1.85, q.x)); q.z = Math.max(-1.24, Math.min(1.24, q.z)); } if (type === 2 && w.position.x + grp.position.x > -.55) q.x = Math.max(-.44, q.x); v.copy(root.localToWorld(q)); } v.y = 3;
     RC.set(v, DOWN); const hit = RC.intersectObjects(tg, false)[0]; return hit ? root.worldToLocal(hit.point.clone()).y : .05; });
   const cl = (a, m) => Math.max(-m, Math.min(m, a));
   const R0 = { y: Math.max((h[0] + h[1]) / 2, (h[2] + h[3]) / 2) - .02, roll: cl(Math.atan2(h[1] - h[0], lx * 2), .55), pitch: cl(Math.atan2(h[2] - h[3], lz * 2), .4) };
@@ -1274,7 +1313,7 @@ window.Box3D = {
     food.forEach(f => root.remove(f)); food = []; anims = []; root.position.set(0, 0, 0); root.scale.setScalar(1); el.classList.remove('fly'); el.style.transform = ''; el.style.opacity = '';
     makeTray(t);
     el.querySelectorAll('.lbl').forEach(x => x.remove());
-    (c.slots || []).forEach((s, i, a) => { const d = document.createElement('div'); d.className = 'lbl'; d.textContent = 'ช่อง' + (a.length > 1 ? (i ? 'ขวา' : 'ซ้าย') : '') + ': ' + s.label;
+    (t === 1 && el.closest('.full3d') ? [] : c.slots || []).forEach((s, i, a) => { const d = document.createElement('div'); d.className = 'lbl'; d.textContent = 'ช่อง' + (a.length > 1 ? (i ? 'ขวา' : 'ซ้าย') : '') + ': ' + s.label;
       d.style[i ? 'right' : 'left'] = '12px'; if (el.closest('.full3d')) d.textContent = a.length > 1 ? (i ? 'ช่องขวา' : 'ช่องซ้าย') : 'กล่องของคุณ'; el.appendChild(d); });
     // ป้ายวิธีหมุน/ซูม: โผล่ครั้งแรกแล้วจางช้ากว่าป้ายช่อง (ราว 5 วินาที)
     const hn = el.querySelector('.hint');
