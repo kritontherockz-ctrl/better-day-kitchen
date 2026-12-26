@@ -246,6 +246,7 @@ body.b3d nav{bottom:calc(10px + env(safe-area-inset-bottom));width:calc(100% - 2
 .steps div.on{color:var(--olive);font-weight:700}.steps div.on span{background:var(--olive);border-color:var(--olive)}.steps div.on:before{background:var(--olive)}
 .hist{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0ead9;font-size:14px}.hist:last-child{border:0}
 .hist button{border:1px solid var(--olive);color:var(--olive);background:#fff;border-radius:10px;padding:4px 10px;font-size:13px}
+.ntc{display:flex;gap:10px;background:#fff6dc;border-color:var(--gold);font-size:14px;line-height:1.55}.ntc i{font-size:20px;color:#a67c1a;flex:none}.ntc b{color:#7a5a10}
 .trk0{text-align:center;padding:10px 24px 14px}.trk0 img{width:min(78%,300px);border-radius:28px;display:block;margin:0 auto 18px}.trk0 h2{color:var(--olive);margin:0 0 6px;font-size:24px}.trk0 p{margin:0;color:var(--muted);font-size:16px}
 .empty{text-align:center;color:var(--muted);padding:30px 20px}
 .empty i{font-size:44px;color:#cfc5ab;display:block;margin-bottom:6px}
@@ -663,15 +664,15 @@ function doneGo(r){ $('done6').classList.remove('on'); S.parts = []; S.picked = 
 // ===== ตะกร้า =====
 let MAP = null, PIN = null;
 function cart(){
-  still('cart');
+  still('cart'); const nt = S.notice && S.notice.length ? '<div class="card ntc"><i class="ti ti-info-circle"></i><div><b>ร้านเพิ่งอัปเดต เช็กอีกครั้งก่อนโอนนะ</b>' + S.notice.map(x => '<br>' + esc(x)).join('') + '</div></div>' : '';
   const ks = Object.keys(S.cart.items).filter(k => menuBy(k));
   if (!ks.length && !S.cart.boxes.length) {
-    $('app').innerHTML = '<div class="screen">' + hdr('ตะกร้าสินค้า', true) + '<div class="empty"><i class="ti ti-shopping-cart"></i>ตะกร้ายังว่าง<br><br><button class="bigbtn" onclick="go(\'menu\')">เลือกเมนู</button><button class="bigbtn ghost" onclick="go(\'build\')">จัดกล่องเอง 3D</button></div></div>';
+    $('app').innerHTML = '<div class="screen">' + hdr('ตะกร้าสินค้า', true) + nt + '<div class="empty"><i class="ti ti-shopping-cart"></i>ตะกร้ายังว่าง<br><br><button class="bigbtn" onclick="go(\'menu\')">เลือกเมนู</button><button class="bigbtn ghost" onclick="go(\'build\')">จัดกล่องเอง 3D</button></div></div>';
     return;
   }
   const P = S.prof, rounds = SHOP.rounds;
   if (!S.round || !rounds.some(r => r.name === S.round)) S.round = rounds[0] ? rounds[0].name : '';
-  $('app').innerHTML = '<div class="screen">' + demoBar() + hdr('ตะกร้าสินค้า (' + (ks.length + S.cart.boxes.length) + ' รายการ)', true) +
+  $('app').innerHTML = '<div class="screen">' + demoBar() + hdr('ตะกร้าสินค้า (' + (ks.length + S.cart.boxes.length) + ' รายการ)', true) + nt +
     '<div class="card">' + ks.map(k => { const m = menuBy(k), e = esc(k);
       return '<div class="ci"><span class="th"' + bgs(m.img) + '>' + (m.img ? '' : '<i class="ti ti-salad"></i>') + '</span><div class="t"><b>' + e + '</b><small>' + baht(m.price) + ' บาท' + (m.kcal ? ' · ' + m.kcal + ' kcal' : '') + '</small></div>' +
         '<span class="stp"><button onclick="addItem(\'' + e + '\',-1);cart()">−</button><span>' + S.cart.items[k] + '</span><button class="p" onclick="addItem(\'' + e + '\',1);cart()">+</button></span></div>'; }).join('') +
@@ -749,7 +750,7 @@ function toPay(){
     if (!String(P.address || '').trim()) return e.textContent = 'กรอกที่อยู่';
     if (t.err) return e.textContent = t.err;
   }
-  S.slip = ''; go('pay');
+  S.slip = ''; S.notice = null; go('pay');
 }
 
 // ===== ชำระเงิน =====
@@ -761,8 +762,30 @@ function ppPayload(id, amount){
   let crc = 0xFFFF; for (let i = 0; i < p.length; i++) { crc ^= p.charCodeAt(i) << 8; for (let j = 0; j < 8; j++) crc = crc & 0x8000 ? (crc << 1) ^ 0x1021 : crc << 1; crc &= 0xFFFF; }
   return p + crc.toString(16).toUpperCase().padStart(4, '0');
 }
-function pay(){
+// ก่อนขึ้น QR ทุกครั้ง: ดึงราคา เมนู และรอบล่าสุดจากร้านมาเทียบ ถ้าเปลี่ยนไปให้กลับไปดูตะกร้าก่อน ลูกค้าจะได้ไม่โอนยอดเก่า
+async function pay(){
   if (!cartCount()) return go('cart');
+  $('app').innerHTML = '<div class="screen">' + demoBar() + hdr('ชำระเงิน', true) + '<div class="empty"><span class="spin" style="margin:0 auto 12px;display:block"></span>กำลังเช็กราคาล่าสุด...</div></div>';
+  let n; try { n = await api('shop'); } catch (e) {
+    if (location.hash === '#pay') $('app').innerHTML = '<div class="screen">' + hdr('ชำระเงิน', true) + '<div class="empty"><i class="ti ti-wifi-off"></i>เช็กราคาล่าสุดไม่ได้ ลองใหม่อีกครั้งนะ<br><br><button class="bigbtn" onclick="pay()">ลองใหม่</button></div></div>';
+    return; }
+  if (location.hash !== '#pay') return;
+  const msg = syncShop(n);
+  if (msg.length) { S.notice = msg; return go('cart'); }
+  drawPay();
+}
+function syncShop(n){
+  const t0 = cartTotals(), msg = [], names = Object.keys(S.cart.items); SHOP = n;
+  const lost = names.filter(k => !menuBy(k)); lost.forEach(k => delete S.cart.items[k]);
+  const nb = S.cart.boxes.length; S.cart.boxes = S.cart.boxes.filter(boxFits); const lostB = nb - S.cart.boxes.length;
+  if (lost.length) msg.push(lost.join(', ') + ' หยุดขายแล้ว เอาออกจากตะกร้าให้แล้ว');
+  if (lostB) msg.push('กล่องจัดเอง ' + lostB + ' กล่องมีวัตถุดิบที่หมด เอาออกจากตะกร้าให้แล้ว');
+  if (!n.settings.open) msg.push('ร้านปิดรับออร์เดอร์ชั่วคราว');
+  if (!n.rounds.some(r => r.name === S.round)) msg.push((S.round || 'รอบที่เลือก') + ' ปิดรับแล้ว เลือกรอบใหม่ได้เลย');
+  const t1 = cartTotals(); if (Math.abs(t1.total - t0.total) > .5) msg.push('ยอดเปลี่ยนจาก ' + baht(t0.total) + ' เป็น ' + baht(t1.total) + ' บาท');
+  save(); return msg;
+}
+function drawPay(){
   const t = cartTotals(), st = SHOP.settings;
   $('app').innerHTML = '<div class="screen">' + demoBar() + hdr('ชำระเงิน', true) +
     '<div class="card">' + (st.promptpay ? '<div class="qrbox"><div id="qr"></div><div><span class="pp">PromptPay</span><div class="amt">' + t.total.toFixed(2) + ' บาท</div><small style="color:var(--muted)">ชื่อบัญชี: ' + esc(st.account) + '</small></div></div>' +
@@ -821,7 +844,7 @@ async function sendOrder(btn){
   if (!S.slip) return toast('แนบสลิปก่อน');
   btn.disabled = true; btn.innerHTML = '<span class="spin" style="width:18px;height:18px;border-width:2px;border-top-color:#fff"></span> กำลังส่งออร์เดอร์...';
   const P = S.prof; ['name', 'address', 'shipNote'].forEach(k => { if (P[k]) P[k] = cleanTx(P[k]); });
-  const order = { name: P.name, phone: P.phone, delivery: S.deliv, lat: P.lat, lng: P.lng, address: P.address, shipNote: P.shipNote, round: S.round,
+  const order = { seen: cartTotals().total, name: P.name, phone: P.phone, delivery: S.deliv, lat: P.lat, lng: P.lng, address: P.address, shipNote: P.shipNote, round: S.round,
     items: Object.keys(S.cart.items).map(k => ({ menu: k, qty: S.cart.items[k] })), boxes: S.cart.boxes.map(b => ({ type: b.type, parts: b.parts, qty: b.qty, img: b.img || '' })), slip: S.slip, cutlery: wantCut() };
   try {
     const r = await api('order', { order });
