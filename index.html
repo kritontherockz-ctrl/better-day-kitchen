@@ -65,6 +65,7 @@ h3.sec a{font-size:13px;color:var(--olive);font-weight:400;text-decoration:none}
 .cbar{position:fixed;left:50%;transform:translateX(-50%);bottom:78px;width:calc(100% - 28px);max-width:452px;background:var(--olive);color:#fff;border-radius:16px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;z-index:25;box-shadow:0 8px 20px rgba(40,50,20,.3);border:0;font-size:15px;animation:cbin .28s ease}
 @keyframes cbin{from{transform:translate(-50%,24px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
 .noanim .screen{animation:none}
+.cbar.still{animation:none}
 .cbar b{display:flex;align-items:center;gap:4px}
 nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid var(--line);display:flex;z-index:30;padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;border:0;background:none;padding:8px 0 10px;font-size:11px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
@@ -480,7 +481,7 @@ function drawMenu(){
 function drawCbar(){
   let b = document.querySelector('.cbar'); const n = cartCount();
   if (!n || (location.hash || '#home') !== '#menu') { if (b) b.remove(); return; }
-  if (!b) { b = document.createElement('button'); b.className = 'cbar'; b.onclick = () => go('cart'); document.body.appendChild(b); }
+  if (!b) { b = document.createElement('button'); b.className = 'cbar' + (document.body.dataset.p === 'menu' ? '' : ' still'); b.onclick = () => go('cart'); document.body.appendChild(b); }
   b.innerHTML = '<span>' + n + ' กล่อง · ' + baht(cartTotals().food) + ' บาท</span><b>ดูตะกร้า <i class="ti ti-shopping-cart"></i></b>';
 }
 function addItem(name, d){
