@@ -38,6 +38,7 @@ label{display:block;font-size:13px;color:#6b6858;margin:10px 0 4px}
 .mode{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;cursor:pointer;transition:transform .15s}
 .mode:active{transform:scale(.97)}
 .mode .im{height:110px;background:var(--olive-l) center/cover;display:flex;align-items:center;justify-content:center;font-size:42px;color:var(--olive)}
+.mode .im{position:relative}.mode .b3{position:absolute;top:8px;left:8px;display:flex;align-items:center;gap:3px;background:rgba(255,250,240,.92);color:var(--olive);border-radius:10px;padding:1px 8px;font-size:12px;font-weight:700}
 .mode div.t{padding:10px 12px}.mode b{display:block;font-size:16px}.mode small{color:var(--muted);font-size:12px}
 .mode em{display:block;font-style:normal;color:var(--gold);font-size:12px;margin-top:4px;font-weight:700}
 h3.sec{margin:18px 14px 8px;font-size:17px;display:flex;align-items:center;justify-content:space-between}
@@ -61,7 +62,9 @@ h3.sec a{font-size:13px;color:var(--olive);font-weight:400;text-decoration:none}
 .stp{display:flex;align-items:center;gap:6px}.stp button{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--olive);font-size:16px;display:flex;align-items:center;justify-content:center}
 .stp button.p{background:var(--olive);color:#fff;border-color:var(--olive)}.stp span{min-width:18px;text-align:center;font-weight:700}
 .tagp{position:absolute;top:8px;left:8px;background:rgba(255,255,255,.92);color:var(--olive);border-radius:10px;padding:1px 8px;font-size:11px;font-weight:700}
-.cbar{position:fixed;left:50%;transform:translateX(-50%);bottom:78px;width:calc(100% - 28px);max-width:452px;background:var(--olive);color:#fff;border-radius:16px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;z-index:25;box-shadow:0 8px 20px rgba(40,50,20,.3);border:0;font-size:15px;animation:up .25s ease}
+.cbar{position:fixed;left:50%;transform:translateX(-50%);bottom:78px;width:calc(100% - 28px);max-width:452px;background:var(--olive);color:#fff;border-radius:16px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;z-index:25;box-shadow:0 8px 20px rgba(40,50,20,.3);border:0;font-size:15px;animation:cbin .28s ease}
+@keyframes cbin{from{transform:translate(-50%,24px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+.noanim .screen{animation:none}
 .cbar b{display:flex;align-items:center;gap:4px}
 nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid var(--line);display:flex;z-index:30;padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;border:0;background:none;padding:8px 0 10px;font-size:11px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
@@ -81,10 +84,13 @@ nav button .bd{position:absolute;top:4px;left:56%;background:var(--olive);color:
 .stage .lbl.empty:after{content:' · ยังไม่ได้เลือก'}
 @keyframes blink{50%{opacity:.45}}
 .stage .lbl{position:absolute;top:8px;z-index:2;max-width:calc(50% - 18px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;background:rgba(255,250,240,.9);border:1px dashed #d4b98a;border-radius:10px;padding:2px 8px;color:#7a6248;pointer-events:none}
+/* เลือกรส */
+.flb{display:flex;align-items:center;width:100%;text-align:left;font-family:inherit;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:8px;color:var(--ink)}.flb span{flex:1}.flb b{display:block;font-size:16px}.flb small{color:var(--muted);font-size:13px}.flb i{color:var(--olive);font-size:20px}.flb.on{border-color:var(--olive);background:#f0f4e4}
+.flc{display:inline-block;margin-top:3px;background:var(--olive);color:#fff;border-radius:9px;padding:1px 8px;font-size:11.5px;font-weight:700}.flc.no{background:#eaf0da;color:var(--olive)}
 /* เลือกกล่องก่อนเริ่มจัด */
-.pkb{display:flex;gap:14px;align-items:center;width:calc(100% - 28px);margin:14px 14px 0;padding:16px;border:1.5px solid var(--line);border-radius:22px;background:#fff;text-align:left;font-family:inherit;color:var(--ink);animation:rise .45s cubic-bezier(.2,1.2,.4,1) both}
+.pkb{display:block;overflow:hidden;width:calc(100% - 28px);margin:12px 14px 0;padding:0;border:1.5px solid var(--line);border-radius:22px;background:#fff;text-align:left;font-family:inherit;color:var(--ink);animation:rise .45s cubic-bezier(.2,1.2,.4,1) both}
 .pkb+.pkb{animation-delay:.08s}.pkb:active{border-color:var(--olive);transform:scale(.985)}
-.pkb svg{flex:0 0 112px;width:112px;height:92px}.pkb b{display:block;font-size:18px}.pkb p{margin:3px 0 8px;font-size:13px;color:var(--muted);line-height:1.45}
+.pkb .ph{display:block;width:100%;height:172px;background:#e7c898 center/cover}.pkb .tx{padding:12px 16px 15px}.pkb b{display:block;font-size:18px}.pkb p{margin:3px 0 8px;font-size:13px;color:var(--muted);line-height:1.45}
 .pkm{display:inline-flex;align-items:center;gap:5px;border-radius:12px;padding:3px 10px;font-size:13px;font-weight:700;background:#eaf0da;color:var(--olive)}.pkm.no{background:#f8e7df;color:#a8452c}
 .pkh{margin:18px 18px 0;font-size:15px;color:var(--muted)}
 .bnote{position:relative;z-index:5;width:max-content;max-width:calc(100% - 28px);margin:6px auto 0;padding:3px 12px;border-radius:12px;font-size:12px;font-weight:600;background:rgba(255,250,240,.72);color:var(--olive);text-align:center}.bnote.no{color:#a8452c}
@@ -303,6 +309,7 @@ const DEMO = {
     { name: 'มะเขือเทศเชอรี่', cat: 'ผัก', img: '', portion: 60, unit: 'กรัม', price: 15, kcal: 11, p: 0.5, c: 2.3, f: 0.1 },
     { name: 'แครอท', cat: 'ผัก', img: '', portion: 60, unit: 'กรัม', price: 8, kcal: 25, p: 0.5, c: 5.8, f: 0.1 },
     { name: 'น้ำสลัดงาญี่ปุ่น', cat: 'ซอส', img: '', portion: 30, unit: 'มล.', price: 13, kcal: 120, p: 0.6, c: 4.2, f: 11 }],
+  flavors: { 'อกไก่': [{ n: 'ต้นตำรับ', d: 'กลมกล่อม ไม่เผ็ด' }, { n: 'ต้นตำรับใส่พริก', d: 'กลมกล่อม เผ็ดนิดๆ' }, { n: 'พริกไทยดำ', d: 'หอมพริกไทยดำ' }, { n: 'หมักขิง', d: 'หอมขิงอ่อนๆ' }] },
   boxes: { 1: { name: 'กล่องกลม', slots: [{ label: 'ชามรวม', cats: { 'โปรตีน': 1, 'ผัก': 3, 'ซอส': 1, 'ท็อปปิ้ง': 2 } }] },
     2: { name: 'กล่องเหลี่ยม 2 ช่อง', slots: [{ label: 'ฐาน (คาร์บ)', cats: { 'คาร์บ': 1 } }, { label: 'โปรตีน + ผัก', cats: { 'โปรตีน': 1, 'ผัก': 3, 'ซอส': 1, 'ท็อปปิ้ง': 2 } }] } }
 };
@@ -376,10 +383,13 @@ function route(){
   const r = (location.hash || '#home').slice(1);
   if (!SHOP) return;
   if (r !== 'build' && window.Box3D) Box3D.pause();
-  window.scrollTo(0, 0);
+  window.scrollTo(0, 0); if (r !== 'menu') { const cb = document.querySelector('.cbar'); if (cb) cb.remove(); }
+  still('');
   ({ home, menu: menuPage, build, cart, pay, done, goal: goalPage, me }[r] || home)();
-  drawNav(r);
+  document.body.dataset.p = r; drawNav(r);
 }
+// วาดหน้าเดิมซ้ำ (เช่น กดเพิ่มจำนวน) ไม่ต้องเล่นเอฟเฟกต์เปิดหน้าใหม่ จะได้ไม่แวบ
+function still(p){ document.body.classList.toggle('noanim', !!p && document.body.dataset.p === p); }
 function hdr(title, back, right){
   return '<div class="top"><button class="ib" onclick="' + (back ? 'history.length>1?history.back():go(\'home\')' : '') + '" aria-label="กลับ"' + (back ? '' : ' style="visibility:hidden"') + '><i class="ti ti-chevron-left"></i></button><h1>' + title + '</h1>' + (right || '<span class="ib"></span>') + '</div>';
 }
@@ -433,7 +443,7 @@ function home(){
     (areaTxt() ? '<div style="margin:8px 14px 0;font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center"><i class="ti ti-truck-delivery" style="color:var(--olive)"></i>' + areaTxt() + '</div>' : '') +
     '<div class="hero"' + bgs(img1) + '><h2>อาหารคลีน<br>ส่งถึงบ้าน</h2>' + (r0 ? '<span class="chip"><i class="ti ti-truck-delivery"></i>รอบส่งถัดไป: ' + esc(r0.name.replace('รอบ ', 'ส่ง ')) + ' · ปิดรับ ' + esc(r0.close.slice(0, 5)) + '</span>' : '') + '</div>' +
     '<div class="modes"><div class="mode" onclick="go(\'menu\')"><div class="im"' + bgs(img1) + '>' + (img1 ? '' : '<i class="ti ti-salad"></i>') + '</div><div class="t"><b>เลือกเมนูสำเร็จรูป</b><small>ไม่ต้องคิด กดสั่งได้เลย</small></div></div>' +
-    '<div class="mode" onclick="go(\'build\')"><div class="im" style="background:linear-gradient(135deg,#f3e7c4,#eef1e4)"><i class="ti ti-box"></i></div><div class="t"><b>จัดกล่องเอง 3D</b><small>เลือกวัตถุดิบเอง นับแคลให้อัตโนมัติ</small><em>ลองเลย ›</em></div></div></div>' +
+    '<div class="mode" onclick="go(\'build\')"><div class="im" style="background-image:url(pic-build.jpg)"><span class="b3"><i class="ti ti-3d-cube-sphere"></i>3D</span></div><div class="t"><b>จัดกล่องเอง 3D</b><small>เลือกวัตถุดิบเอง นับแคลให้อัตโนมัติ</small><em>ลองเลย ›</em></div></div></div>' +
     (packs.length ? '<h3 class="sec">แพ็กแนะนำ คุ้มกว่า<a href="#menu" onclick="S.mcat=\'แพ็ก\'">ดูทั้งหมด</a></h3><div class="hs">' + packs.map(m =>
       '<div class="pk" onclick="menuSheet(\'' + esc(m.name) + '\')"><div class="im"' + bgs(m.img) + '></div><div class="t"><b>' + esc(m.name) + '</b><small>' + packBoxes(m) + ' กล่อง · ' + baht(m.price) + ' บาท</small></div></div>').join('') + '</div>' : '') +
     '<h3 class="sec">ยังไม่รู้จะกินเท่าไหร่?</h3><div class="card" onclick="go(\'goal\')" style="cursor:pointer;display:flex;gap:10px;align-items:center;margin-top:0"><i class="ti ti-target-arrow" style="font-size:30px;color:var(--olive)"></i><div style="flex:1"><b>หาเป้าที่พอดีกับคุณ</b><br><small style="color:var(--muted)">' +
@@ -466,12 +476,12 @@ function drawMenu(){
     : '<p class="empty" style="grid-column:1/-1">ไม่พบเมนู</p>';
   drawCbar();
 }
+// แถบตะกร้า: อยู่นอกหน้าเพจและใช้ตัวเดิมตลอด เปลี่ยนแค่ตัวเลข จะได้ไม่ขยับตอนเปลี่ยนหมวดหรือเพิ่มเมนู
 function drawCbar(){
-  const old = document.querySelector('.cbar'); if (old) old.remove();
-  const n = cartCount(); if (!n) return;
-  const b = document.createElement('button'); b.className = 'cbar'; b.onclick = () => go('cart');
+  let b = document.querySelector('.cbar'); const n = cartCount();
+  if (!n || (location.hash || '#home') !== '#menu') { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('button'); b.className = 'cbar'; b.onclick = () => go('cart'); document.body.appendChild(b); }
   b.innerHTML = '<span>' + n + ' กล่อง · ' + baht(cartTotals().food) + ' บาท</span><b>ดูตะกร้า <i class="ti ti-shopping-cart"></i></b>';
-  document.querySelector('#app .screen').appendChild(b);
 }
 function addItem(name, d){
   const q = Math.max(0, (S.cart.items[name] || 0) + d);
@@ -515,11 +525,9 @@ function used(){ const u = {}; S.parts.forEach(x => { const g = ingBy(x.ing); if
 // กล่องกลมไม่มีช่องข้าว: เช็กจากการตั้งค่ากล่องของร้าน
 const riceOk = t => limits(t)['คาร์บ'] != null;
 const boxFits = b => b.parts.every(p => { const g = ingBy(p.ing); return g && limits(b.type)[g.cat] != null; });
-const PK_SVG = { 2: '<svg viewBox="0 0 112 92"><rect x="6" y="14" width="100" height="66" rx="11" fill="#c8a272"/><rect x="12" y="20" width="40" height="54" rx="7" fill="#efe2c6"/><rect x="57" y="20" width="43" height="54" rx="7" fill="#efe2c6"/><rect x="16" y="24" width="32" height="46" rx="9" fill="#6b4560"/><circle cx="71" cy="36" r="10" fill="#8db25a"/><circle cx="87" cy="34" r="9" fill="#76a04f"/><rect x="63" y="46" width="30" height="9" rx="4.5" fill="#d9a468"/><rect x="65" y="58" width="29" height="9" rx="4.5" fill="#e2b47c"/><circle cx="92" cy="47" r="5" fill="#d8432f"/></svg>',
-  1: '<svg viewBox="0 0 112 92"><circle cx="56" cy="47" r="41" fill="#c8a272"/><circle cx="56" cy="47" r="35" fill="#efe2c6"/><circle cx="42" cy="34" r="13" fill="#8db25a"/><circle cx="62" cy="29" r="12" fill="#76a04f"/><circle cx="76" cy="42" r="11" fill="#9cbf6e"/><circle cx="37" cy="54" r="11" fill="#76a04f"/><rect x="43" y="42" width="33" height="9" rx="4.5" fill="#d9a468"/><rect x="45" y="54" width="33" height="9" rx="4.5" fill="#e2b47c"/><ellipse cx="54" cy="71" rx="9" ry="7" fill="#fff"/><circle cx="54" cy="71" r="4" fill="#f0b63c"/><circle cx="74" cy="67" r="5" fill="#d8432f"/><circle cx="31" cy="42" r="5" fill="#d8432f"/></svg>' };
 function pickBox(){
   if (window.Box3D) Box3D.pause();
-  const card = (t, d) => '<button class="pkb" onclick="choose(' + t + ')">' + PK_SVG[t] + '<div><b>' + SHOP.boxes[t].name + '</b><p>' + d + '</p>' +
+  const card = (t, d) => '<button class="pkb" onclick="choose(' + t + ')"><span class="ph" style="background-image:url(pic-box-' + t + '.jpg)"></span><div class="tx"><b>' + SHOP.boxes[t].name + '</b><p>' + d + '</p>' +
     (riceOk(t) ? '<span class="pkm"><i class="ti ti-check"></i>สำหรับเมนูที่มีข้าว</span>' : '<span class="pkm no"><i class="ti ti-x"></i>ใส่ข้าวไม่ได้</span>') + '</div></button>';
   $('app').innerHTML = '<div class="screen">' + demoBar() + hdr('จัดกล่องอาหารเอง 3D', true, cartBtn()) + '<div class="pkh">เลือกกล่องก่อน แล้วค่อยใส่วัตถุดิบ</div>' +
     card(2, 'ข้าวอยู่ช่องซ้าย โปรตีนกับผักอยู่ช่องขวา') + card(1, 'สลัดหรือโปรตีนล้วน รวมกันในกล่องเดียว') + '</div>';
@@ -576,7 +584,7 @@ function drawBuilder(){
     return '<div class="meter' + (pct >= 100 ? ' full' : '') + '"><em>' + (sls.length > 1 ? (i ? 'ช่องขวา' : 'ช่องซ้าย') : 'พื้นที่ในกล่อง') + '</em><span><i style="width:' + pct + '%"></i></span><b>' + (pct >= 100 ? 'เต็ม' : pct + '%') + '</b></div>'; }).join('');
   $('igrid').innerHTML = SHOP.ings.filter(g => g.cat === S.icat).map(g => { const x = S.parts.find(p => p.ing === g.name), n = x ? x.portions : 0, rf = roomFor(g), full = !!rf, k = esc(g.name);
     return '<div class="ic' + (n ? ' on' : '') + (full && !n ? ' dis' : '') + '" onclick="addPart(\'' + k + '\')"><span class="th"' + bgs(g.img) + '>' + (g.img ? '' : '<i class="ti ' + (CAT_ICO[g.cat] || 'ti-point') + '"></i>') + '</span>' +
-      '<div><b>' + k + '</b><small>' + g.portion + ' ' + esc(g.unit) + ' · ' + g.kcal + ' kcal<br>+' + g.price + ' ฿</small></div>' + (n ? '<span class="n">×' + n + (n >= MAXP ? ' สูงสุด' : '') + '</span><button class="rm" onclick="event.stopPropagation();rmPart(\'' + k + '\')" aria-label="เอาออก">−</button>' : '') + '</div>'; }).join('') || '<p class="empty" style="grid-column:1/-1">ยังไม่มีวัตถุดิบในหมวดนี้</p>';
+      '<div><b>' + k + '</b><small>' + g.portion + ' ' + esc(g.unit) + ' · ' + g.kcal + ' kcal<br>+' + g.price + ' ฿</small>' + (x && x.fl ? '<span class="flc" onclick="event.stopPropagation();pickFl(\'' + k + '\')">' + esc(x.fl) + ' <i class="ti ti-pencil"></i></span>' : !x && flOf(g.name) ? '<span class="flc no">เลือกได้ ' + flOf(g.name).length + ' รส</span>' : '') + '</div>' + (n ? '<span class="n">×' + n + (n >= MAXP ? ' สูงสุด' : '') + '</span><button class="rm" onclick="event.stopPropagation();rmPart(\'' + k + '\')" aria-label="เอาออก">−</button>' : '') + '</div>'; }).join('') || '<p class="empty" style="grid-column:1/-1">ยังไม่มีวัตถุดิบในหมวดนี้</p>';
   // ไม่บังคับ: ลูกค้าเลือกได้อิสระ แค่ชวนเบาๆ ถ้ายังขาดโปรตีนหรือแคลยังน้อย (ราคาเริ่มต้นกันร้านขาดทุนอยู่แล้ว)
   const mb = $('minibar'); if (mb) mb.innerHTML = '<button class="mb-info" onclick="toggleSheet()" aria-label="ย่อ/ขยายแผงเลือกวัตถุดิบ"><i class="ti ti-chevron-' + (S.mini3d ? 'up' : 'down') + '"></i><span><b>' + bc.kcal + '</b> kcal · โปรตีน <b>' + bc.p + '</b>g<small>' + (S.mini3d ? (S.parts.length ? 'แตะเพื่อเลือกวัตถุดิบเพิ่ม' : 'แตะเพื่อเลือกวัตถุดิบ') : 'แตะเพื่อย่อแผง ดูกล่องเต็มๆ') + '</small></span></button>' +
     '<button class="mb-close" onclick="closeBox()"' + (S.parts.length ? '' : ' disabled') + '><i class="ti ti-package"></i>ปิดกล่อง<b>' + baht(bc.price) + '.-</b></button>';
@@ -587,12 +595,23 @@ function drawBuilder(){
   $('nudge').innerHTML = nudge; $('nudge').style.display = nudge ? '' : 'none';
   const sf = slotFilled(); document.querySelectorAll('#stage .lbl').forEach((l, i) => l.classList.toggle('empty', !sf[i]));
 }
-function addPart(name){
+// รสอกไก่: แตะไก่ครั้งแรกให้เลือกรสก่อน · กล่องละ 1 รส เปลี่ยนทีหลังได้
+const flOf = name => (SHOP.flavors || {})[name] || null;
+const partTxt = p => p.ing + (p.fl ? ' ' + p.fl : '');
+function pickFl(name){
+  const x = S.parts.find(p => p.ing === name), k = esc(name);
+  $('sbx').innerHTML = '<div class="pad"><h2 style="margin:0">เลือกรส' + k + '</h2><p style="margin:2px 0 10px;color:var(--muted);font-size:13px">ราคาเท่ากันทุกรส</p>' + flOf(name).map((f, i) =>
+    '<button class="flb' + (x && x.fl === f.n ? ' on' : '') + '" onclick="setFl(\'' + k + '\',' + i + ')"><span><b>' + esc(f.n) + '</b><small>' + esc(f.d || '') + '</small></span><i class="ti ti-' + (x && x.fl === f.n ? 'circle-check-filled' : 'chevron-right') + '"></i></button>').join('') + '</div>';
+  $('sheet').classList.add('on');
+}
+function setFl(name, i){ const f = flOf(name)[i].n, x = S.parts.find(p => p.ing === name); closeSheet(); if (x) { x.fl = f; drawBuilder(); toast('เปลี่ยนเป็นรส' + f); } else addPart(name, f); }
+function addPart(name, fl){
   const g = ingBy(name), L = limits(S.btype), u = used();
   const why = roomFor(g); const sl = SHOP.boxes[S.btype].slots;
   if (why === 'max') return toast(g.name + ' ใส่ได้สูงสุด ' + MAXP + ' เท่า');
   if (why === 'full') return toast((sl.length > 1 ? (slotOf(S.btype, g.cat) ? 'ช่องขวา' : 'ช่องซ้าย') : 'กล่อง') + 'เต็มแล้ว ลองเอาบางอย่างออกก่อนนะ');
-  const x = S.parts.find(p => p.ing === name); if (x) x.portions++; else S.parts.push({ ing: name, portions: 1 });
+  const x = S.parts.find(p => p.ing === name); if (!x && flOf(name) && !fl) return pickFl(name);
+  if (x) x.portions++; else S.parts.push(fl ? { ing: name, portions: 1, fl } : { ing: name, portions: 1 });
   if (navigator.vibrate) navigator.vibrate(12);
   drawBuilder(); if (window.Box3D) Box3D.add(g);
 }
@@ -603,7 +622,7 @@ function rmPart(name){
 }
 // ปุ่ม "จัดให้เลย": เติมหมวดที่ยังว่างให้ครบมื้อ แล้วเลือกโปรตีนให้ใกล้เป้าโปรตีนที่สุด
 function autoFill(){
-  const L = limits(S.btype), G = goal(), add = name => { addPart(name); };
+  const L = limits(S.btype), G = goal(), add = name => { addPart(name, flOf(name) ? flOf(name)[0].n : ''); };
   const pick = (cat, n) => { const have = S.parts.filter(x => ingBy(x.ing).cat === cat).reduce((a, x) => a + x.portions, 0);
     const opts = SHOP.ings.filter(g => g.cat === cat && !S.parts.some(x => x.ing === g.name));
     if (cat === 'โปรตีน') opts.sort((a, b) => Math.abs(G.p - a.p) - Math.abs(G.p - b.p));
@@ -618,14 +637,14 @@ function autoFill(){
 function closeBox(){
   if (!S.parts.length) return;
   const bc = boxCalc(S.btype, S.parts), nm = S.prof.name ? 'คุณ' + S.prof.name : 'คุณ';
-  S.cart.boxes.push({ type: S.btype, parts: S.parts.map(p => ({ ing: p.ing, portions: p.portions })), qty: 1 }); save();
+  S.cart.boxes.push({ type: S.btype, parts: S.parts.map(p => p.fl ? { ing: p.ing, portions: p.portions, fl: p.fl } : { ing: p.ing, portions: p.portions }), qty: 1 }); save();
   $('closeBtn').disabled = true; const mc = document.querySelector('.mb-close'); if (mc) mc.disabled = true;
   const cb = S.cart.boxes[S.cart.boxes.length - 1];
   const fin = () => {
     drawNav('build'); const b = $('cbd'); if (b) { b.textContent = cartCount(); b.classList.add('pop'); }
     const t = cartTotals();
     $('done6').innerHTML = '<div style="flex:1"></div><h2><i class="ti ti-circle-check"></i>ปิดกล่องแล้ว! ใส่ตะกร้าเรียบร้อย</h2>' +
-      '<div class="sum">' + SHOP.boxes[S.btype].name + ' (' + S.parts.map(p => esc(p.ing)).join(' + ') + ') · ' + baht(bc.price) + '.-</div>' +
+      '<div class="sum">' + SHOP.boxes[S.btype].name + ' (' + S.parts.map(p => esc(partTxt(p))).join(' + ') + ') · ' + baht(bc.price) + '.-</div>' +
       '<button class="bigbtn" onclick="doneGo(\'cart\')">ไปตะกร้า (' + t.n + ' รายการ · ' + baht(t.food) + ' บาท)</button>' +
       '<button class="bigbtn ghost" onclick="doneGo(\'build\')">จัดอีกกล่อง</button>';
     $('done6').classList.add('on');
@@ -638,6 +657,7 @@ function doneGo(r){ $('done6').classList.remove('on'); S.parts = []; S.picked = 
 // ===== ตะกร้า =====
 let MAP = null, PIN = null;
 function cart(){
+  still('cart');
   const ks = Object.keys(S.cart.items).filter(k => menuBy(k));
   if (!ks.length && !S.cart.boxes.length) {
     $('app').innerHTML = '<div class="screen">' + hdr('ตะกร้าสินค้า', true) + '<div class="empty"><i class="ti ti-shopping-cart"></i>ตะกร้ายังว่าง<br><br><button class="bigbtn" onclick="go(\'menu\')">เลือกเมนู</button><button class="bigbtn ghost" onclick="go(\'build\')">จัดกล่องเอง 3D</button></div></div>';
@@ -650,7 +670,7 @@ function cart(){
       return '<div class="ci"><span class="th"' + bgs(m.img) + '>' + (m.img ? '' : '<i class="ti ti-salad"></i>') + '</span><div class="t"><b>' + e + '</b><small>' + baht(m.price) + ' บาท' + (m.kcal ? ' · ' + m.kcal + ' kcal' : '') + '</small></div>' +
         '<span class="stp"><button onclick="addItem(\'' + e + '\',-1);cart()">−</button><span>' + S.cart.items[k] + '</span><button class="p" onclick="addItem(\'' + e + '\',1);cart()">+</button></span></div>'; }).join('') +
     S.cart.boxes.map((b, i) => { const c = boxCalc(b.type, b.parts);
-      return '<div class="ci"><span class="th"' + bgs(b.img) + '>' + (b.img ? '' : '<i class="ti ti-box"></i>') + '</span><div class="t"><b>' + SHOP.boxes[b.type].name + ' จัดเอง</b><small>' + b.parts.map(p => esc(p.ing) + (p.portions > 1 ? '×' + p.portions : '')).join(' + ') + '</small><small>' + baht(c.price) + ' บาท · ' + c.kcal + ' kcal · P ' + c.p + 'g</small></div>' +
+      return '<div class="ci"><span class="th"' + bgs(b.img) + '>' + (b.img ? '' : '<i class="ti ti-box"></i>') + '</span><div class="t"><b>' + SHOP.boxes[b.type].name + ' จัดเอง</b><small>' + b.parts.map(p => esc(partTxt(p)) + (p.portions > 1 ? '×' + p.portions : '')).join(' + ') + '</small><small>' + baht(c.price) + ' บาท · ' + c.kcal + ' kcal · P ' + c.p + 'g</small></div>' +
         '<span class="stp"><button onclick="boxQty(' + i + ',-1)">−</button><span>' + b.qty + '</span><button class="p" onclick="boxQty(' + i + ',1)">+</button></span></div>'; }).join('') + '</div>' +
     '<div class="card"><h4><i class="ti ti-calendar-event"></i>เลือกรอบส่ง</h4><p style="margin:-4px 0 6px;font-size:13px;color:var(--muted)">เราทำสดและส่งเป็นรอบ สัปดาห์ละ 2 รอบ</p><div id="rp">' + rpHtml(rounds) + '</div></div>' +
     '<div class="card"><h4><i class="ti ti-truck-delivery"></i>วิธีรับอาหาร</h4>' + (areaTxt() ? '<p style="margin:-4px 0 10px;font-size:13px;color:var(--muted)">' + areaTxt() + '</p>' : '') + '<div class="seg"><button class="' + (S.deliv === 'home' ? 'on' : '') + '" onclick="setDeliv(\'home\')">ส่งถึงบ้าน</button><button class="' + (S.deliv === 'pickup' ? 'on' : '') + '" onclick="setDeliv(\'pickup\')">รับเองที่ร้าน</button></div>' +
@@ -811,7 +831,7 @@ async function orderCard(o){
   const W = 720, P = 40, c = document.createElement('canvas'), x = c.getContext('2d'), F = (z, b) => x.font = (b ? 'bold ' : '') + z + 'px Sarabun, sans-serif';
   const wrap = (t, w) => { const seg = window.Intl && Intl.Segmenter ? [...new Intl.Segmenter('th', { granularity: 'word' }).segment(t)].map(q => q.segment) : t.split(/(?<= )/), out = ['']; seg.forEach(q => { if (x.measureText(out[out.length - 1] + q).width > w && out[out.length - 1]) out.push(q.trimStart()); else out[out.length - 1] += q; }); return out; };
   F(24); const rows = Object.keys(o.cart.items || {}).map(k => ({ t: k, q: o.cart.items[k], d: [] }))
-    .concat(bx.map(b => ({ t: (SHOP.boxes[b.type] || {}).name + ' จัดเอง', q: b.qty, d: wrap(b.parts.map(p => p.ing + (p.portions > 1 ? ' ×' + p.portions : '')).join(' · '), W - 2 * P - 70) })));
+    .concat(bx.map(b => ({ t: (SHOP.boxes[b.type] || {}).name + ' จัดเอง', q: b.qty, d: wrap(b.parts.map(p => partTxt(p) + (p.portions > 1 ? ' ×' + p.portions : '')).join(' · '), W - 2 * P - 70) })));
   const one = ims.length === 1, ph = one ? 640 : 312, ih = ims.length ? (one ? ph : ph * Math.ceil(ims.length / 2) + 16 * (Math.ceil(ims.length / 2) - 1)) : 0;
   const H = 150 + ih + 34 + rows.reduce((a, r) => a + 44 + r.d.length * 32 + 10, 0) + 122; c.width = W; c.height = H;
   x.fillStyle = '#f8f2e4'; x.fillRect(0, 0, W, H); x.textAlign = 'center'; x.fillStyle = '#5b6b3a'; F(40, 1); x.fillText('Better Day Kitchen', W / 2, 68);
@@ -852,6 +872,7 @@ function calcGoal(){
   return { kcal: Math.round(tdee * adj / 3 / 10) * 10, p: Math.round(w * pk / 3), c: Math.round(tdee * adj / 3 * 0.4 / 4), f: Math.round(tdee * adj / 3 * 0.25 / 9) };
 }
 function goalPage(){
+  still('goal');
   const G = [['lose', 'ti-scale', 'ลดน้ำหนัก'], ['keep', 'ti-scale-outline', 'รักษาน้ำหนัก'], ['gain', 'ti-barbell', 'เพิ่มกล้าม']];
   const A = [[1.2, 'นั่งทำงาน / ขยับตัวน้อย'], [1.375, 'ออกกำลังกายบ้าง (1-3 วัน/สัปดาห์)'], [1.55, 'ออกกำลังกายประจำ (4-5 วัน/สัปดาห์)']];
   $('app').innerHTML = '<div class="screen">' + hdr('หาเป้าที่พอดีกับคุณ', true) + '<div class="pad"><p style="margin:0 0 10px;color:#6b6858">คำนวณแคลอรี่และโปรตีนต่อมื้อที่เหมาะกับร่างกายคุณ</p>' +
