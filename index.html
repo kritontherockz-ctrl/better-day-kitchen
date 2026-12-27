@@ -5,7 +5,7 @@
 <script>
 // ===== เช็กเวอร์ชันเอง: เบราว์เซอร์ใน LINE ชอบจำหน้าเก่า =====
 // อัปหน้าใหม่ทุกครั้ง ต้องเพิ่มเลข VER ตรงนี้ และเลขใน version.json ให้เท่ากัน
-const VER = 56;
+const VER = 57;
 let verNew = 0, verTouched = false, verAt = 0;
 ['pointerdown', 'keydown'].forEach(t => addEventListener(t, () => { verTouched = true; }, { capture: true, passive: true }));
 // โหลดใหม่เฉพาะตอนที่ลูกค้าไม่เสียของที่ทำค้างไว้ (กำลังจัดกล่อง กรอกข้อมูล หรือแนบสลิป)
@@ -508,10 +508,14 @@ function homeBowl(){ const el = $('hbs'); if (!el) return; if (window.Box3D) { t
 // เด้งขึ้นมาตอนเปิดแอปใหม่ (หน้าแรกกับหน้าเมนู) ติ๊ก "ไม่ต้องแสดงอีกในวันนี้" ได้ · การ์ดเล็กบนหน้าแรกให้กดดูซ้ำ · ไม่มีประกาศ = ไม่แสดง
 const adsOn = () => (SHOP.ads || []).filter(a => a.img);
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
-// เลื่อนเองทุก 4 วินาที หยุดทันทีที่ลูกค้าแตะหรือปัด (w = กล่องที่มีจุดบอกตำแหน่ง)
-function autoSlide(t, n, w, ok){ clearInterval(w._t); if (n < 2) return; w._t = setInterval(() => { if (!t.isConnected) return clearInterval(w._t); if (document.hidden || !ok()) return;
-    t.scrollTo({ left: (Math.round(t.scrollLeft / t.clientWidth) + 1) % n * t.clientWidth, behavior: 'smooth' }); }, 4000);
-  ['pointerdown', 'touchstart', 'wheel'].forEach(v => t.addEventListener(v, () => clearInterval(w._t), { passive: true, once: true })); }
+// เลื่อนเองทุก 4 วินาที · ลูกค้าแตะหรือปัด = พักไว้ แล้ววิ่งต่อเองหลังปล่อยมือ 6 วินาที (เลื่อนหน้าลงผ่านแบนเนอร์ก็ไม่ทำให้หยุดถาวร)
+function autoSlide(t, n, w, ok){ clearInterval(w._t); if (n < 2) return; let next = Date.now() + 4000, down = false; const at = () => Math.round(t.scrollLeft / t.clientWidth);
+  const hold = () => { down = true; next = Date.now() + 15000; }, free = () => { down = false; next = Date.now() + 6000; };
+  t.addEventListener('touchstart', hold, { passive: true }); ['touchend', 'touchcancel'].forEach(v => t.addEventListener(v, free, { passive: true })); t.addEventListener('wheel', free, { passive: true });
+  w._t = setInterval(() => { if (!t.isConnected) return clearInterval(w._t); if (document.hidden || !ok()) { next = Date.now() + 4000; return; } if (Date.now() < next) return;
+    down = false; next = Date.now() + 4000; const to = (at() + 1) % n; t.scrollTo({ left: to * t.clientWidth, behavior: 'smooth' });
+    // บางเครื่องไม่ยอมเลื่อนแบบนุ่ม: ถ้าไม่ขยับ ให้กระโดดไปเลย
+    setTimeout(() => { if (!down && t.isConnected && at() !== to) { t.style.scrollSnapType = 'none'; t.scrollLeft = to * t.clientWidth; requestAnimationFrame(() => { t.style.scrollSnapType = ''; }); } }, 1200); }, 250); }
 const slideDot = t => { const k = Math.round(t.scrollLeft / t.clientWidth); t.parentNode.querySelectorAll('.ldots i').forEach((d, j) => d.classList.toggle('on', j === k)); };
 // แบนเนอร์หน้าแรก: อาหารคลีนส่งถึงบ้าน สลับกับรูปประกาศในที่เดียวกัน กดรูปประกาศแล้วเปิดรูปเต็ม · ไม่มีประกาศ = แบนเนอร์เดิมอย่างเดียว
 function heroAds(hero){ const a = adsOn(); if (!a.length) return hero;
