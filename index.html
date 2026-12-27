@@ -198,6 +198,7 @@ body.b3d nav{bottom:calc(10px + env(safe-area-inset-bottom));width:calc(100% - 2
 .done6 .bigbtn{width:100%;margin:6px 0}
 /* cart */
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:12px 14px}
+.ftr{text-align:center;color:var(--muted);padding:22px 0 14px;font-size:13px;line-height:1.7}.ftr span{display:flex;gap:5px;align-items:center;justify-content:center}.ftr small{font-size:12px;opacity:.8}
 .card h4{margin:0 0 8px;font-size:15px;display:flex;align-items:center;gap:6px}
 .ci{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #f0ead9}.ci:last-child{border-bottom:0}
 .ci .th{width:52px;height:52px;border-radius:12px;background:var(--olive-l) center/cover;flex:0 0 52px;display:flex;align-items:center;justify-content:center;color:var(--olive);font-size:22px}
@@ -604,9 +605,21 @@ function drawBuilder(){
   // กล่องเต็มแล้วไม่ชวนเติมต่อ บอกแค่ว่าได้เท่าไหร่จากเป้า
   const boxFull = SHOP.ings.every(g => roomFor(g));
   const nudge = !S.parts.length ? '' : !u['โปรตีน'] ? '<i class="ti ti-bulb"></i> ' + (SHOP.ings.some(g => g.cat === 'โปรตีน' && !roomFor(g)) ? 'เติมโปรตีนอีกนิด จะอิ่มนานขึ้นนะ <a onclick="setCat(\'โปรตีน\')">เลือกโปรตีน ›</a>' : 'กล่องเต็มแล้ว ถ้าอยากได้โปรตีน ลองเอาบางอย่างออกก่อนนะ')
-    : bc.kcal < G.kcal * 0.7 ? (boxFull ? '<i class="ti ti-circle-check"></i> กล่องเต็มแล้ว ได้ ' + bc.kcal + ' จากเป้า ' + G.kcal + ' kcal' : '<i class="ti ti-bulb"></i> ตอนนี้ ' + bc.kcal + ' จากเป้า ' + G.kcal + ' kcal ยังมีที่ให้เติมอีก') : '';
+    : bc.kcal < G.kcal * 0.7 ? (boxFull ? '<i class="ti ti-circle-check"></i> กล่องเต็มแล้ว ได้ ' + bc.kcal + ' จากเป้า ' + G.kcal + ' kcal' + swapTip(bc.kcal, G.kcal) : '<i class="ti ti-bulb"></i> ตอนนี้ ' + bc.kcal + ' จากเป้า ' + G.kcal + ' kcal ยังมีที่ให้เติมอีก') : '';
   $('nudge').innerHTML = nudge; $('nudge').style.display = nudge ? '' : 'none';
   const sf = slotFilled(); document.querySelectorAll('#stage .lbl').forEach((l, i) => l.classList.toggle('empty', !sf[i]));
+}
+// กล่องเต็มแต่ยังห่างเป้า: แนะนำเอาผักออกเท่าที่จำเป็น แล้วใส่โปรตีนแทน 1 ส่วน (บอกเฉพาะตอนที่ทำได้จริงและแคลเพิ่มขึ้น ไม่เกินเป้า)
+function swapTip(now, goalK){
+  const veg = S.parts.filter(p => ingBy(p.ing).cat === 'ผัก').sort((a, b) => ingBy(a.ing).kcal - ingBy(b.ing).kcal); let best = null;
+  SHOP.ings.filter(g => g.cat === 'โปรตีน').forEach(g => {
+    if (roomFor(g) === 'max') return;
+    const ps = S.parts.map(p => Object.assign({}, p)); let out = 0, k = now;
+    for (const v of veg) { const q = ps.find(p => p.ing === v.ing); while (q.portions && roomFor(g, S.btype, ps)) { q.portions--; out++; k -= ingBy(v.ing).kcal; } }
+    if (roomFor(g, S.btype, ps) || !out) return; k += g.kcal;
+    if (k > now + 20 && k <= goalK * 1.1 && (!best || k > best.k)) best = { g, out, k };
+  });
+  return best ? '<br><small>อยากอิ่มกว่านี้ ลองเอาผักออก ' + best.out + ' ส่วน ใส่' + esc(best.g.name) + 'แทน จะได้ราว ' + Math.round(best.k) + ' kcal</small>' : '';
 }
 // รสอกไก่: แต่ละรสเป็นการ์ดของตัวเอง ใส่คนละรสในกล่องเดียวกันได้ (รวมกันไม่เกิน 2 ที่)
 const flKey = n => /พริกไทย/.test(n) ? 'pepper' : /ขิง/.test(n) ? 'ginger' : /ใส่พริก/.test(n) ? 'chili' : 'classic';
@@ -931,6 +944,8 @@ function useGoal(){
 }
 
 // ===== หน้าฉัน =====
+const VER = 51;
+const APPFOOT = '<div class="ftr"><span><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M12 2.2c3.6 4.5 7 8.3 7 12.4a7 7 0 0 1-14 0c0-4.100 3.400-7.900 7-12.400z"/></svg>พัฒนาโดย MannaSoft</span><small>© 2026 MannaSoft · เวอร์ชัน ' + VER + '</small></div>';
 async function me(){
   const P = S.prof, G = S.goal;
   $('app').innerHTML = '<div class="screen">' + hdr('บัญชีของฉัน', false) +
@@ -942,7 +957,7 @@ async function me(){
       (P.address ? esc(P.address) : 'ยังไม่มี') + (P.lat ? ' · <a target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + P.lat + ',' + P.lng + '">ดูหมุด</a>' : '') + '</span></div>' +
     '<div class="card"><h4>ประวัติการสั่ง</h4>' + (S.orders.length ? S.orders.slice(0, 10).map((o, i) => '<div class="hist"><span>' + esc(o.date || '') + ' · ' + o.n + ' กล่อง · ' + baht(o.total) + '.-<br><small style="color:var(--muted)">#' + esc(o.id) + '</small>' + (hasPic(o) ? '<br><a href="javascript:void 0" onclick="viewCard(\'' + esc(o.id) + '\')" style="font-size:13px;color:var(--olive)"><i class="ti ti-photo"></i> ดูรูปออร์เดอร์</a>' : '') + '</span><button onclick="reorder(' + i + ')">สั่งซ้ำ</button></div>').join('')
       : '<p style="color:var(--muted);margin:0">ยังไม่มีประวัติ</p>') + '</div>' +
-    (P.name || S.orders.length ? '<button class="link" onclick="forget()">ลบข้อมูลของฉันออกจากเครื่องนี้</button>' : '') + '</div>';
+    (P.name || S.orders.length ? '<button class="link" onclick="forget()">ลบข้อมูลของฉันออกจากเครื่องนี้</button>' : '') + APPFOOT + '</div>';
   loadCur();
 }
 // ออร์เดอร์ที่กำลังมา (ใช้ทั้งหน้าฉันและหน้าติดตามสถานะ)
@@ -1413,13 +1428,8 @@ function size(){ if (!host) return; const w = host.clientWidth, h = host.clientH
   if (h > 400) { cam.fov = 50; cam.setViewOffset(w, h, 0, h * offCur, w, h); const hw = Math.tan(25 * Math.PI / 180) * cam.aspect, d = Math.min(15, Math.max(7.5, 2.55 / hw));
     ctl.maxDistance = d + 4; ctl.minDistance = Math.min(6, d * .7); cam.position.sub(ctl.target).setLength(d).add(ctl.target); } else { cam.fov = 38; cam.clearViewOffset(); ctl.maxDistance = 11; ctl.minDistance = 4.5; }
   cam.updateProjectionMatrix(); }
-function labelTex(name, kcal){
-  const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d');
-  x.fillStyle = '#f7f1e1'; x.beginPath(); x.roundRect(8, 8, 496, 240, 40); x.fill(); x.strokeStyle = '#5b6b3a'; x.lineWidth = 6; x.stroke();
-  x.fillStyle = '#5b6b3a'; x.textAlign = 'center'; x.font = 'bold 44px Sarabun, sans-serif'; x.fillText('Better Day Kitchen', 256, 92);
-  x.fillStyle = '#2f3324'; x.font = '40px Sarabun, sans-serif'; x.fillText('กล่องของ' + name, 256, 155); x.fillStyle = '#8a8877'; x.font = '34px Sarabun, sans-serif'; x.fillText(kcal + ' kcal', 256, 205);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
-}
+// สติกเกอร์โลโก้วงกลมกลางฝากล่อง (โหลดไว้ล่วงหน้า จะได้ขึ้นทันทีตอนปิดกล่อง)
+const stickTex = new THREE.TextureLoader().load('pic-sticker.png'); stickTex.colorSpace = THREE.SRGBColorSpace; stickTex.anisotropy = 8;
 // เอาข้าวออก: เม็ดข้าวค่อยๆ ลอยขึ้นตรงๆ ทีละเม็ด กองข้าวยุบลงตาม
 function riceOut(o, rice){
   o.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(o.matrixWorld).invert(), pts = [], v = new THREE.Vector3();
@@ -1481,8 +1491,10 @@ window.Box3D = {
   close(name, kcal, fin){
     const rest = lidRest != null ? lidRest : type === 1 ? HB + .14 : H + .05, topY = lidRest != null ? .16 : .04;
     lid.visible = true; lid.position.y = rest + 2.2;
-    const lab = new THREE.Mesh(new THREE.PlaneGeometry(1.9, .95), new THREE.MeshStandardMaterial({ map: labelTex(name, kcal), roughness: .7 }));
-    lab.rotation.x = -Math.PI / 2; lab.position.set(.4, topY, .1); lid.add(lab);
+    if (host) host.querySelectorAll('.lbl').forEach(l => l.style.opacity = 0);
+    if (lid.userData.stk) lid.remove(lid.userData.stk);
+    const lab = lid.userData.stk = new THREE.Mesh(new THREE.CircleGeometry(.78, 64), new THREE.MeshStandardMaterial({ map: stickTex, transparent: true, roughness: .75, polygonOffset: true, polygonOffsetFactor: -2 }));
+    lab.renderOrder = 5; lab.rotation.x = -Math.PI / 2; lab.position.set(0, topY + .01, 0); lid.add(lab);
     anims.push({ o: lid, t0: performance.now(), d: 700, from: rest + 2.2, to: rest, k: 'lid', done: () => {
       setTimeout(() => {
         const cartIco = document.querySelector('nav button:nth-child(4)'), r1 = host.getBoundingClientRect(), r2 = cartIco ? cartIco.getBoundingClientRect() : { left: r1.right, top: 0, width: 0, height: 0 };
