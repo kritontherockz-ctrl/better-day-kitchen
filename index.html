@@ -601,8 +601,10 @@ function drawBuilder(){
     '<button class="mb-close" onclick="closeBox()"' + (S.parts.length ? '' : ' disabled') + '><i class="ti ti-package"></i>ปิดกล่อง<b>' + baht(bc.price) + '.-</b></button>';
   const btn = $('closeBtn'); btn.disabled = !S.parts.length;
   btn.innerHTML = '<i class="ti ti-package"></i>' + (S.parts.length ? 'ปิดกล่อง ใส่ตะกร้า (' + baht(bc.price) + '.-)' : 'แตะวัตถุดิบเพื่อเริ่มจัดกล่อง');
-  const nudge = !S.parts.length ? '' : !u['โปรตีน'] ? '<i class="ti ti-bulb"></i> เติมโปรตีนอีกนิด จะอิ่มนานขึ้นนะ <a onclick="setCat(\'โปรตีน\')">เลือกโปรตีน ›</a>'
-    : bc.kcal < G.kcal * 0.7 ? '<i class="ti ti-bulb"></i> ยังเติมได้อีกราว ' + (G.kcal - bc.kcal) + ' kcal ถึงเป้ามื้อนี้' : '';
+  // กล่องเต็มแล้วไม่ชวนเติมต่อ บอกแค่ว่าได้เท่าไหร่จากเป้า
+  const boxFull = SHOP.ings.every(g => roomFor(g));
+  const nudge = !S.parts.length ? '' : !u['โปรตีน'] ? '<i class="ti ti-bulb"></i> ' + (SHOP.ings.some(g => g.cat === 'โปรตีน' && !roomFor(g)) ? 'เติมโปรตีนอีกนิด จะอิ่มนานขึ้นนะ <a onclick="setCat(\'โปรตีน\')">เลือกโปรตีน ›</a>' : 'กล่องเต็มแล้ว ถ้าอยากได้โปรตีน ลองเอาบางอย่างออกก่อนนะ')
+    : bc.kcal < G.kcal * 0.7 ? (boxFull ? '<i class="ti ti-circle-check"></i> กล่องเต็มแล้ว ได้ ' + bc.kcal + ' จากเป้า ' + G.kcal + ' kcal' : '<i class="ti ti-bulb"></i> ตอนนี้ ' + bc.kcal + ' จากเป้า ' + G.kcal + ' kcal ยังมีที่ให้เติมอีก') : '';
   $('nudge').innerHTML = nudge; $('nudge').style.display = nudge ? '' : 'none';
   const sf = slotFilled(); document.querySelectorAll('#stage .lbl').forEach((l, i) => l.classList.toggle('empty', !sf[i]));
 }
