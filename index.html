@@ -5,7 +5,7 @@
 <script>
 // ===== เช็กเวอร์ชันเอง: เบราว์เซอร์ใน LINE ชอบจำหน้าเก่า =====
 // อัปหน้าใหม่ทุกครั้ง ต้องเพิ่มเลข VER ตรงนี้ และเลขใน version.json ให้เท่ากัน
-const VER = 57;
+const VER = 58;
 let verNew = 0, verTouched = false, verAt = 0;
 ['pointerdown', 'keydown'].forEach(t => addEventListener(t, () => { verTouched = true; }, { capture: true, passive: true }));
 // โหลดใหม่เฉพาะตอนที่ลูกค้าไม่เสียของที่ทำค้างไว้ (กำลังจัดกล่อง กรอกข้อมูล หรือแนบสลิป)
@@ -235,7 +235,7 @@ body.b3d nav{bottom:calc(10px + env(safe-area-inset-bottom));width:calc(100% - 2
 .lads{position:relative}.lads .lhero{flex:0 0 100%;box-sizing:border-box;scroll-snap-align:start;padding-bottom:34px}
 .lads .tr{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.lads .tr::-webkit-scrollbar{display:none}
 .lad{flex:0 0 100%;scroll-snap-align:start;border:0;padding:0;background:#efe8d8;cursor:pointer;position:relative;overflow:hidden}
-.lad .bl{position:absolute;inset:-28px;background:center/100% 100% no-repeat;filter:blur(14px)}.lad img{position:absolute;inset:0;margin:auto;max-width:100%;height:100%;object-fit:contain;-webkit-mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent);mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent)}
+.lad canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .lads .ldots{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);padding:5px 8px;border-radius:10px;background:rgba(34,38,20,.38)}.lads .ldots i{background:rgba(255,253,248,.7)}.lads .ldots i.on{background:#fffdf8}
 .adpop{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;align-items:center;justify-content:center;padding:18px;background:rgba(34,38,20,.62)}.adpop.on{display:flex;animation:fade .2s ease}
 .popb{position:relative;width:100%;max-width:352px;max-height:calc(100vh - 36px);display:flex;flex-direction:column;background:#fffdf8;border-radius:22px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.35);animation:popin .38s cubic-bezier(.3,1.35,.5,1)}
@@ -516,11 +516,29 @@ function autoSlide(t, n, w, ok){ clearInterval(w._t); if (n < 2) return; let nex
     down = false; next = Date.now() + 4000; const to = (at() + 1) % n; t.scrollTo({ left: to * t.clientWidth, behavior: 'smooth' });
     // บางเครื่องไม่ยอมเลื่อนแบบนุ่ม: ถ้าไม่ขยับ ให้กระโดดไปเลย
     setTimeout(() => { if (!down && t.isConnected && at() !== to) { t.style.scrollSnapType = 'none'; t.scrollLeft = to * t.clientWidth; requestAnimationFrame(() => { t.style.scrollSnapType = ''; }); } }, 1200); }, 250); }
+// วาดรูปประกาศลงแบนเนอร์เอง (ไม่พึ่ง mask/filter ของเบราว์เซอร์ เพราะ iPhone วาดขอบไม่เนียน)
+// รูปจัตุรัส: โชว์เต็มรูป สองข้างต่อด้วยเงาสะท้อนของรูปเดียวกันแบบเบลอ · รูปแนวนอน: เต็มแบนเนอร์
+function adPaint(){ document.querySelectorAll('.lad canvas').forEach(c => { const go = im => { const W = c.clientWidth, H = c.clientHeight; if (!W || !H) return;
+    const d = Math.min(3, window.devicePixelRatio || 1), w = c.width = Math.round(W * d), h = c.height = Math.round(H * d), x = c.getContext('2d'), iw = im.naturalWidth, ih = im.naturalHeight; x.imageSmoothingQuality = 'high';
+    if (iw / ih >= w / h * .97) { const k = Math.max(w / iw, h / ih); x.drawImage(im, (w - iw * k) / 2, (h - ih * k) / 2, iw * k, ih * k); return; }
+    const mk = (a, b) => { const e = document.createElement('canvas'); e.width = a; e.height = b; const y = e.getContext('2d'); y.imageSmoothingQuality = 'high'; return [e, y]; };
+    const pw = Math.ceil(h * iw / ih), px = Math.round((w - pw) / 2);
+    // ต่อขอบด้วยภาพสะท้อน แล้วย่อเล็กมากเพื่อเบลอ
+    const q = 48 / h, sw = Math.round(w * q), sh = 48, [s, y] = mk(sw, sh), P = pw * q, X = px * q;
+    for (let n = -Math.ceil(X / P); n <= Math.ceil(X / P); n++) { y.save(); y.translate(X + n * P + (n % 2 ? P : 0), 0); if (n % 2) y.scale(-1, 1); y.drawImage(im, 0, 0, P + .5, sh); y.restore(); }
+    let a = s; for (const o of [1, 2, 3, 2, 1]) for (const v of [[o, 0], [0, o]]) { const [e, z] = mk(sw, sh); z.drawImage(a, 0, 0); [[-1, .5], [1, 1 / 3]].forEach(([g, f]) => { z.globalAlpha = f; const dx = v[0] * g, dy = v[1] * g; z.drawImage(a, dx, dy); }); a = e; }
+    for (let t = sw * 2; t < w; t *= 2) { const [e, z] = mk(t, Math.round(sh * t / sw)); z.drawImage(a, 0, 0, e.width, e.height); a = e; }
+    x.drawImage(a, 0, 0, w, h);
+    // รูปจริงตรงกลาง ขอบซ้ายขวาค่อยๆ จาง
+    const [e, z] = mk(pw, h); z.drawImage(im, 0, 0, pw, h); const g = z.createLinearGradient(0, 0, pw, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.12, '#000'); g.addColorStop(.88, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    z.globalCompositeOperation = 'destination-in'; z.fillStyle = g; z.fillRect(0, 0, pw, h); x.drawImage(e, px, 0); };
+  if (c._im) return go(c._im); const im = new Image(); im.onload = () => { c._im = im; go(im); }; im.src = c.dataset.img; }); }
+let adRz = 0; addEventListener('resize', () => { clearTimeout(adRz); adRz = setTimeout(adPaint, 200); });
 const slideDot = t => { const k = Math.round(t.scrollLeft / t.clientWidth); t.parentNode.querySelectorAll('.ldots i').forEach((d, j) => d.classList.toggle('on', j === k)); };
 // แบนเนอร์หน้าแรก: อาหารคลีนส่งถึงบ้าน สลับกับรูปประกาศในที่เดียวกัน กดรูปประกาศแล้วเปิดรูปเต็ม · ไม่มีประกาศ = แบนเนอร์เดิมอย่างเดียว
 function heroAds(hero){ const a = adsOn(); if (!a.length) return hero;
-  setTimeout(() => { const w = $('lads'); if (w) autoSlide(w.firstChild, a.length + 1, w, () => !$('pop').classList.contains('on')); }, 0);
-  return '<div class="lads" id="lads"><div class="tr" onscroll="slideDot(this)">' + hero + a.map((x, i) => '<button class="lad" aria-label="' + esc(x.title || 'ประกาศจากร้าน') + '" onclick="popShow(' + i + ')"><span class="bl"' + bgs(x.img) + '></span><img src="' + esc(x.img) + '" alt=""></button>').join('') + '</div>' +
+  setTimeout(() => { const w = $('lads'); if (w) adPaint(); if (w) autoSlide(w.firstChild, a.length + 1, w, () => !$('pop').classList.contains('on')); }, 0);
+  return '<div class="lads" id="lads"><div class="tr" onscroll="slideDot(this)">' + hero + a.map((x, i) => '<button class="lad" aria-label="' + esc(x.title || 'ประกาศจากร้าน') + '" onclick="popShow(' + i + ')"><canvas data-img="' + esc(x.img) + '"></canvas></button>').join('') + '</div>' +
     '<div class="ldots"><i class="on"></i>' + a.map(() => '<i></i>').join('') + '</div></div>'; }
 const AD_GO = { menu: 'ดูเมนู', build: 'จัดกล่องเอง' };
 // ปลายทางของปุ่ม: menu = หน้าเมนู · build = จัดกล่อง 3D · menu:ชื่อเมนู = เปิดเมนูนั้นเลย · https://... = ลิงก์นอก · เมนูที่เลิกขายแล้วพาไปหน้าเมนูแทน
