@@ -2,6 +2,34 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
+<script>
+// ===== เช็กเวอร์ชันเอง: เบราว์เซอร์ใน LINE ชอบจำหน้าเก่า =====
+// อัปหน้าใหม่ทุกครั้ง ต้องเพิ่มเลข VER ตรงนี้ และเลขใน version.json ให้เท่ากัน
+const VER = 52;
+let verNew = 0, verTouched = false, verAt = 0;
+['pointerdown', 'keydown'].forEach(t => addEventListener(t, () => { verTouched = true; }, { capture: true, passive: true }));
+// โหลดใหม่เฉพาะตอนที่ลูกค้าไม่เสียของที่ทำค้างไว้ (กำลังจัดกล่อง กรอกข้อมูล หรือแนบสลิป)
+function verSafe(){
+  if (!verTouched) return true;
+  try { return ['', 'home', 'menu', 'me', 'track'].includes(location.hash.slice(1)) && !S.parts.length && !S.slip && !document.querySelector('#sheet.on') && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName); } catch (e) { return false; }
+}
+function verGo(){
+  if (!(verNew > VER) || !verSafe()) return;
+  let n = 0; const k = 'bdk_up_' + verNew;
+  try { n = +sessionStorage.getItem(k) || 0; if (n >= 2) return; sessionStorage.setItem(k, n + 1); } catch (e) { if (new URLSearchParams(location.search).get('v') === String(verNew)) return; }
+  const u = new URL(location.href); u.searchParams.set('v', verNew); if (n) u.searchParams.set('r', Date.now());
+  location.replace(u.href);
+}
+function verCheck(){
+  if (Date.now() - verAt < 30000) return verGo();
+  verAt = Date.now();
+  fetch('version.json?t=' + verAt, { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).then(j => { verNew = +j.v || 0; verGo(); }).catch(() => {});
+}
+verCheck();
+addEventListener('pageshow', e => { if (e.persisted) verCheck(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) verCheck(); });
+addEventListener('hashchange', () => setTimeout(verGo, 0));
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Better Day Kitchen · อาหารคลีน ส่งถึงบ้าน</title>
 <meta name="description" content="อาหารคลีนพรีเมียม จัดกล่องเองแบบ 3D หรือเลือกเมนูสำเร็จรูป ส่งถึงบ้านในเสาธงหิน">
@@ -456,7 +484,7 @@ function home(){
     (packs.length ? '<h3 class="sec">แพ็กแนะนำ คุ้มกว่า<a href="#menu" onclick="S.mcat=\'แพ็ก\'">ดูทั้งหมด</a></h3><div class="hs">' + packs.map(m =>
       '<div class="pk" onclick="menuSheet(\'' + esc(m.name) + '\')"><div class="im"' + bgs(m.img) + '></div><div class="t"><b>' + esc(m.name) + '</b><small>' + packBoxes(m) + ' กล่อง · ' + baht(m.price) + ' บาท</small></div></div>').join('') + '</div>' : '') +
     '<h3 class="sec">ยังไม่รู้จะกินเท่าไหร่?</h3><div class="card" onclick="go(\'goal\')" style="cursor:pointer;display:flex;gap:10px;align-items:center;margin-top:0"><i class="ti ti-target-arrow" style="font-size:30px;color:var(--olive)"></i><div style="flex:1"><b>หาเป้าที่พอดีกับคุณ</b><br><small style="color:var(--muted)">' +
-    (S.goal ? 'เป้าตอนนี้ ' + S.goal.kcal + ' kcal · โปรตีน ' + S.goal.p + ' ก./มื้อ' : 'คำนวณแคลและโปรตีนต่อมื้อใน 30 วินาที') + '</small></div><i class="ti ti-chevron-right"></i></div></div>';
+    (S.goal ? 'เป้าตอนนี้ ' + S.goal.kcal + ' kcal · โปรตีน ' + S.goal.p + ' ก./มื้อ' : 'คำนวณแคลและโปรตีนต่อมื้อใน 30 วินาที') + '</small></div><i class="ti ti-chevron-right"></i></div>' + APPFOOT + '</div>';
 }
 const packBoxes = m => (m.items || []).reduce((a, x) => a + x.qty, 0) || '-';
 
@@ -944,8 +972,7 @@ function useGoal(){
 }
 
 // ===== หน้าฉัน =====
-const VER = 51;
-const APPFOOT = '<div class="ftr"><span><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M12 2.2c3.6 4.5 7 8.3 7 12.4a7 7 0 0 1-14 0c0-4.100 3.400-7.900 7-12.400z"/></svg>พัฒนาโดย MannaSoft</span><small>© 2026 MannaSoft · เวอร์ชัน ' + VER + '</small></div>';
+const APPFOOT = '<div class="ftr"><span><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M12 2.2c3.6 4.5 7 8.3 7 12.4a7 7 0 0 1-14 0c0-4.100 3.400-7.900 7-12.400z"/></svg>พัฒนาโดย MannaSoft</span><small>© 2026 MannaSoft. All rights reserved.<br>เวอร์ชัน ' + VER + '</small></div>';
 async function me(){
   const P = S.prof, G = S.goal;
   $('app').innerHTML = '<div class="screen">' + hdr('บัญชีของฉัน', false) +
