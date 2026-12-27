@@ -5,7 +5,7 @@
 <script>
 // ===== เช็กเวอร์ชันเอง: เบราว์เซอร์ใน LINE ชอบจำหน้าเก่า =====
 // อัปหน้าใหม่ทุกครั้ง ต้องเพิ่มเลข VER ตรงนี้ และเลขใน version.json ให้เท่ากัน
-const VER = 52;
+const VER = 53;
 let verNew = 0, verTouched = false, verAt = 0;
 ['pointerdown', 'keydown'].forEach(t => addEventListener(t, () => { verTouched = true; }, { capture: true, passive: true }));
 // โหลดใหม่เฉพาะตอนที่ลูกค้าไม่เสียของที่ทำค้างไว้ (กำลังจัดกล่อง กรอกข้อมูล หรือแนบสลิป)
@@ -226,7 +226,7 @@ body.b3d nav{bottom:calc(10px + env(safe-area-inset-bottom));width:calc(100% - 2
 .done6 .bigbtn{width:100%;margin:6px 0}
 /* cart */
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:12px 14px}
-.ftr{text-align:center;color:var(--muted);padding:22px 0 14px;font-size:13px;line-height:1.7}.ftr span{display:flex;gap:5px;align-items:center;justify-content:center}.ftr small{font-size:12px;opacity:.8}
+.ftr{text-align:center;color:var(--muted);padding:22px 0 14px;font-size:13px;line-height:1.7}.ftr span{display:flex;gap:5px;align-items:center;justify-content:center}.ftr b{font-weight:600;margin-left:-2px}.ftr small{font-size:12px;opacity:.8}
 .card h4{margin:0 0 8px;font-size:15px;display:flex;align-items:center;gap:6px}
 .ci{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #f0ead9}.ci:last-child{border-bottom:0}
 .ci .th{width:52px;height:52px;border-radius:12px;background:var(--olive-l) center/cover;flex:0 0 52px;display:flex;align-items:center;justify-content:center;color:var(--olive);font-size:22px}
@@ -972,7 +972,7 @@ function useGoal(){
 }
 
 // ===== หน้าฉัน =====
-const APPFOOT = '<div class="ftr"><span><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M12 2.2c3.6 4.5 7 8.3 7 12.4a7 7 0 0 1-14 0c0-4.100 3.400-7.900 7-12.400z"/></svg>พัฒนาโดย MannaSoft</span><small>© 2026 MannaSoft. All rights reserved.<br>เวอร์ชัน ' + VER + '</small></div>';
+const APPFOOT = '<div class="ftr"><span>พัฒนาโดย <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M12 2.2c3.6 4.5 7 8.3 7 12.4a7 7 0 0 1-14 0c0-4.100 3.400-7.900 7-12.400z"/></svg><b>MannaSoft</b></span><small>© 2026 MannaSoft. All rights reserved.<br>V.' + VER + '</small></div>';
 async function me(){
   const P = S.prof, G = S.goal;
   $('app').innerHTML = '<div class="screen">' + hdr('บัญชีของฉัน', false) +
