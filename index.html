@@ -1,4 +1,132 @@
-<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Better Day Kitchen · อาหารคลีน ส่งถึงบ้าน</title><meta name="description" content="อาหารคลีนพรีเมียม จัดกล่องเองแบบ 3D หรือเลือกเมนูสำเร็จรูป ส่งถึงบ้านในเสาธงหิน"><style>body{margin:0;background:#FAF7EF}</style><script>
-// ชั่วคราว: ส่งไปหน้าสั่งอาหาร จนกว่าเว็บเล่าเรื่องร้านจะเสร็จ (ลิงก์เก่าที่ลงท้าย #menu #build #track ใช้ได้ต่อ)
-location.replace('/order/' + location.search + location.hash);
-</script></head><body><noscript><a href="/order/">สั่งอาหาร Better Day Kitchen</a></noscript></body></html>
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Better Day Kitchen · อาหารคลีนทำสด ส่งถึงบ้านแถวเสาธงหิน</title>
+<meta name="description" content="อาหารคลีนทำสดจากครัวบ้าน ย่านเสาธงหิน นนทบุรี เลือกเมนูสำเร็จรูปหรือจัดกล่องเอง สั่งออนไลน์หรือทาง LINE ได้เลย">
+<link rel="canonical" href="https://mybetterdaykitchen.com/">
+<meta property="og:title" content="Better Day Kitchen">
+<meta property="og:description" content="วันนี้ดีกว่าเมื่อวาน อาหารคลีนทำสด ส่งถึงบ้านแถวเสาธงหิน">
+<meta property="og:image" content="https://mybetterdaykitchen.com/web-hero.jpg">
+<meta property="og:url" content="https://mybetterdaykitchen.com/">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f9f6ec">
+<script>
+// ลิงก์เก่าของแอปสั่งอาหาร (เช่น /#menu) ส่งต่อไปที่ /order
+if (/^#(home|menu|build|track|cart|pay|me|goal|done)$/.test(location.hash)) location.replace('/order/' + location.search + location.hash);
+</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FoodEstablishment","name":"Better Day Kitchen","url":"https://mybetterdaykitchen.com/","image":"https://mybetterdaykitchen.com/web-hero.jpg","email":"info@mybetterdaykitchen.com","servesCuisine":"อาหารคลีน","priceRange":"฿","areaServed":"เสาธงหิน บางใหญ่ นนทบุรี","address":{"@type":"PostalAddress","addressLocality":"บางใหญ่","addressRegion":"นนทบุรี","addressCountry":"TH"},"sameAs":["https://line.me/R/ti/p/@662jgyph"],"hasMenu":"https://mybetterdaykitchen.com/order/#menu"}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ivory:#f9f6ec;--card:#fffdf7;--olive:#3f4e33;--olive-d:#334029;--gold:#c9a54c;--gold-d:#94742a;--ink:#23301f;--soft:#5d6353;--line:#e4d9ba}
+*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ivory);color:var(--ink);font:400 17px/1.75 'IBM Plex Sans Thai',sans-serif}
+h1,h2,h3,p{margin:0;text-wrap:balance}a{color:inherit;text-decoration:none}img{display:block;max-width:100%}
+.w{max-width:1120px;margin:0 auto;padding:0 28px}
+a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.top{position:sticky;top:0;z-index:5;background:rgba(249,246,236,.96);border-top:3px solid var(--gold);border-bottom:1px solid var(--gold)}
+.top .w{display:flex;align-items:center;gap:30px;height:72px}
+.logo{display:flex;align-items:center;gap:10px;font:500 19px/1.08 Georgia,'Times New Roman',serif;color:var(--olive-d);margin-right:auto}
+.logo svg{width:32px;height:32px}
+.top nav{display:flex;gap:28px;font-size:16px}.top nav a:hover{color:var(--gold-d)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 24px;border-radius:9px;background:var(--olive);color:#f6e6b4;font-weight:600;transition:background .2s}
+.btn:hover{background:var(--olive-d)}.btn svg{width:18px;height:18px;transition:transform .2s}.btn:hover svg{transform:translateX(3px)}
+.top .btn{min-height:44px;padding:0 20px;font-size:16px}
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--gold);height:min(39.2vw,640px);min-height:430px}
+.hero .ph{position:absolute;inset:-7% 0;background:url(/web-hero.jpg) right center/cover;will-change:transform}
+.hero .w{position:relative;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.n{white-space:nowrap}.hero h1{font-size:clamp(36px,3.9vw,58px);line-height:1.25;font-weight:600;letter-spacing:-.5px}
+.hero p{font-size:19px;color:var(--soft);margin:8px 0 26px;max-width:21em}
+.hero .btn{min-height:54px;font-size:18px;padding:0 30px}
+.sec{padding:88px 0}
+.story .fr{padding:7px;border:1px solid var(--gold);overflow:hidden}.story .cl{overflow:hidden;aspect-ratio:2.37}
+.story img{width:100%;height:112%;object-fit:cover;will-change:transform}
+.story .tx{text-align:center;max-width:33em;margin:36px auto 0}
+h2{font-size:clamp(30px,3.2vw,42px);line-height:1.3;font-weight:600}
+.story p{margin-top:12px;font-size:18.5px;color:#3d4636}
+.dishes{padding-top:0}.dishes h2{text-align:center}.rule{width:56px;height:1px;background:var(--gold);margin:14px auto 38px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.dish{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:border-color .2s}
+.dish:hover{border-color:var(--gold)}.dish .im{aspect-ratio:1.1;overflow:hidden;background:#efe7d3}
+.dish img{width:100%;height:100%;object-fit:cover;transition:transform .5s}.dish:hover img{transform:scale(1.035)}
+.dish .t{padding:16px 20px 19px}.dish h3{font-size:20px;line-height:1.4;font-weight:600}
+.dish .m{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:4px;color:var(--soft);font-size:15px}
+.dish .m b{color:var(--gold-d);font-size:19px;font-weight:600;white-space:nowrap}
+.more{text-align:center;margin-top:38px}
+.talk{background:var(--olive);color:#f7f1dd;border-top:3px solid var(--gold);text-align:center;padding:76px 0 30px}
+.talk h2{color:#e2c36f}.talk p{margin-top:8px;font-size:18px}
+.talk .go{display:flex;align-items:center;justify-content:center;gap:34px;margin:32px 0 26px}
+.line{display:inline-flex;align-items:center;gap:13px;min-height:64px;padding:0 34px;border-radius:12px;background:#06c755;color:#fff;font-size:21px;font-weight:600;text-shadow:0 1px 1px rgba(0,70,25,.35);transition:filter .2s}
+.line:hover{filter:brightness(.94)}.line svg{width:32px;height:32px}
+.qr{display:flex;align-items:center;gap:14px;text-align:left;font-size:15px;line-height:1.55}.qr span:first-child{background:#fff;padding:9px;border-radius:10px}.qr svg{display:block;width:104px;height:104px}
+.mail{border-bottom:1px solid rgba(226,195,111,.6);padding-bottom:2px}
+.foot{margin-top:52px;padding-top:20px;border-top:1px solid rgba(226,195,111,.35);font-size:14.5px;color:#d5d3b8}
+.js .rv{opacity:0;transform:translateY(34px);transition:opacity .8s ease,transform .9s cubic-bezier(.2,.7,.2,1)}.js .rv.in{opacity:1;transform:none}
+@media(max-width:900px){.top nav{display:none}}
+@media(max-width:700px){
+ body{font-size:16.5px}.w{padding:0 20px}.top .w{height:64px}
+ .hero{height:auto;min-height:0}.hero .bx{position:relative;height:74vw;max-height:440px;overflow:hidden}.hero .ph{inset:-6% 0;background-position:83% center}
+ .hero .w{height:auto;padding-top:26px;padding-bottom:34px;align-items:stretch;text-align:center;background:var(--ivory)}
+ .hero h1{font-size:clamp(34px,10.4vw,46px)}.hero p{font-size:17px;margin:6px auto 20px}
+ .sec{padding:56px 0}.dishes{padding-top:0}.story .cl{aspect-ratio:1.35}.story .tx{margin-top:26px}.story p{font-size:17px}
+ .grid{grid-template-columns:1fr;gap:14px}.dish{display:grid;grid-template-columns:128px 1fr;align-items:center}.dish .im{aspect-ratio:auto;height:118px}
+ .dish .t{padding:12px 16px}.dish h3{font-size:18.5px}.dish .m{flex-direction:column;gap:0}.dish .m b{order:-1}
+ .talk{padding:56px 0 26px}.qr{display:none}.talk .go{margin:26px 0 22px}.line{width:100%;justify-content:center;padding:0 16px;font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .rv{opacity:1;transform:none;transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="w">
+ <a class="logo" href="#top" aria-label="Better Day Kitchen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21c.5-4.5 2.5-8 7-10"/><path d="M9 18c6.218 0 10.5-3.288 11-12V4h-4.014c-9 0-11.986 4-12 9 0 1 0 3 2 5h3z"/></svg><span>Better Day<br>Kitchen</span></a>
+ <nav aria-label="เมนูเว็บ"><a href="#story">เรื่องของเรา</a><a href="#dishes">เมนู</a><a href="#talk">คุยกับเรา</a></nav>
+ <a class="btn" href="/order/">สั่งอาหาร</a>
+</div></header>
+<main id="top">
+<section class="hero"><div class="bx"><div class="ph" id="ph" role="img" aria-label="ชามสลัดอกไก่ย่างบนโต๊ะไม้"></div></div>
+ <div class="w"><h1>วันนี้ดีกว่าเมื่อวาน</h1><p><span class="n">อาหารคลีนทำสดจากครัวบ้าน</span> <span class="n">ส่งถึงบ้านแถวเสาธงหิน</span></p><a class="btn" href="/order/">สั่งเลย <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+</section>
+<section class="sec story" id="story"><div class="w">
+ <div class="fr rv"><div class="cl"><img id="st" src="/web-story.jpg" alt="สองคนช่วยกันจัดอาหารลงกล่องในครัวริมหน้าต่าง" width="1327" height="559"></div></div>
+ <div class="tx rv"><h2>เรื่องของเรา</h2><p><span class="n">เราสองคนเริ่มครัวเล็กๆ นี้</span> <span class="n">เพราะอยากให้วันของคุณดีขึ้นทีละนิด</span> <span class="n">กินดีหนึ่งมื้อวันนี้</span> <span class="n">แล้วพรุ่งนี้ก็อีกหนึ่งมื้อ</span></p></div>
+</div></section>
+<section class="sec dishes" id="dishes"><div class="w">
+ <h2 class="rv">เมนูของเรา</h2><div class="rule"></div><div class="grid" id="grid"><a class="dish" href="/order/#menu"><div class="im"><img src="https://lh3.googleusercontent.com/d/16h3NCVxomQOESa3N4147cQcQxqcH80um=w800" alt="สลัดอกไก่" loading="lazy"></div><div class="t"><h3>สลัดอกไก่</h3><div class="m"><span>356 แคลอรี · โปรตีน 40 กรัม</span><b>119 บาท</b></div></div></a><a class="dish" href="/order/#menu"><div class="im"><img src="https://lh3.googleusercontent.com/d/1ETTaVpfYawxf55ynUK7Ciu3ENtzIcRS3=w800" alt="ข้าวไรซ์เบอร์รี่อกไก่" loading="lazy"></div><div class="t"><h3>ข้าวไรซ์เบอร์รี่อกไก่</h3><div class="m"><span>509 แคลอรี · โปรตีน 58 กรัม</span><b>109 บาท</b></div></div></a><a class="dish" href="/order/#menu"><div class="im"><img src="https://lh3.googleusercontent.com/d/1I-4eTONtkjEgfq3PhuFti0Gi57ORlhwP=w800" alt="สลัดไข่ต้ม" loading="lazy"></div><div class="t"><h3>สลัดไข่ต้ม</h3><div class="m"><span>302 แคลอรี · โปรตีน 15 กรัม</span><b>99 บาท</b></div></div></a></div>
+ <div class="more"><a class="btn" href="/order/#build">จัดกล่องเองแบบ 3D <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+</div></section>
+<section class="talk" id="talk"><div class="w">
+ <h2>คุยกับเรา</h2><p><span class="n">ถามเมนู สั่งล่วงหน้า</span> <span class="n">หรือติดตามออร์เดอร์</span> <span class="n">ทักได้ใน LINE</span></p>
+ <div class="go"><a class="line" href="https://line.me/R/ti/p/@662jgyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9h8M8 13h5"/><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 3v-3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/></svg>เพิ่มเพื่อนใน LINE</a>
+ <div class="qr"><span><svg viewBox="0 0 29 29" shape-rendering="crispEdges" role="img" aria-label="คิวอาร์เพิ่มเพื่อน LINE"><path fill="#1d2618" d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM11 0h1v1h-1zM15 0h1v1h-1zM16 0h1v1h-1zM18 0h1v1h-1zM20 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM25 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM11 1h1v1h-1zM16 1h1v1h-1zM17 1h1v1h-1zM19 1h1v1h-1zM20 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM15 2h1v1h-1zM16 2h1v1h-1zM19 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM25 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM10 3h1v1h-1zM12 3h1v1h-1zM16 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM25 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM19 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM17 5h1v1h-1zM18 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM16 7h1v1h-1zM18 7h1v1h-1zM0 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM11 8h1v1h-1zM13 8h1v1h-1zM17 8h1v1h-1zM18 8h1v1h-1zM21 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM27 8h1v1h-1zM28 8h1v1h-1zM2 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM13 9h1v1h-1zM16 9h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM24 9h1v1h-1zM26 9h1v1h-1zM27 9h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM10 10h1v1h-1zM11 10h1v1h-1zM13 10h1v1h-1zM15 10h1v1h-1zM16 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM0 11h1v1h-1zM1 11h1v1h-1zM5 11h1v1h-1zM13 11h1v1h-1zM16 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM24 11h1v1h-1zM25 11h1v1h-1zM28 11h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM13 12h1v1h-1zM15 12h1v1h-1zM16 12h1v1h-1zM18 12h1v1h-1zM20 12h1v1h-1zM22 12h1v1h-1zM23 12h1v1h-1zM28 12h1v1h-1zM0 13h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM14 13h1v1h-1zM16 13h1v1h-1zM22 13h1v1h-1zM23 13h1v1h-1zM24 13h1v1h-1zM25 13h1v1h-1zM26 13h1v1h-1zM27 13h1v1h-1zM28 13h1v1h-1zM1 14h1v1h-1zM3 14h1v1h-1zM6 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM13 14h1v1h-1zM16 14h1v1h-1zM17 14h1v1h-1zM19 14h1v1h-1zM26 14h1v1h-1zM28 14h1v1h-1zM2 15h1v1h-1zM4 15h1v1h-1zM8 15h1v1h-1zM10 15h1v1h-1zM12 15h1v1h-1zM15 15h1v1h-1zM18 15h1v1h-1zM21 15h1v1h-1zM22 15h1v1h-1zM23 15h1v1h-1zM26 15h1v1h-1zM28 15h1v1h-1zM1 16h1v1h-1zM2 16h1v1h-1zM3 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM10 16h1v1h-1zM12 16h1v1h-1zM14 16h1v1h-1zM18 16h1v1h-1zM23 16h1v1h-1zM25 16h1v1h-1zM0 17h1v1h-1zM5 17h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM13 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM19 17h1v1h-1zM20 17h1v1h-1zM24 17h1v1h-1zM26 17h1v1h-1zM27 17h1v1h-1zM0 18h1v1h-1zM1 18h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM11 18h1v1h-1zM15 18h1v1h-1zM16 18h1v1h-1zM18 18h1v1h-1zM19 18h1v1h-1zM22 18h1v1h-1zM24 18h1v1h-1zM25 18h1v1h-1zM28 18h1v1h-1zM0 19h1v1h-1zM1 19h1v1h-1zM2 19h1v1h-1zM3 19h1v1h-1zM5 19h1v1h-1zM7 19h1v1h-1zM10 19h1v1h-1zM12 19h1v1h-1zM14 19h1v1h-1zM18 19h1v1h-1zM21 19h1v1h-1zM25 19h1v1h-1zM26 19h1v1h-1zM0 20h1v1h-1zM1 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM25 20h1v1h-1zM26 20h1v1h-1zM27 20h1v1h-1zM8 21h1v1h-1zM10 21h1v1h-1zM14 21h1v1h-1zM15 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM20 21h1v1h-1zM24 21h1v1h-1zM25 21h1v1h-1zM0 22h1v1h-1zM1 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1zM9 22h1v1h-1zM10 22h1v1h-1zM14 22h1v1h-1zM15 22h1v1h-1zM18 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM17 23h1v1h-1zM18 23h1v1h-1zM20 23h1v1h-1zM24 23h1v1h-1zM28 23h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM9 24h1v1h-1zM11 24h1v1h-1zM12 24h1v1h-1zM13 24h1v1h-1zM14 24h1v1h-1zM15 24h1v1h-1zM19 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM0 25h1v1h-1zM2 25h1v1h-1zM3 25h1v1h-1zM4 25h1v1h-1zM6 25h1v1h-1zM8 25h1v1h-1zM9 25h1v1h-1zM10 25h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM15 25h1v1h-1zM16 25h1v1h-1zM18 25h1v1h-1zM19 25h1v1h-1zM28 25h1v1h-1zM0 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM6 26h1v1h-1zM9 26h1v1h-1zM15 26h1v1h-1zM17 26h1v1h-1zM19 26h1v1h-1zM21 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM27 26h1v1h-1zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h1v1h-1zM10 27h1v1h-1zM11 27h1v1h-1zM14 27h1v1h-1zM16 27h1v1h-1zM19 27h1v1h-1zM20 27h1v1h-1zM21 27h1v1h-1zM24 27h1v1h-1zM25 27h1v1h-1zM26 27h1v1h-1zM28 27h1v1h-1zM0 28h1v1h-1zM1 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM16 28h1v1h-1zM19 28h1v1h-1zM20 28h1v1h-1zM22 28h1v1h-1z"/></svg></span><span>เปิดจากคอมอยู่<br>สแกนด้วยมือถือได้เลย<br><b>@662jgyph</b></span></div></div>
+ <a class="mail" href="mailto:info@mybetterdaykitchen.com">info@mybetterdaykitchen.com</a>
+ <div class="foot">Better Day Kitchen · เสาธงหิน นนทบุรี</div>
+</div></section>
+</main>
+<script>
+document.documentElement.classList.add('js');
+(function(){
+ var still = matchMedia('(prefers-reduced-motion:reduce)').matches, els = document.querySelectorAll('.rv');
+ if (!still && 'IntersectionObserver' in window) { var io = new IntersectionObserver(function(l){ l.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: .12 }); els.forEach(function(e){ io.observe(e); }); }
+ else els.forEach(function(e){ e.classList.add('in'); });
+ // รูปหัวเว็บกับรูปในครัวขยับช้ากว่าหน้าเว็บเล็กน้อยตอนเลื่อน
+ var ph = document.getElementById('ph'), st = document.getElementById('st'), on = 0;
+ function mv(){ on = 0; var h = innerHeight, b = ph.parentNode.parentNode.getBoundingClientRect(), k = Math.min(1, Math.max(0, -b.top / b.height));
+  ph.style.transform = 'translate3d(0,' + (k * 6).toFixed(2) + '%,0) scale(' + (1 + k * .05).toFixed(3) + ')';
+  var r = st.parentNode.getBoundingClientRect(), q = Math.min(1, Math.max(0, (h - r.top) / (h + r.height))); st.style.transform = 'translate3d(0,' + (-q * 10.7).toFixed(2) + '%,0)'; }
+ if (!still) { addEventListener('scroll', function(){ if (!on) on = requestAnimationFrame(mv); }, { passive: true }); addEventListener('resize', mv); mv(); }
+ // เมนูและราคาดึงจากระบบหลังร้าน ราคาเปลี่ยนที่ไหน หน้านี้เปลี่ยนตาม
+ var API = 'https://script.google.com/macros/s/AKfycbx7XQ7WNpq4Kvut78Vqkeuq4s6PfinNSfZRIU0oGnj6zFtadC-DUVI79xvkAR4qQEHu/exec'; if (!API || !window.fetch) return;
+ fetch(API, { method: 'POST', body: JSON.stringify({ action: 'shop' }) }).then(function(r){ return r.json(); }).then(function(j){
+  var l = (j.data.menus || []).filter(function(m){ return m.type === 'เมนู' && m.img; }).slice(0, 6); if (!l.length) return;
+  var g = document.getElementById('grid'); g.textContent = '';
+  l.forEach(function(m){ var a = document.createElement('a'); a.className = 'dish'; a.href = '/order/#menu';
+   var i = document.createElement('div'); i.className = 'im'; var p = document.createElement('img'); p.src = m.img; p.alt = m.name; p.loading = 'lazy'; i.appendChild(p);
+   var t = document.createElement('div'); t.className = 't'; var h = document.createElement('h3'); h.textContent = m.name; var d = document.createElement('div'); d.className = 'm';
+   var s = document.createElement('span'); s.textContent = m.kcal ? Math.round(m.kcal) + ' แคลอรี · โปรตีน ' + Math.round(m.p) + ' กรัม' : ''; var b = document.createElement('b'); b.textContent = m.price + ' บาท';
+   d.appendChild(s); d.appendChild(b); t.appendChild(h); t.appendChild(d); a.appendChild(i); a.appendChild(t); g.appendChild(a); });
+ }).catch(function(){});
+})();
+</script>
+</body>
+</html>
