@@ -5,7 +5,7 @@
 <script>
 // ===== เช็กเวอร์ชันเอง: เบราว์เซอร์ใน LINE ชอบจำหน้าเก่า =====
 // อัปหน้าใหม่ทุกครั้ง ต้องเพิ่มเลข VER ตรงนี้ และเลขใน version.json ให้เท่ากัน
-const VER = 60;
+const VER = 61;
 let verNew = 0, verTouched = false, verAt = 0;
 ['pointerdown', 'keydown'].forEach(t => addEventListener(t, () => { verTouched = true; }, { capture: true, passive: true }));
 // โหลดใหม่เฉพาะตอนที่ลูกค้าไม่เสียของที่ทำค้างไว้ (กำลังจัดกล่อง กรอกข้อมูล หรือแนบสลิป)
@@ -520,7 +520,7 @@ function autoSlide(t, n, w, ok){ clearInterval(w._t); if (n < 2) return; let nex
 // รูปจัตุรัส: โชว์เต็มรูป สองข้างต่อด้วยเงาสะท้อนของรูปเดียวกันแบบเบลอ · รูปแนวนอน: เต็มแบนเนอร์
 function adPaint(){ document.querySelectorAll('.lad canvas').forEach(c => { const go = im => { const W = c.clientWidth, H = c.clientHeight; if (!W || !H) return;
     const d = Math.min(3, window.devicePixelRatio || 1), w = c.width = Math.round(W * d), h = c.height = Math.round(H * d), x = c.getContext('2d'), iw = im.naturalWidth, ih = im.naturalHeight; x.imageSmoothingQuality = 'high';
-    if (iw / ih >= w / h * .97) { const k = Math.max(w / iw, h / ih); x.drawImage(im, (w - iw * k) / 2, (h - ih * k) / 2, iw * k, ih * k); return; }
+    if (iw / ih >= Math.min(1.25, w / h * .97)) { const k = Math.max(w / iw, h / ih); x.drawImage(im, (w - iw * k) / 2, (h - ih * k) / 2, iw * k, ih * k); return; }
     const mk = (a, b) => { const e = document.createElement('canvas'); e.width = a; e.height = b; const y = e.getContext('2d'); y.imageSmoothingQuality = 'high'; return [e, y]; };
     const pw = Math.ceil(h * iw / ih), px = Math.round((w - pw) / 2);
     // ต่อขอบด้วยภาพสะท้อน แล้วย่อเล็กมากเพื่อเบลอ
