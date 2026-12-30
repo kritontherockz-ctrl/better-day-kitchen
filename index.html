@@ -1,8 +1,7 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Better Day Kitchen · อาหารคลีนทำสด ส่งถึงบ้านแถวเสาธงหิน</title>
 <meta name="description" content="อาหารคลีนทำสดจากครัวบ้าน ย่านเสาธงหิน นนทบุรี เลือกเมนูสำเร็จรูปหรือจัดกล่องเอง สั่งออนไลน์หรือทาง LINE ได้เลย">
 <link rel="canonical" href="https://mybetterdaykitchen.com/">
@@ -11,122 +10,184 @@
 <meta property="og:image" content="https://mybetterdaykitchen.com/web-hero.jpg">
 <meta property="og:url" content="https://mybetterdaykitchen.com/">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#f9f6ec">
+<meta name="theme-color" content="#a9bbd0">
 <script>
 // ลิงก์เก่าของแอปสั่งอาหาร (เช่น /#menu) ส่งต่อไปที่ /order
 if (/^#(home|menu|build|track|cart|pay|me|goal|done)$/.test(location.hash)) location.replace('/order/' + location.search + location.hash);
 </script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FoodEstablishment","name":"Better Day Kitchen","url":"https://mybetterdaykitchen.com/","image":"https://mybetterdaykitchen.com/web-hero.jpg","email":"info@mybetterdaykitchen.com","servesCuisine":"อาหารคลีน","priceRange":"฿","areaServed":"เสาธงหิน บางใหญ่ นนทบุรี","address":{"@type":"PostalAddress","addressLocality":"บางใหญ่","addressRegion":"นนทบุรี","addressCountry":"TH"},"sameAs":["https://line.me/R/ti/p/@662jgyph"],"hasMenu":"https://mybetterdaykitchen.com/order/#menu"}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FoodEstablishment","name":"Better Day Kitchen","url":"https://mybetterdaykitchen.com/","image":"https://mybetterdaykitchen.com/web-hero.jpg","email":"info@mybetterdaykitchen.com","servesCuisine":"อาหารคลีน","priceRange":"฿","areaServed":"เสาธงหิน บางใหญ่ นนทบุรี","address":{"@type":"PostalAddress","addressLocality":"บางใหญ่","addressRegion":"นนทบุรี","addressCountry":"TH"},"sameAs":["https://line.me/R/ti/p/@662jgyph"],"hasMenu":"/order/#menu"}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="/story-field-t.webp" media="(max-width:760px)"><link rel="preload" as="image" href="/story-field-w.webp" media="(min-width:761px)">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--ivory:#f9f6ec;--card:#fffdf7;--olive:#3f4e33;--olive-d:#334029;--gold:#c9a54c;--gold-d:#94742a;--ink:#23301f;--soft:#5d6353;--line:#e4d9ba}
-*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--ivory);color:var(--ink);font:400 17px/1.75 'IBM Plex Sans Thai',sans-serif}
-h1,h2,h3,p{margin:0;text-wrap:balance}a{color:inherit;text-decoration:none}img{display:block;max-width:100%}
-.w{max-width:1120px;margin:0 auto;padding:0 28px}
-a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-.top{position:sticky;top:0;z-index:5;background:rgba(249,246,236,.96);border-top:3px solid var(--gold);border-bottom:1px solid var(--gold)}
-.top .w{display:flex;align-items:center;gap:30px;height:72px}
-.logo{display:flex;align-items:center;gap:10px;font:500 19px/1.08 Georgia,'Times New Roman',serif;color:var(--olive-d);margin-right:auto}
-.logo svg{width:32px;height:32px}
-.top nav{display:flex;gap:28px;font-size:16px}.top nav a:hover{color:var(--gold-d)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 24px;border-radius:9px;background:var(--olive);color:#f6e6b4;font-weight:600;transition:background .2s}
-.btn:hover{background:var(--olive-d)}.btn svg{width:18px;height:18px;transition:transform .2s}.btn:hover svg{transform:translateX(3px)}
-.top .btn{min-height:44px;padding:0 20px;font-size:16px}
-.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--gold);height:min(39.2vw,640px);min-height:430px}
-.hero .ph{position:absolute;inset:-7% 0;background:url(/web-hero.jpg) right center/cover;will-change:transform}
-.hero .w{position:relative;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
-.n{white-space:nowrap}.hero h1{font-size:clamp(36px,3.9vw,58px);line-height:1.25;font-weight:600;letter-spacing:-.5px}
-.hero p{font-size:19px;color:var(--soft);margin:8px 0 26px;max-width:21em}
-.hero .btn{min-height:54px;font-size:18px;padding:0 30px}
-.sec{padding:88px 0}
-.story .fr{padding:7px;border:1px solid var(--gold);overflow:hidden}.story .cl{overflow:hidden;aspect-ratio:2.37}
-.story img{width:100%;height:112%;object-fit:cover;will-change:transform}
-.story .tx{text-align:center;max-width:33em;margin:36px auto 0}
-h2{font-size:clamp(30px,3.2vw,42px);line-height:1.3;font-weight:600}
-.story p{margin-top:12px;font-size:18.5px;color:#3d4636}
-#dishes{scroll-margin-top:110px}.dishes{padding-top:0}.dishes h2{text-align:center}.rule{width:56px;height:1px;background:var(--gold);margin:14px auto 38px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
-.dish{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:border-color .2s}
-.dish:hover{border-color:var(--gold)}.dish .im{aspect-ratio:1.1;overflow:hidden;background:#efe7d3}
-.dish img{width:100%;height:100%;object-fit:cover;transition:transform .5s}.dish:hover img{transform:scale(1.035)}
-.dish .t{padding:16px 20px 19px}.dish h3{font-size:20px;line-height:1.4;font-weight:600}
-.dish .m{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:4px;color:var(--soft);font-size:15px}
-.dish .m b{color:var(--gold-d);font-size:19px;font-weight:600;white-space:nowrap}
-.more{text-align:center;margin-top:38px}
-.talk{background:var(--olive);color:#f7f1dd;border-top:3px solid var(--gold);text-align:center;padding:76px 0 30px}
-.talk h2{color:#e2c36f}.talk p{margin-top:8px;font-size:18px}
-.talk .go{display:flex;align-items:center;justify-content:center;gap:34px;margin:32px 0 26px}
-.line{display:inline-flex;align-items:center;gap:13px;min-height:64px;padding:0 34px;border-radius:12px;background:#06c755;color:#fff;font-size:21px;font-weight:600;text-shadow:0 1px 1px rgba(0,70,25,.35);transition:filter .2s}
-.line:hover{filter:brightness(.94)}.line svg{width:32px;height:32px}
-.qr{display:flex;align-items:center;gap:14px;text-align:left;font-size:15px;line-height:1.55}.qr span:first-child{background:#fff;padding:9px;border-radius:10px}.qr svg{display:block;width:104px;height:104px}
-.mail{border-bottom:1px solid rgba(226,195,111,.6);padding-bottom:2px}
-.foot{margin-top:52px;padding-top:20px;border-top:1px solid rgba(226,195,111,.35);font-size:14.5px;color:#d5d3b8}
-.js .rv{opacity:0;transform:translateY(34px);transition:opacity .8s ease,transform .9s cubic-bezier(.2,.7,.2,1)}.js .rv.in{opacity:1;transform:none}
-@media(max-width:900px){.top nav{display:none}}
-@media(max-width:700px){
- body{font-size:16.5px}.w{padding:0 20px}.top .w{height:64px}
- .hero{height:auto;min-height:0}.hero .bx{position:relative;height:74vw;max-height:440px;overflow:hidden}.hero .ph{inset:-6% 0;background-position:83% center}
- .hero .w{height:auto;padding-top:26px;padding-bottom:34px;align-items:stretch;text-align:center;background:var(--ivory)}
- .hero h1{font-size:clamp(34px,10.4vw,46px)}.hero p{font-size:17px;margin:6px auto 20px}
- .sec{padding:56px 0}.dishes{padding-top:0}.story .cl{aspect-ratio:1.35}.story .tx{margin-top:26px}.story p{font-size:17px}
- .grid{grid-template-columns:1fr;gap:14px}.dish{display:grid;grid-template-columns:128px 1fr;align-items:center}.dish .im{aspect-ratio:auto;height:118px}
- .dish .t{padding:12px 16px}.dish h3{font-size:18.5px}.dish .m{flex-direction:column;gap:0}.dish .m b{order:-1}
- .talk{padding:56px 0 26px}.qr{display:none}.talk .go{margin:26px 0 22px}.line{width:100%;justify-content:center;padding:0 16px;font-size:20px}
-}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .rv{opacity:1;transform:none;transition:none}}
+/* สีของร้าน: เขียวมะกอก ทอง งาช้าง · ฉากเปลี่ยนสีตามวัตถุดิบ · ใช้ชุดสีเดียวทั้งโหมดสว่างและมืด */
+:root{--olive:#3f4e33;--deep:#2f3b26;--gold:#e2b14a;--ink:#23301f;--ivory:#fbf4e2}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:light;background:var(--ivory);color:var(--ink);font:400 17px/1.7 'IBM Plex Sans Thai',sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3,p{margin:0;text-wrap:balance}h1,h2{font-weight:600;line-height:1.28}a{color:inherit;text-decoration:none}
+a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}i{font-style:normal;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border-radius:10px;background:var(--gold);color:#23301f;font-weight:600;font-size:18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header class="top"><div class="w">
- <a class="logo" href="#top" aria-label="Better Day Kitchen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21c.5-4.5 2.5-8 7-10"/><path d="M9 18c6.218 0 10.5-3.288 11-12V4h-4.014c-9 0-11.986 4-12 9 0 1 0 3 2 5h3z"/></svg><span>Better Day<br>Kitchen</span></a>
- <nav aria-label="เมนูเว็บ"><a href="#story">เรื่องของเรา</a><a href="#dishes">เมนู</a><a href="#talk">คุยกับเรา</a></nav>
- <a class="btn" href="/order/">สั่งอาหาร</a>
-</div></header>
-<main id="top">
-<section class="hero"><div class="bx"><div class="ph" id="ph" role="img" aria-label="ชามสลัดอกไก่ย่างบนโต๊ะไม้"></div></div>
- <div class="w"><h1>วันนี้ดีกว่าเมื่อวาน</h1><p><span class="n">อาหารคลีนทำสดจากครัวบ้าน</span> <span class="n">ส่งถึงบ้านแถวเสาธงหิน</span></p><a class="btn" href="/order/">สั่งเลย <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+<style>
+.top{position:fixed;inset:0 0 auto;z-index:9;display:flex;align-items:center;gap:26px;padding:14px max(5vw,16px);color:var(--fg,#23301f)}
+.logo{display:flex;align-items:center;gap:9px;margin-right:auto;font:500 18px/1.08 Georgia,'Times New Roman',serif}
+.logo svg{width:30px}.top nav{display:flex;gap:26px}.top nav a{padding:12px 0}.top .go{border:1.5px solid currentColor;border-radius:9px;padding:9px 18px;font-weight:600}
+#story{position:relative;height:880vh}
+#stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#f6c48d;color:#23301f}
+#stage>*{position:absolute}
+#sky{inset:0;background:url(/story-sky-w.jpg) center/100% 100%}
+#sun{left:0;top:0;width:100px;height:100px;transform-origin:0 0;will-change:transform}
+#sun::before{content:"";position:absolute;inset:-190px;border-radius:50%;background:radial-gradient(circle closest-side,rgba(255,236,190,.95) 0 20%,rgba(255,221,160,.55) 34%,rgba(255,208,140,.22) 60%,rgba(255,200,130,0))}
+#sun b{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#fffdf3 0 48%,#fff0c4 78%,#ffdf9c)}
+#field{left:0;right:0;bottom:-13%;height:75.4%;will-change:transform}#field img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+#gl{inset:0;width:100%;height:100%}
+.cap{left:max(6vw,20px);top:50%;width:min(39vw,520px);transform:translateY(-50%);opacity:0;visibility:hidden}
+#c0{top:27%;width:min(56vw,760px)}#c0 h1{font-size:clamp(38px,4.2vw,64px)}.cap h1{font-size:clamp(38px,4.6vw,66px)}.cap h2{font-size:clamp(33px,3.9vw,56px)}
+.cap p{margin-top:12px;font-size:clamp(17px,1.35vw,20px);max-width:25em}.cap .btn{margin-top:24px}.cap .btn+a{margin-left:20px;text-decoration:underline;text-underline-offset:5px}
+#cue{left:50%;bottom:24px;transform:translateX(-50%);display:grid;justify-items:center;gap:6px;color:#fff6e2;font-weight:600;text-align:center}#cue span{background:#7d2f1e;padding:3px 14px;border-radius:9px}
+#cue b{width:2px;height:34px;background:currentColor;transform-origin:top;animation:c 1.8s infinite}@keyframes c{0%{transform:scaleY(0)}60%,100%{transform:scaleY(1);opacity:0}}
+#bar{left:0;bottom:0;height:4px;width:100%;background:var(--gold);transform:scaleX(0);transform-origin:0 0}
+@media(max-width:760px){.top nav{display:none}.cap,#c0{left:22px;right:22px;width:auto;top:92px;transform:none;text-align:center}.cap p{margin-inline:auto;margin-top:8px}.cap .btn{margin-top:16px}.cap .btn+a{display:block;margin:14px 0 0}#field{height:50.8%;bottom:0}#sky{background-image:url(/story-sky-t.jpg)}}
+</style>
+<header class="top" id="top"><a class="logo" href="#story"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21c.5-4.5 2.5-8 7-10"/><path d="M9 18c6.218 0 10.5-3.288 11-12V4h-4.014c-9 0-11.986 4-12 9 0 1 0 3 2 5h3z"/></svg><span>Better Day<br>Kitchen</span></a><nav aria-label="เมนูเว็บ"><a href="#dishes">เมนู</a><a href="#talk">คุยกับเรา</a></nav><a class="go" href="/order/">สั่งอาหาร</a></header>
+<main>
+<section id="story" aria-label="เรื่องของหนึ่งกล่อง">
+<div id="stage">
+ <div id="sky"></div>
+ <div id="sun"><b></b></div>
+ <picture id="field"><source media="(max-width:760px)" srcset="/story-field-t.webp"><img src="/story-field-w.webp" alt="ลู่วิ่งในสวนยามเช้า มีต้นไม้ใหญ่และหมอกบางๆ"></picture>
+ <canvas id="gl" role="img" aria-label="กล่องสลัด 3D ที่ค่อยๆ ประกอบขึ้นตามการเลื่อน"></canvas>
+ <div class="cap" id="c0"><h1><i>เช้านี้</i> <i>คุณเริ่มไว้ดีแล้ว</i></h1><p><i>ออกมาขยับตัว</i> <i>ได้เหงื่อ ได้แดดอ่อนๆ</i> <i>มื้อต่อไปให้เราดูแลต่อ</i></p></div>
+ <div class="cap"><h2>เริ่มจากกล่องเปล่า</h2><p><i>กล่องคราฟต์หนึ่งใบ</i> <i>กับของสดในครัวเล็กๆ</i> <i>ของเราสองคน</i></p></div>
+ <div class="cap"><h2>ผักสลัดมาก่อน</h2><p><i>ผักกาดหอมกับเรดโอ๊ค</i> <i>รองเต็มก้นกล่อง</i> <i>ให้กรอบตั้งแต่คำแรก</i></p></div>
+ <div class="cap"><h2>แล้วก็อกไก่</h2><p><i>เลือกรสที่ชอบได้</i> <i>ต้นตำรับ พริกไทยดำ</i> <i>หรือหมักขิง</i></p></div>
+ <div class="cap"><h2>เติมสีให้ครบ</h2><p><i>ไข่ต้ม มะเขือเทศราชินี แครอท</i> <i>จะใส่อะไรแค่ไหน</i> <i>คุณจัดเองได้</i></p></div>
+ <div class="cap"><h2><i>ปิดฝา</i> <i>แล้วไปหาคุณ</i></h2><p><i>ส่งถึงบ้านแถวเสาธงหิน</i> <i>ทุกวันพุธและวันอาทิตย์</i></p></div>
+ <div class="cap"><h2><i>วันนี้ดีกว่าเมื่อวาน</i> <i>อีกนิด</i></h2><p><i>แล้วพรุ่งนี้</i> <i>ก็อีกหนึ่งมื้อ</i></p><a class="btn" href="/order/#build">จัดกล่องของคุณ</a><a href="https://line.me/R/ti/p/@662jgyph" target="_blank" rel="noopener">คุยกับเราใน LINE</a></div>
+ <div id="cue"><span>เลื่อนลงช้าๆ</span><b></b></div>
+ <div id="bar"></div>
+</div>
 </section>
-<section class="sec story" id="story"><div class="w">
- <div class="fr rv"><div class="cl"><img id="st" src="/web-story.jpg" alt="สองคนช่วยกันจัดอาหารลงกล่องในครัวริมหน้าต่าง" width="1327" height="559"></div></div>
- <div class="tx rv"><h2>เรื่องของเรา</h2><p><span class="n">เราสองคนเริ่มครัวเล็กๆ นี้</span> <span class="n">เพราะอยากให้วันของคุณดีขึ้นทีละนิด</span> <span class="n">กินดีหนึ่งมื้อวันนี้</span> <span class="n">แล้วพรุ่งนี้ก็อีกหนึ่งมื้อ</span></p></div>
-</div></section>
-<section class="sec dishes" id="dishes"><div class="w">
- <h2 class="rv">เมนูของเรา</h2><div class="rule"></div><div class="grid" id="grid"><a class="dish" href="/order/#menu"><div class="im"><img src="https://lh3.googleusercontent.com/d/16h3NCVxomQOESa3N4147cQcQxqcH80um=w800" alt="สลัดอกไก่" loading="lazy"></div><div class="t"><h3>สลัดอกไก่</h3><div class="m"><span>356 แคลอรี · โปรตีน 40 กรัม</span><b>119 บาท</b></div></div></a><a class="dish" href="/order/#menu"><div class="im"><img src="https://lh3.googleusercontent.com/d/1ETTaVpfYawxf55ynUK7Ciu3ENtzIcRS3=w800" alt="ข้าวไรซ์เบอร์รี่อกไก่" loading="lazy"></div><div class="t"><h3>ข้าวไรซ์เบอร์รี่อกไก่</h3><div class="m"><span>509 แคลอรี · โปรตีน 58 กรัม</span><b>109 บาท</b></div></div></a><a class="dish" href="/order/#menu"><div class="im"><img src="https://lh3.googleusercontent.com/d/1I-4eTONtkjEgfq3PhuFti0Gi57ORlhwP=w800" alt="สลัดไข่ต้ม" loading="lazy"></div><div class="t"><h3>สลัดไข่ต้ม</h3><div class="m"><span>302 แคลอรี · โปรตีน 15 กรัม</span><b>99 บาท</b></div></div></a></div>
- <div class="more"><a class="btn" href="/order/#build">จัดกล่องเองแบบ 3D <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
-</div></section>
-<section class="talk" id="talk"><div class="w">
- <h2>คุยกับเรา</h2><p><span class="n">ถามเมนู สั่งล่วงหน้า</span> <span class="n">หรือติดตามออร์เดอร์</span> <span class="n">ทักได้ใน LINE</span></p>
- <div class="go"><a class="line" href="https://line.me/R/ti/p/@662jgyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9h8M8 13h5"/><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 3v-3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/></svg>เพิ่มเพื่อนใน LINE</a>
- <div class="qr"><span><svg viewBox="0 0 29 29" shape-rendering="crispEdges" role="img" aria-label="คิวอาร์เพิ่มเพื่อน LINE"><path fill="#1d2618" d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM11 0h1v1h-1zM15 0h1v1h-1zM16 0h1v1h-1zM18 0h1v1h-1zM20 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM25 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM11 1h1v1h-1zM16 1h1v1h-1zM17 1h1v1h-1zM19 1h1v1h-1zM20 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM15 2h1v1h-1zM16 2h1v1h-1zM19 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM25 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM10 3h1v1h-1zM12 3h1v1h-1zM16 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM25 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM19 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM17 5h1v1h-1zM18 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM16 7h1v1h-1zM18 7h1v1h-1zM0 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM11 8h1v1h-1zM13 8h1v1h-1zM17 8h1v1h-1zM18 8h1v1h-1zM21 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM27 8h1v1h-1zM28 8h1v1h-1zM2 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM13 9h1v1h-1zM16 9h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM24 9h1v1h-1zM26 9h1v1h-1zM27 9h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM10 10h1v1h-1zM11 10h1v1h-1zM13 10h1v1h-1zM15 10h1v1h-1zM16 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM0 11h1v1h-1zM1 11h1v1h-1zM5 11h1v1h-1zM13 11h1v1h-1zM16 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM24 11h1v1h-1zM25 11h1v1h-1zM28 11h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM13 12h1v1h-1zM15 12h1v1h-1zM16 12h1v1h-1zM18 12h1v1h-1zM20 12h1v1h-1zM22 12h1v1h-1zM23 12h1v1h-1zM28 12h1v1h-1zM0 13h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM14 13h1v1h-1zM16 13h1v1h-1zM22 13h1v1h-1zM23 13h1v1h-1zM24 13h1v1h-1zM25 13h1v1h-1zM26 13h1v1h-1zM27 13h1v1h-1zM28 13h1v1h-1zM1 14h1v1h-1zM3 14h1v1h-1zM6 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM13 14h1v1h-1zM16 14h1v1h-1zM17 14h1v1h-1zM19 14h1v1h-1zM26 14h1v1h-1zM28 14h1v1h-1zM2 15h1v1h-1zM4 15h1v1h-1zM8 15h1v1h-1zM10 15h1v1h-1zM12 15h1v1h-1zM15 15h1v1h-1zM18 15h1v1h-1zM21 15h1v1h-1zM22 15h1v1h-1zM23 15h1v1h-1zM26 15h1v1h-1zM28 15h1v1h-1zM1 16h1v1h-1zM2 16h1v1h-1zM3 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM10 16h1v1h-1zM12 16h1v1h-1zM14 16h1v1h-1zM18 16h1v1h-1zM23 16h1v1h-1zM25 16h1v1h-1zM0 17h1v1h-1zM5 17h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM13 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM19 17h1v1h-1zM20 17h1v1h-1zM24 17h1v1h-1zM26 17h1v1h-1zM27 17h1v1h-1zM0 18h1v1h-1zM1 18h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM11 18h1v1h-1zM15 18h1v1h-1zM16 18h1v1h-1zM18 18h1v1h-1zM19 18h1v1h-1zM22 18h1v1h-1zM24 18h1v1h-1zM25 18h1v1h-1zM28 18h1v1h-1zM0 19h1v1h-1zM1 19h1v1h-1zM2 19h1v1h-1zM3 19h1v1h-1zM5 19h1v1h-1zM7 19h1v1h-1zM10 19h1v1h-1zM12 19h1v1h-1zM14 19h1v1h-1zM18 19h1v1h-1zM21 19h1v1h-1zM25 19h1v1h-1zM26 19h1v1h-1zM0 20h1v1h-1zM1 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM25 20h1v1h-1zM26 20h1v1h-1zM27 20h1v1h-1zM8 21h1v1h-1zM10 21h1v1h-1zM14 21h1v1h-1zM15 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM20 21h1v1h-1zM24 21h1v1h-1zM25 21h1v1h-1zM0 22h1v1h-1zM1 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1zM9 22h1v1h-1zM10 22h1v1h-1zM14 22h1v1h-1zM15 22h1v1h-1zM18 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM17 23h1v1h-1zM18 23h1v1h-1zM20 23h1v1h-1zM24 23h1v1h-1zM28 23h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM9 24h1v1h-1zM11 24h1v1h-1zM12 24h1v1h-1zM13 24h1v1h-1zM14 24h1v1h-1zM15 24h1v1h-1zM19 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM0 25h1v1h-1zM2 25h1v1h-1zM3 25h1v1h-1zM4 25h1v1h-1zM6 25h1v1h-1zM8 25h1v1h-1zM9 25h1v1h-1zM10 25h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM15 25h1v1h-1zM16 25h1v1h-1zM18 25h1v1h-1zM19 25h1v1h-1zM28 25h1v1h-1zM0 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM6 26h1v1h-1zM9 26h1v1h-1zM15 26h1v1h-1zM17 26h1v1h-1zM19 26h1v1h-1zM21 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM27 26h1v1h-1zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h1v1h-1zM10 27h1v1h-1zM11 27h1v1h-1zM14 27h1v1h-1zM16 27h1v1h-1zM19 27h1v1h-1zM20 27h1v1h-1zM21 27h1v1h-1zM24 27h1v1h-1zM25 27h1v1h-1zM26 27h1v1h-1zM28 27h1v1h-1zM0 28h1v1h-1zM1 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM16 28h1v1h-1zM19 28h1v1h-1zM20 28h1v1h-1zM22 28h1v1h-1z"/></svg></span><span>เปิดจากคอมอยู่<br>สแกนด้วยมือถือได้เลย<br><b>@662jgyph</b></span></div></div>
- <a class="mail" href="mailto:info@mybetterdaykitchen.com">info@mybetterdaykitchen.com</a>
- <div class="foot">Better Day Kitchen · เสาธงหิน นนทบุรี</div>
-</div></section>
+<style>
+#more{background:var(--deep);color:#f9efd6;padding:clamp(56px,8vw,110px) max(5vw,20px) 30px}
+#more>*{max-width:1240px;margin-inline:auto}#more h2{font-size:clamp(32px,3.6vw,50px)}#dishes,#talk{scroll-margin-top:90px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 22px;margin-top:30px}.dish{display:block}
+@media(min-width:761px){.grid:has(>:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}.grid:has(>:nth-child(4):last-child) .m{flex-direction:column-reverse;gap:0}}
+.dish img{display:block;width:100%;aspect-ratio:1.15;object-fit:cover;border-radius:14px;background:#46543a}
+.dish h3{margin-top:14px;font-size:20px;line-height:1.4;font-weight:600}.m{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px;color:#d8d3b4}.m b{color:var(--gold);font-size:19px;white-space:nowrap}
+#more .all{margin-top:36px}#talk{margin-top:clamp(64px,8vw,110px)!important;padding-top:44px;border-top:1px solid #6d7a56;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:28px}
+#talk p{margin:8px 0 22px;font-size:18px}.line{display:inline-flex;align-items:center;min-height:58px;padding:0 30px;border-radius:12px;background:#06c755;color:#04240f;font-size:20px;font-weight:600}
+.qr{display:flex;align-items:center;gap:14px;font-size:15px;line-height:1.55}.qr span:first-child{background:#fff;padding:9px;border-radius:10px}.qr svg{display:block;width:112px;height:112px}
+footer{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:56px;font-size:15px;color:#d8d3b4}footer a{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr);gap:16px}.dish{display:grid;grid-template-columns:128px minmax(0,1fr);gap:16px;align-items:center}.dish img{aspect-ratio:1.08}.dish h3{margin:0;font-size:18.5px}.m{flex-direction:column;gap:0}.m b{order:-1}.qr{display:none}.line{width:100%;justify-content:center}#talk>div{width:100%}}
+</style>
+<section id="more"><h2 id="dishes">เลือกมื้อของวันนี้</h2><div class="grid" id="grid"><a class="dish" href="/order/#menu"><img src="https://lh3.googleusercontent.com/d/16h3NCVxomQOESa3N4147cQcQxqcH80um=w800" alt="สลัดอกไก่" loading="lazy"><div><h3>สลัดอกไก่</h3><div class="m"><span>356 แคลอรี · โปรตีน 40 กรัม</span><b>119 บาท</b></div></div></a><a class="dish" href="/order/#menu"><img src="https://lh3.googleusercontent.com/d/1ETTaVpfYawxf55ynUK7Ciu3ENtzIcRS3=w800" alt="ข้าวไรซ์เบอร์รี่อกไก่" loading="lazy"><div><h3>ข้าวไรซ์เบอร์รี่อกไก่</h3><div class="m"><span>509 แคลอรี · โปรตีน 58 กรัม</span><b>109 บาท</b></div></div></a><a class="dish" href="/order/#menu"><img src="https://lh3.googleusercontent.com/d/1I-4eTONtkjEgfq3PhuFti0Gi57ORlhwP=w800" alt="สลัดไข่ต้ม" loading="lazy"><div><h3>สลัดไข่ต้ม</h3><div class="m"><span>302 แคลอรี · โปรตีน 15 กรัม</span><b>99 บาท</b></div></div></a></div>
+<p class="all"><a class="btn" href="/order/#menu">ดูเมนูทั้งหมด</a></p>
+<div id="talk"><div><h2>คุยกับเรา</h2><p><i>ถามเมนู สั่งล่วงหน้า</i> <i>หรือติดตามออร์เดอร์</i> <i>ทักได้ใน LINE</i></p><a class="line" href="https://line.me/R/ti/p/@662jgyph">เพิ่มเพื่อนใน LINE</a></div><div class="qr"><span><svg viewBox="0 0 29 29" shape-rendering="crispEdges" role="img" aria-label="คิวอาร์เพิ่มเพื่อน LINE"><path fill="#1d2618" d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM11 0h1v1h-1zM15 0h1v1h-1zM16 0h1v1h-1zM18 0h1v1h-1zM20 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM25 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM11 1h1v1h-1zM16 1h1v1h-1zM17 1h1v1h-1zM19 1h1v1h-1zM20 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM15 2h1v1h-1zM16 2h1v1h-1zM19 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM25 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM10 3h1v1h-1zM12 3h1v1h-1zM16 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM25 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM19 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM17 5h1v1h-1zM18 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM16 7h1v1h-1zM18 7h1v1h-1zM0 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM11 8h1v1h-1zM13 8h1v1h-1zM17 8h1v1h-1zM18 8h1v1h-1zM21 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM27 8h1v1h-1zM28 8h1v1h-1zM2 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM13 9h1v1h-1zM16 9h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM24 9h1v1h-1zM26 9h1v1h-1zM27 9h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM10 10h1v1h-1zM11 10h1v1h-1zM13 10h1v1h-1zM15 10h1v1h-1zM16 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM0 11h1v1h-1zM1 11h1v1h-1zM5 11h1v1h-1zM13 11h1v1h-1zM16 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM24 11h1v1h-1zM25 11h1v1h-1zM28 11h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM13 12h1v1h-1zM15 12h1v1h-1zM16 12h1v1h-1zM18 12h1v1h-1zM20 12h1v1h-1zM22 12h1v1h-1zM23 12h1v1h-1zM28 12h1v1h-1zM0 13h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM14 13h1v1h-1zM16 13h1v1h-1zM22 13h1v1h-1zM23 13h1v1h-1zM24 13h1v1h-1zM25 13h1v1h-1zM26 13h1v1h-1zM27 13h1v1h-1zM28 13h1v1h-1zM1 14h1v1h-1zM3 14h1v1h-1zM6 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM13 14h1v1h-1zM16 14h1v1h-1zM17 14h1v1h-1zM19 14h1v1h-1zM26 14h1v1h-1zM28 14h1v1h-1zM2 15h1v1h-1zM4 15h1v1h-1zM8 15h1v1h-1zM10 15h1v1h-1zM12 15h1v1h-1zM15 15h1v1h-1zM18 15h1v1h-1zM21 15h1v1h-1zM22 15h1v1h-1zM23 15h1v1h-1zM26 15h1v1h-1zM28 15h1v1h-1zM1 16h1v1h-1zM2 16h1v1h-1zM3 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM10 16h1v1h-1zM12 16h1v1h-1zM14 16h1v1h-1zM18 16h1v1h-1zM23 16h1v1h-1zM25 16h1v1h-1zM0 17h1v1h-1zM5 17h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM13 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM19 17h1v1h-1zM20 17h1v1h-1zM24 17h1v1h-1zM26 17h1v1h-1zM27 17h1v1h-1zM0 18h1v1h-1zM1 18h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM11 18h1v1h-1zM15 18h1v1h-1zM16 18h1v1h-1zM18 18h1v1h-1zM19 18h1v1h-1zM22 18h1v1h-1zM24 18h1v1h-1zM25 18h1v1h-1zM28 18h1v1h-1zM0 19h1v1h-1zM1 19h1v1h-1zM2 19h1v1h-1zM3 19h1v1h-1zM5 19h1v1h-1zM7 19h1v1h-1zM10 19h1v1h-1zM12 19h1v1h-1zM14 19h1v1h-1zM18 19h1v1h-1zM21 19h1v1h-1zM25 19h1v1h-1zM26 19h1v1h-1zM0 20h1v1h-1zM1 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM25 20h1v1h-1zM26 20h1v1h-1zM27 20h1v1h-1zM8 21h1v1h-1zM10 21h1v1h-1zM14 21h1v1h-1zM15 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM20 21h1v1h-1zM24 21h1v1h-1zM25 21h1v1h-1zM0 22h1v1h-1zM1 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1zM9 22h1v1h-1zM10 22h1v1h-1zM14 22h1v1h-1zM15 22h1v1h-1zM18 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM17 23h1v1h-1zM18 23h1v1h-1zM20 23h1v1h-1zM24 23h1v1h-1zM28 23h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM9 24h1v1h-1zM11 24h1v1h-1zM12 24h1v1h-1zM13 24h1v1h-1zM14 24h1v1h-1zM15 24h1v1h-1zM19 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM0 25h1v1h-1zM2 25h1v1h-1zM3 25h1v1h-1zM4 25h1v1h-1zM6 25h1v1h-1zM8 25h1v1h-1zM9 25h1v1h-1zM10 25h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM15 25h1v1h-1zM16 25h1v1h-1zM18 25h1v1h-1zM19 25h1v1h-1zM28 25h1v1h-1zM0 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM6 26h1v1h-1zM9 26h1v1h-1zM15 26h1v1h-1zM17 26h1v1h-1zM19 26h1v1h-1zM21 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM27 26h1v1h-1zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h1v1h-1zM10 27h1v1h-1zM11 27h1v1h-1zM14 27h1v1h-1zM16 27h1v1h-1zM19 27h1v1h-1zM20 27h1v1h-1zM21 27h1v1h-1zM24 27h1v1h-1zM25 27h1v1h-1zM26 27h1v1h-1zM28 27h1v1h-1zM0 28h1v1h-1zM1 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM16 28h1v1h-1zM19 28h1v1h-1zM20 28h1v1h-1zM22 28h1v1h-1z"/></svg></span><span>เปิดจากคอมอยู่<br>สแกนด้วยมือถือได้เลย<br><b>@662jgyph</b></span></div></div>
+<footer><span>Better Day Kitchen</span><span>เสาธงหิน บางใหญ่ นนทบุรี</span><a href="mailto:info@mybetterdaykitchen.com">info@mybetterdaykitchen.com</a><span>ภาพใช้เพื่อประกอบ อาหารจริงอาจต่างจากภาพ</span></footer></section>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="/story-models.js"></script>
 <script>
-document.documentElement.classList.add('js');
-(function(){
- var still = matchMedia('(prefers-reduced-motion:reduce)').matches, els = document.querySelectorAll('.rv');
- if (!still && 'IntersectionObserver' in window) { var io = new IntersectionObserver(function(l){ l.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: .12 }); els.forEach(function(e){ io.observe(e); }); }
- else els.forEach(function(e){ e.classList.add('in'); });
- // รูปหัวเว็บกับรูปในครัวขยับช้ากว่าหน้าเว็บเล็กน้อยตอนเลื่อน
- var ph = document.getElementById('ph'), st = document.getElementById('st'), on = 0;
- function mv(){ on = 0; var h = innerHeight, b = ph.parentNode.parentNode.getBoundingClientRect(), k = Math.min(1, Math.max(0, -b.top / b.height));
-  ph.style.transform = 'translate3d(0,' + (k * 6).toFixed(2) + '%,0) scale(' + (1 + k * .05).toFixed(3) + ')';
-  var r = st.parentNode.getBoundingClientRect(), q = Math.min(1, Math.max(0, (h - r.top) / (h + r.height))); st.style.transform = 'translate3d(0,' + (-q * 10.7).toFixed(2) + '%,0)'; }
- if (!still) { addEventListener('scroll', function(){ if (!on) on = requestAnimationFrame(mv); }, { passive: true }); addEventListener('resize', mv); mv(); }
- // เมนูและราคาดึงจากระบบหลังร้าน ราคาเปลี่ยนที่ไหน หน้านี้เปลี่ยนตาม
- var API = 'https://script.google.com/macros/s/AKfycbx7XQ7WNpq4Kvut78Vqkeuq4s6PfinNSfZRIU0oGnj6zFtadC-DUVI79xvkAR4qQEHu/exec'; if (!API || !window.fetch) return;
- fetch(API, { method: 'POST', body: JSON.stringify({ action: 'shop' }) }).then(function(r){ return r.json(); }).then(function(j){
-  var l = (j.data.menus || []).filter(function(m){ return m.type === 'เมนู' && m.img; }).slice(0, 6); if (!l.length) return;
-  var g = document.getElementById('grid'); g.textContent = '';
-  l.forEach(function(m){ var a = document.createElement('a'); a.className = 'dish'; a.href = '/order/#menu';
-   var i = document.createElement('div'); i.className = 'im'; var p = document.createElement('img'); p.src = m.img; p.alt = m.name; p.loading = 'lazy'; i.appendChild(p);
-   var t = document.createElement('div'); t.className = 't'; var h = document.createElement('h3'); h.textContent = m.name; var d = document.createElement('div'); d.className = 'm';
-   var s = document.createElement('span'); s.textContent = m.kcal ? Math.round(m.kcal) + ' แคลอรี · โปรตีน ' + Math.round(m.p) + ' กรัม' : ''; var b = document.createElement('b'); b.textContent = m.price + ' บาท';
-   d.appendChild(s); d.appendChild(b); t.appendChild(h); t.appendChild(d); a.appendChild(i); a.appendChild(t); g.appendChild(a); });
- }).catch(function(){});
-})();
+{
+const $=i=>document.getElementById(i),cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,sm=t=>t*t*(3-2*t),seg=(p,a,b)=>cl((p-a)/(b-a));
+const rnd=i=>{const x=Math.sin(i*12.9898+78.233)*43758.5453;return x-Math.floor(x)};
+
+// สีฉากของแต่ละช่วง: เช้า · กล่อง · ผัก · อกไก่ · สีสัน · ปิดฝา · จบ
+const BG=['#f3d3a4','#f4dcae','#c9d59a','#f0c07c','#f2a27c','#e6cf9f','#2f3b26'].map(c=>c.match(/\w\w/g).map(h=>parseInt(h,16)));
+const caps=[...document.querySelectorAll('.cap')],N=caps.length,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// ความคมปรับตามแรงเครื่อง: ถ้าวาดไม่ทันจะลดลงทีละขั้นเอง
+let lv=0,slow=0,fast=0;const LV=[1.5,1.2,1,.75],Q=()=>Math.min(devicePixelRatio||1,LV[lv]);
+let R,scene,cam,root,lid,bowl,items=[],W=0,H=0,p=0,phone=false,S={x:0,y:0,r:100};
+
+function geo(m){const by=(s,T)=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new T(a.buffer)},g=new THREE.BufferGeometry();
+ const q=by(m.p,Int16Array),P=new Float32Array(q.length);for(let i=0;i<q.length;i++)P[i]=q[i]/32767*m.s;
+ g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(by(m.n,Int8Array),3,true));
+ if(m.c)g.setAttribute('color',new THREE.BufferAttribute(by(m.c,Uint8Array),3,true));if(m.u)g.setAttribute('uv',new THREE.BufferAttribute(by(m.u,Float32Array),2));
+ if(m.i)g.setIndex(new THREE.BufferAttribute(by(m.i,Uint16Array),1));
+ const o={roughness:m.r??.6,vertexColors:!!m.c,side:THREE.DoubleSide};
+ if(m.t){const im=new Image(),t=new THREE.Texture(im);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;im.onload=()=>{t.needsUpdate=true;warm()};im.src=m.t;o.map=t;o.alphaTest=.45}
+ return{g,m:new THREE.MeshStandardMaterial(o)}}
+
+function build(){
+ R=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true,alpha:true});R.setPixelRatio(Q());R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;
+ scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(30,1,.1,60);root=new THREE.Group();scene.add(root);
+ scene.add(new THREE.HemisphereLight(0xfff4e0,0xd8b48a,1.7));
+ const d=new THREE.DirectionalLight(0xffe0b4,2.3);d.position.set(-4,8,3.5);d.castShadow=true;d.shadow.mapSize.set(768,768);d.shadow.radius=3;d.shadow.bias=-.0009;Object.assign(d.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:1,far:24});scene.add(d);
+ const f=new THREE.DirectionalLight(0xffe6c4,.5);f.position.set(4,3,-2);scene.add(f);
+ const sh=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.ShadowMaterial({opacity:.2,color:0x4a2c10}));sh.rotation.x=-Math.PI/2;sh.position.y=-.01;sh.receiveShadow=true;scene.add(sh);
+ const V=(a)=>a.map(v=>new THREE.Vector2(...v)),M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.92,side:THREE.DoubleSide,...o}),me=(g,m)=>{const x=new THREE.Mesh(g,m);x.castShadow=x.receiveShadow=true;return x};
+ bowl=new THREE.Group();bowl.add(me(new THREE.LatheGeometry(V([[0,0],[1.5,0],[1.8,.92]]),96),M(0xbf9462)),me(new THREE.LatheGeometry(V([[1.77,.92],[1.48,.12],[0,.12]]),96),M(0xdcbc8c)));
+ const rim=me(new THREE.TorusGeometry(1.8,.05,12,96),M(0xe2c597));rim.rotation.x=Math.PI/2;rim.position.y=.92;bowl.add(rim);root.add(bowl);
+ const cv=document.createElement('canvas');cv.width=cv.height=512;const x=cv.getContext('2d');x.fillStyle='#fbf4e2';x.beginPath();x.arc(256,256,250,0,7);x.fill();x.strokeStyle='#3f4e33';x.lineWidth=5;x.beginPath();x.arc(256,256,228,0,7);x.stroke();
+ x.save();x.translate(190,88);x.scale(5.4,5.4);x.lineWidth=1.3;x.lineCap=x.lineJoin='round';x.stroke(new Path2D('M5 21c.5-4.5 2.5-8 7-10'));x.stroke(new Path2D('M9 18c6.218 0 10.5-3.288 11-12V4h-4.014c-9 0-11.986 4-12 9 0 1 0 3 2 5h3z'));x.restore();
+ x.fillStyle='#3f4e33';x.textAlign='center';x.font='500 78px Georgia,serif';x.fillText('Better Day',256,312);x.font='500 30px sans-serif';x.fillText('K I T C H E N',256,368);
+ const ct=new THREE.CanvasTexture(cv);ct.colorSpace=THREE.SRGBColorSpace;ct.anisotropy=8;
+ const lm=new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.2,roughness:.06,clearcoat:1,side:THREE.DoubleSide,depthWrite:false});
+ lid=new THREE.Group();lid.add(new THREE.Mesh(new THREE.LatheGeometry(V([[0,.42],[1.45,.4],[1.66,.3],[1.8,.04],[1.88,.04],[1.88,-.12]]),96),lm));const lr=new THREE.Mesh(new THREE.TorusGeometry(1.88,.03,8,96),lm.clone());lr.material.opacity=.55;lr.rotation.x=Math.PI/2;lr.position.y=.03;lid.add(lr);
+ const st=new THREE.Mesh(new THREE.CircleGeometry(.62,64),new THREE.MeshStandardMaterial({map:ct,transparent:true,roughness:.7}));st.rotation.x=-Math.PI/2;st.position.y=.435;st.renderOrder=3;lid.add(st);root.add(lid);
+ const G={};for(const k in MODELS)G[k]=geo(MODELS[k]);
+ // วางของ: รุ่น, ตำแหน่งจบ, หมุน, ขนาด, ช่วงเลื่อนที่ตก
+ const put=(k,x,y,z,rx,ry,rz,s,a)=>{const o=me(G[k].g,G[k].m);o.rotation.order='YXZ';o.scale.setScalar(s);root.add(o);items.push({o,x,y,z,rx,ry,rz,a,i:items.length})};
+ for(let i=0;i<9;i++){const t=i*.698+.2;put('leaf'+i%3,Math.sin(t)*.55,.18+rnd(i)*.08,Math.cos(t)*.55,-.1,t+Math.PI,0,1.15,1.55+i*.03)}
+ for(let i=0;i<13;i++){const t=i*.4833;put('leaf'+(i+1)%3,Math.sin(t)*1.14,.68+rnd(i+9)*.08,Math.cos(t)*1.14,.36,t+Math.PI,(rnd(i+3)-.5)*.3,1.08,1.72+i*.035)}
+ for(let i=0;i<5;i++)put('chicken',-.72+i*.33,.95+i*.012,.08+Math.abs(i-2)*-.03,-.28,Math.PI/2+.12-i*.05,.05,1.42,2.6+i*.09);
+ [[1.02,.82,.42,.5],[.98,.8,-.42,-.35]].forEach((e,i)=>put('egg',e[0],e[1],e[2],.12,e[3]+1.2,-.16,1.55,3.55+i*.08));
+ [[-.72,-.98,.5],[-.2,-1.12,1.3],[.34,-1.06,2.2],[-1.16,-.58,-.3]].forEach((e,i)=>put('tomato',e[0],.93+0,e[1],.1,e[2],.12,1.08,3.7+i*.06));
+ [[-.98,.78],[-.6,1.06],[-1.2,.36],[-.16,1.18],[.3,1.12]].forEach((e,i)=>put('carrot',e[0],.86+(i%2)*.05,e[1],.3,i*1.3,.22,1.02,3.9+i*.05));
+}
+// วาดทุกชิ้นไว้ก่อนหนึ่งครั้งตอนโหลด จะได้ไม่สะดุดตอนชิ้นแรกโผล่
+function warm(){if(!R||!lid)return;for(const n of items){n.o.visible=true;n.o.frustumCulled=false}lid.visible=true;view(1);R.render(scene,cam);for(const n of items)n.o.frustumCulled=true;draw()}
+function size(){W=$('stage').clientWidth;H=$('stage').clientHeight;phone=W<=760;if(!R)return;R.setSize(W,H,false);cam.aspect=W/H;const a=W/H;cam.fov=phone?cl(30/Math.max(a,.42)*.76,30,52):30;
+ // เลื่อนภาพให้กล่องอยู่ขวาบนจอกว้าง และอยู่ล่างบนมือถือ
+ cam.setViewOffset(W,H,phone?0:-W*.2,phone?-H*.13:0,W,H);cam.updateProjectionMatrix()}
+// มุมกล้อง [ช่วง, ระยะ, มุมเงย, หมุน]
+const K=[[0,10.5,1.5,0],[1,9.6,1.12,.1],[2,9.2,.92,.5],[3,8.2,.78,.9],[4,8.4,1.05,1.5],[5,9.8,.62,2.2],[6,9.6,.7,3.1]];
+function view(t){let i=0;while(i<K.length-2&&t>K[i+1][0])i++;const u=sm(seg(t,K[i][0],K[i+1][0])),k=K[i].map((v,j)=>mix(v,K[i+1][j],u));
+ cam.position.set(0,Math.sin(k[2])*k[1]+.45,Math.cos(k[2])*k[1]);cam.lookAt(0,.45,0);root.rotation.y=k[3]}
+let BGn='';
+function draw(){
+ const i=Math.min(N-2,Math.floor(p)),u=sm(seg(p-i,.3,.8)),c=BG[i].map((v,j)=>Math.round(mix(v,BG[i+1][j],u)));const bg=`rgb(${c})`;if(bg!==BGn)$('stage').style.background=BGn=bg;
+ const dark=p>5.55;$('stage').style.color=dark?'#fbf4e2':'#23301f';
+ caps.forEach((e,j)=>{const a=j?seg(p,j-.42,j-.2):1,b=j<N-1?1-seg(p,j+.36,j+.56):1,o=Math.min(a,b);if(e._o===o&&(o===0||o===1)&&e._p===phone)return;e._o=o;e._p=phone;e.style.opacity=o;e.style.visibility=o>.01?'visible':'hidden';const y=(1-a)*34-(1-b)*34;e.style.transform=phone?`translateY(${y}px)`:`translateY(calc(-50% + ${y}px))`});
+ $('cue').style.opacity=1-seg(p,.05,.3);$('bar').style.transform=`scaleX(${p/(N-1)})`;
+ $('field').style.transform=`translateY(${sm(seg(p,.12,.85))*112}%)`;$('sky').style.opacity=1-sm(seg(p,.25,.85));
+ // ดวงอาทิตย์ขึ้น แล้วกลายเป็นกล่องมองจากด้านบน
+ const cx=phone?W*.5:W*.7,cy=phone?H*.63:H*.5,t=sm(seg(p,0,.85)),r0=Math.min(W,H)*(phone?.1:.1),r1=S.r;const r=mix(r0,r1,t),y=mix(phone?H*.53:H*.39,cy,t);
+ $('sun').style.transform=`translate(${cx-r}px,${y-r}px) scale(${r/50})`;$('sun').style.opacity=1-seg(p,.72,.92);
+ if(!R)return;
+ $('gl').style.opacity=seg(p,.62,.86);if(p<.6)return;
+ view(p);
+ for(const n of items){const q=calm?+(p>n.a+.2):seg(p,n.a-.35,n.a+.22),e=1-(1-q)*(1-q),f=1-e,g=n.i;n.o.visible=q>0;
+  n.o.position.set(mix((rnd(g+5)-.5)*4.6,n.x,sm(q)),n.y+f*5.2,mix((rnd(g+8)-.5)*3,n.z,sm(q)));n.o.rotation.set(n.rx+f*(rnd(g)-.5)*5,n.ry+f*(rnd(g+1)-.5)*5,n.rz+f*(rnd(g+2)-.5)*5)}
+ const l=calm?+(p>4.6):sm(seg(p,4.45,5));lid.visible=l>0&&p<5.99+1;const op=sm(seg(p,5.45,6));lid.position.set(op*0,1.02+(1-l)*4.5+op*0,0);lid.rotation.y=(1-l)*1.2-root.rotation.y*1;
+ root.position.y=Math.sin(sm(seg(p,5.1,6))*Math.PI)*.35;
+ R.render(scene,cam);
+}
+function measure(){ // ขนาดกล่องบนจอตอนมองจากด้านบน ให้พอดีกับดวงอาทิตย์
+ if(!R){S.r=Math.min(W,H)*.3;return}view(.85);cam.updateMatrixWorld();const a=new THREE.Vector3(0,.9,0).project(cam),b=new THREE.Vector3(1.85,.9,0).project(cam);S.r=(b.x-a.x)*W/2}
+const target=()=>{const e=$('story'),h=e.offsetHeight-H;return cl(-e.getBoundingClientRect().top/h)*(N-1+.35)};
+let raf=0;let hs='';const head=()=>{const o=$('more').getBoundingClientRect().top<60,k=o+'|'+(o||p>5.5);if(k===hs)return;hs=k;document.documentElement.style.setProperty('--fg',o||p>5.5?'#fbf4e2':'#23301f');$('top').style.background=o?'#2f3b26':'none'};
+let last=0;const tick=now=>{raf=0;const dt=last?now-last:16;last=now;
+ if(dt>26&&dt<900){slow++;fast=0}else if(++fast>20)slow=0;
+ if(slow>7&&lv<LV.length-1&&R){lv++;slow=0;R.setPixelRatio(Q());R.setSize(W,H,false)}
+ // ตามนิ้วเร็วขึ้น และเท่ากันทุกจอไม่ว่าจะกี่เฟรมต่อวินาที
+ const g=Math.min(N-1,target()),d=g-p;p=calm||Math.abs(d)<.0015?g:p+d*(1-Math.exp(-Math.min(dt,120)/45));draw();head();if(p!==g)raf=requestAnimationFrame(tick);else last=0};
+const wake=()=>{if(!raf)raf=requestAnimationFrame(tick)};
+try{build()}catch(e){R=null;console.error(e)}
+const fit=()=>{size();measure();draw();wake()};addEventListener('resize',fit);addEventListener('scroll',wake,{passive:true});fit();p=Math.min(N-1,target());warm();
+}
+// เมนูและราคาดึงจากระบบหลังร้าน ราคาเปลี่ยนที่ไหน หน้านี้เปลี่ยนตาม
+(()=>{const API='https://script.google.com/macros/s/AKfycbx7XQ7WNpq4Kvut78Vqkeuq4s6PfinNSfZRIU0oGnj6zFtadC-DUVI79xvkAR4qQEHu/exec';if(!window.fetch)return;
+fetch(API,{method:'POST',body:JSON.stringify({action:'shop'})}).then(r=>r.json()).then(j=>{const l=(j.data.menus||[]).filter(m=>m.type==='เมนู'&&m.img).slice(0,6);if(!l.length)return;
+ const g=document.getElementById('grid'),E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};g.textContent='';
+ for(const m of l){const a=E('a','dish');a.href='/order/#menu';const p=E('img');p.loading='lazy';p.alt=m.name;p.src=m.img;const t=E('div'),d=E('div','m');
+  d.append(E('span','',m.kcal?Math.round(m.kcal)+' แคลอรี · โปรตีน '+Math.round(m.p)+' กรัม':''),E('b','',m.price+' บาท'));t.append(E('h3','',m.name),d);a.append(p,t);g.append(a)}
+}).catch(()=>{})})();
 </script>
 </body>
 </html>
