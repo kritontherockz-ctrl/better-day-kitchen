@@ -5,7 +5,7 @@
 <script>
 // ===== เช็กเวอร์ชันเอง: เบราว์เซอร์ใน LINE ชอบจำหน้าเก่า =====
 // อัปหน้าใหม่ทุกครั้ง ต้องเพิ่มเลข VER ตรงนี้ และเลขใน version.json ให้เท่ากัน
-const VER = 61;
+const VER = 62;
 let verNew = 0, verTouched = false, verAt = 0;
 ['pointerdown', 'keydown'].forEach(t => addEventListener(t, () => { verTouched = true; }, { capture: true, passive: true }));
 // โหลดใหม่เฉพาะตอนที่ลูกค้าไม่เสียของที่ทำค้างไว้ (กำลังจัดกล่อง กรอกข้อมูล หรือแนบสลิป)
@@ -505,7 +505,7 @@ const rndTxt = (s, pre) => { const d = dmy(s); return pre + TH_DF[d.getDay()] + 
 const HOME_BOWL = [['ผักสลัดรวม', 'ผัก', 2], ['อกไก่', 'โปรตีน', 1], ['ไข่ไก่', 'โปรตีน', 1], ['มะเขือเทศราชินี', 'ผัก', 1]].map(x => ({ ing: x[0], portions: x[2], g: { name: x[0], cat: x[1] } }));
 function homeBowl(){ const el = $('hbs'); if (!el) return; if (window.Box3D) { try { Box3D.home(el, HOME_BOWL); } catch (e) {} } else window._pendHome = true; }
 // ===== ประกาศหน้าร้าน =====
-// เด้งขึ้นมาตอนเปิดแอปใหม่ (หน้าแรกกับหน้าเมนู) ติ๊ก "ไม่ต้องแสดงอีกในวันนี้" ได้ · การ์ดเล็กบนหน้าแรกให้กดดูซ้ำ · ไม่มีประกาศ = ไม่แสดง
+// เด้งขึ้นมาตอนเปิดแอปใหม่ (หน้าแรก หน้าเมนู และหน้าจัดกล่อง 3D) ติ๊ก "ไม่ต้องแสดงอีกในวันนี้" ได้ · การ์ดเล็กบนหน้าแรกให้กดดูซ้ำ · ไม่มีประกาศ = ไม่แสดง
 const adsOn = () => (SHOP.ads || []).filter(a => a.img);
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
 // เลื่อนเองทุก 4 วินาที · ลูกค้าแตะหรือปัด = พักไว้ แล้ววิ่งต่อเองหลังปล่อยมือ 6 วินาที (เลื่อนหน้าลงผ่านแบนเนอร์ก็ไม่ทำให้หยุดถาวร)
@@ -555,8 +555,8 @@ function popShow(i, auto){ const a = adsOn(), el = $('pop'); if (!a.length) retu
     (auto ? '<label class="popn"><input type="checkbox" id="popn">ไม่ต้องแสดงอีกในวันนี้</label>' : '') + '</div>';
   el.classList.add('on'); const t = el.querySelector('.popt'); if (i) t.scrollLeft = t.clientWidth * i; autoSlide(t, a.length, el, () => el.classList.contains('on')); }
 function popClose(k){ const c = $('popn'); if (c && c.checked) store.set('ad_hide', today()); clearInterval($('pop')._t); $('pop').classList.remove('on'); const x = k == null ? null : adsOn()[k], d = x && adTo(x); if (d && d.f) d.f(); }
-function popAuto(){ if (!['', 'home', 'menu'].includes(location.hash.slice(1)) || store.get('ad_hide', '') === today()) return;
-  const a = adsOn()[0]; if (!a) return; const im = new Image(); im.onload = () => { if (['', 'home', 'menu'].includes(location.hash.slice(1)) && !document.querySelector('#sheet.on')) popShow(0, true); }; im.src = a.img; }
+function popAuto(){ if (!['', 'home', 'menu', 'build'].includes(location.hash.slice(1)) || store.get('ad_hide', '') === today()) return;
+  const a = adsOn()[0]; if (!a) return; const im = new Image(); im.onload = () => { if (['', 'home', 'menu', 'build'].includes(location.hash.slice(1)) && !document.querySelector('#sheet.on')) popShow(0, true); }; im.src = a.img; }
 function home(){
   const st = SHOP.settings, r0 = SHOP.rounds[0], packs = SHOP.menus.filter(m => m.type === 'แพ็ก'), rec = SHOP.menus.filter(m => m.type !== 'แพ็ก').slice(0, 8);
   const img1 = (rec[1] && rec[1].img) || (rec[0] || {}).img;
